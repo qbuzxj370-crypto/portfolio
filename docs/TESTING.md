@@ -70,6 +70,8 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | Build Test | Vite | 정적 빌드 검증 |
 | Worker Test | Cloudflare Vitest Integration | Worker 런타임 검증 |
 
+현재(Phase 5) Worker 테스트는 Vitest만 쓴다. 요청 처리 함수가 `Request → Response` 순수 함수이고 Cloudflare 바인딩(KV 등)을 쓰지 않아 Node의 fetch API로 충분하다. 바인딩이나 Workers 전용 API를 쓰게 되면 Cloudflare Vitest Integration으로 옮긴다.
+
 실제 설치 시 각 도구의 최신 GA 버전과 React, Vite, Cloudflare Workers 간 호환성을 확인한다.
 
 ### 3.2 테스트 명령
