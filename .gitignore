@@ -13,5 +13,8 @@ build/
 coverage/
 docs/references/
 
+# 빌드 때 만드는 파생 이미지 (원본만 커밋한다)
+apps/web/public/images/projects/generated/
+
 # 다른 사람의 사이트 분석 자료 (실명 포함, 로컬에만 둔다)
 docs/research/

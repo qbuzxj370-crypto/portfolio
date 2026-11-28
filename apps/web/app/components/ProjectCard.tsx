@@ -1,20 +1,28 @@
 import { formatPeriod, type Project, typeLabel } from "@portfolio/shared";
 import { Link } from "react-router";
+import type { ImageInfo } from "../lib/content.server";
 import { Diagram } from "./Diagram";
+import { ProjectImage } from "./ProjectImage";
 
 interface Props {
   project: Project;
   techLabels: ReadonlyMap<string, string>;
   categoryLabels: ReadonlyMap<string, string>;
+  imageInfo: ImageInfo | undefined;
 }
 
 /** 프로젝트 카드. 대표 시각 자료는 이미지 > 구조도 > 없음 (DATA_MODEL 9.6). 카드 전체가 상세로 가는 링크 */
-export function ProjectCard({ project: p, techLabels, categoryLabels }: Props) {
+export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo }: Props) {
   const categories = p.categories.map((id) => categoryLabels.get(id) ?? id).join(", ");
   return (
     <Link className="card" to={`/projects/${p.id}/`}>
       {p.image ? (
-        <img className="media-placeholder cut" src={p.image} alt={`${p.title} 대표 이미지`} loading="lazy" />
+        <ProjectImage
+          src={p.image}
+          alt={`${p.title} 대표 이미지`}
+          info={imageInfo}
+          sizes="(max-width: 760px) 100vw, 380px"
+        />
       ) : (
         p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
       )}

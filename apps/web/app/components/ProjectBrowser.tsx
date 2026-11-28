@@ -14,19 +14,21 @@ import {
 } from "@portfolio/shared";
 import { useState } from "react";
 import { Link } from "react-router";
+import type { ImageInfo } from "../lib/content.server";
 import { ProjectCard } from "./ProjectCard";
 
 interface Props {
   projects: Project[];
   categories: OptionList;
   techStack: TechStackList;
+  images: Record<string, ImageInfo>;
 }
 
 /**
  * 프로젝트 구역: 검색, 조건 필터(성격 → 유형 → 상태 → 기술 묶음별), 격자·목록, 더 보기 (DD-015).
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
  */
-export function ProjectBrowser({ projects, categories, techStack }: Props) {
+export function ProjectBrowser({ projects, categories, techStack, images }: Props) {
   const [picked, setPicked] = useState<Picked>({});
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -132,7 +134,13 @@ export function ProjectBrowser({ projects, categories, techStack }: Props) {
       ) : view === "grid" ? (
         <div className="grid-cards">
           {visible.map((p) => (
-            <ProjectCard key={p.id} project={p} techLabels={techLabels} categoryLabels={categoryLabels} />
+            <ProjectCard
+              key={p.id}
+              project={p}
+              techLabels={techLabels}
+              categoryLabels={categoryLabels}
+              imageInfo={p.image ? images[p.image] : undefined}
+            />
           ))}
         </div>
       ) : (

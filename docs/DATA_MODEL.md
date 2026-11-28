@@ -867,6 +867,9 @@ apps/web/public/images/projects/
 - 원본 파일은 변경하지 않음
 - 빌드 시작 시 이전 파생 산출물을 정리한 후 다시 생성
 - 파생 이미지 생성 실패 시 빌드 중단
+- 구현: `apps/web/scripts/images.ts`. `pnpm build`가 먼저 실행한다(`pnpm generate:images`로 따로 실행 가능)
+- 원본 크기와 만든 파생 크기는 `generated/manifest.json`에 쓴다. 화면은 이 파일로 `srcset`과 `width`·`height`를 만든다. 프로젝트 JSON에는 여전히 원본 경로 하나만 저장한다
+- `generated/`는 빌드 산출물이라 커밋하지 않는다(.gitignore)
 
 ### 9.4 브라우저 출력
 
@@ -878,7 +881,7 @@ apps/web/public/images/projects/
 - 허용된 실제 이미지 형식
 - MIME Type과 파일 시그니처 일치
 - GitHub Actions의 Sharp 이미지 디코딩 가능 여부
-- 파일 크기 및 가로·세로 크기 제한
+- 파일 크기 및 가로·세로 크기 제한 (잠정: 2MB, 가로·세로 각 6000px. Worker 업로드 한도 실측 후 확정)
 - 파생 이미지 생성 성공 여부
 - 프로젝트 JSON의 공개 경로와 원본 파일 매핑 일치
 

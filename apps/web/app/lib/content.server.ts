@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type Content, ContentError, validateContent } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
@@ -18,9 +18,24 @@ const projectModules = import.meta.glob<unknown>("../../src/content/projects/*.j
 
 const publicDir = fileURLToPath(new URL("../../public", import.meta.url));
 
+/** 화면이 쓰는 이미지 정보: 원본 크기와 파생 이미지 목록 (scripts/images.ts가 만든 매니페스트) */
+export interface ImageInfo {
+  width: number;
+  height: number;
+  variants: number[];
+}
+
 export interface SiteContent extends Content {
   /** 로고 slug → SVG path. 쓰는 로고만 담는다 */
   icons: Record<string, string>;
+  /** 원본 공개 경로 → 이미지 정보 */
+  images: Record<string, ImageInfo>;
+}
+
+/** 매니페스트가 없으면(개발 서버에서 images를 돌리지 않은 경우) 원본만 쓴다 */
+function readImageManifest(): Record<string, ImageInfo> {
+  const path = `${publicDir}/images/projects/generated/manifest.json`;
+  return existsSync(path) ? (JSON.parse(readFileSync(path, "utf8")) as Record<string, ImageInfo>) : {};
 }
 
 function iconPaths(content: Content): Record<string, string> {
@@ -59,6 +74,6 @@ export function loadContent(): SiteContent {
     profile,
     experiences,
   });
-  cached = { ...content, icons: iconPaths(content) };
+  cached = { ...content, icons: iconPaths(content), images: readImageManifest() };
   return cached;
 }
