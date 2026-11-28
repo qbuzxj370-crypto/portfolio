@@ -598,6 +598,8 @@ GitHub Actions에서 Worker의 비밀값을 직접 읽거나 프론트엔드 빌
 
 비밀번호, Private Key, 토큰, 세션 서명 키는 `vars`에 저장하지 않는다.
 
+`FRONTEND_ORIGIN`은 쉼표로 여러 개를 적을 수 있다(로컬은 `http://localhost:5173`). 각 값은 정확한 origin이어야 하며(경로·끝 슬래시·와일드카드 금지), 잘못되면 Worker가 요청을 처리하지 않고 실패한다.
+
 ### 7.4 환경별 Secrets
 
 Cloudflare Wrangler 환경을 사용하는 경우 환경별 Secrets는 상속되지 않는다.
