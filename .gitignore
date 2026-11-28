@@ -13,5 +13,10 @@ build/
 coverage/
 docs/references/
 
+# 로컬 도구 설정 (개인 환경, 저장소에 올리지 않는다)
+.claude/
+.vscode/
+.idea/
+
 # 다른 사람의 사이트 분석 자료 (실명 포함, 로컬에만 둔다)
 docs/research/

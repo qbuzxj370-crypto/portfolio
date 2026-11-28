@@ -47,6 +47,15 @@ Vite를 개발 서버 및 빌드 도구로 사용한다.
 
 Tailwind CSS는 공식 Vite 플러그인을 사용한다.
 
+스타일 파일은 `apps/web/app/styles/app.css` 하나다 (DD-016).
+
+- 색·글꼴·그림자 토큰은 `@theme`에 둔다(`--color-*`, `--font-sans`, `--shadow-hard*`). Tailwind 유틸리티로도 쓸 수 있다.
+- 글자 크기·간격·선 굵기 같은 나머지 토큰은 `@layer base`의 `:root`에 둔다(`--fs-*`, `--sp-*`, `--bw*`).
+- 공통 UI는 `@layer components`의 클래스로 정의한다(`.btn`, `.chip`, `.card`, `.section__head` 등). 화면 코드는 이 클래스를 쓴다.
+- 화면 코드에서 Tailwind 유틸리티는 토큰 기반 값만 쓴다. 임의 값(`p-[13px]`)과 인라인 스타일은 쓰지 않는다.
+- Tailwind 유틸리티와 이름이 겹치는 클래스는 만들지 않는다. 예: 본문 폭 상자는 `container`가 아니라 `.wrap`(유틸리티 층이 컴포넌트 층을 덮는다).
+- 글꼴은 `pretendard` 패키지의 dynamic subset을 자체 호스팅한다.
+
 ### 2.3 Backend
 
 | 항목 | 기술 | 버전 정책 |

@@ -1,0 +1,13 @@
+{
+  "items": [
+    {
+      "id": "education-1",
+      "type": "education",
+      "title": "Computer Science",
+      "organization": null,
+      "period": { "start": "2024-03", "end": null },
+      "description": null,
+      "order": 1
+    }
+  ]
+}
