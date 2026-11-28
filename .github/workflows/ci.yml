@@ -1,0 +1,49 @@
+name: CI
+
+# 모든 PR의 검증 (DEPLOYMENT.md 5.2). 경로 조건을 두지 않는다: Worker·문서만 바꾼 PR도 검사한다.
+# main 브랜치 보호 규칙의 필수 검사로 "check"를 지정한다.
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      # TODO(보안): 동작을 확인했으니 각 Action을 전체 커밋 SHA로 고정한다 (DEPLOYMENT.md 5.3)
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type Check
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      # 배포될 결과물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함)
+      - name: Build Web
+        run: pnpm build

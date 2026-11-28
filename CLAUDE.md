@@ -6,7 +6,7 @@
 
 - 기본 브랜치는 `main`. `main`에는 직접 커밋하지 않는다(초기 커밋 제외).
 - 작업은 Phase 또는 기능 단위 브랜치에서 한다. 이름: `feat/…`, `fix/…`, `docs/…`, `chore/…`
-- 브랜치는 PR로 `main`에 합친다. 머지 전 `pnpm check`(typecheck + lint)와 테스트가 통과해야 한다.
+- 브랜치는 PR로 `main`에 합친다. 머지 전 CI(`ci.yml`의 `check`: typecheck + lint + test + 빌드)가 통과해야 한다. 브랜치 하나가 끝나면 바로 `main` 대상 PR을 연다(PR을 쌓지 않는다).
 - 커밋과 푸시는 사용자가 요청할 때만 한다.
 - `docs/references/`는 다른 사람의 자료라 커밋하지 않는다(.gitignore).
 

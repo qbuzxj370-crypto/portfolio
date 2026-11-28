@@ -1,17 +1,9 @@
 name: Deploy Web
 
-# DEPLOYMENT.md 5.3. PR에서는 검증과 빌드만, main에 들어오면 GitHub Pages로 배포한다.
+# 배포 전용 (DEPLOYMENT.md 5.3). PR 검증은 ci.yml이 맡는다.
+# typecheck·lint·test는 다시 돌리지 않는다: 코드는 PR에서 검증되고(브랜치 보호로 강제),
+# 관리자 화면이 main에 직접 커밋하는 콘텐츠는 빌드 단계의 콘텐츠·이미지 검증이 막는다. 빌드가 실패하면 배포하지 않는다.
 on:
-  pull_request:
-    paths:
-      - "apps/web/**"
-      - "packages/shared/**"
-      - "pnpm-lock.yaml"
-      - "package.json"
-      - "pnpm-workspace.yaml"
-      - "biome.json"
-      - "tsconfig.base.json"
-      - ".github/workflows/deploy-web.yml"
   push:
     branches:
       - main
@@ -21,23 +13,22 @@ on:
       - "pnpm-lock.yaml"
       - "package.json"
       - "pnpm-workspace.yaml"
-      - "biome.json"
-      - "tsconfig.base.json"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
+# 배포는 중간에 끊지 않고 차례로 처리한다
 concurrency:
-  group: web-${{ github.ref }}
-  cancel-in-progress: true
+  group: pages
+  cancel-in-progress: false
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      # TODO(보안): 첫 실행으로 동작을 확인한 뒤 각 Action을 전체 커밋 SHA로 고정한다 (DEPLOYMENT.md 5.3)
+      # TODO(보안): 각 Action을 전체 커밋 SHA로 고정한다 (DEPLOYMENT.md 5.3)
       - name: Checkout
         uses: actions/checkout@v6
 
@@ -55,32 +46,20 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      - name: Type Check
-        run: pnpm typecheck
-
-      - name: Lint
-        run: pnpm lint
-
-      - name: Test
-        run: pnpm test
-
       # 이미지 검증·파생 이미지 생성(scripts/images.ts) 후 정적 빌드.
       # 콘텐츠 JSON 검증은 빌드(프리렌더) 중에 일어나며, 실패하면 빌드가 멈춘다.
       - name: Build Web
         run: pnpm build
 
       - name: Configure GitHub Pages
-        if: github.event_name != 'pull_request'
         uses: actions/configure-pages@v5
 
       - name: Upload Pages Artifact
-        if: github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4
         with:
           path: apps/web/build/client
 
   deploy:
-    if: github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
     permissions:
