@@ -1,0 +1,130 @@
+import type { OptionList, TechStackList } from "./schemas/option.ts";
+import type { Period } from "./schemas/common.ts";
+import type { Project } from "./schemas/project.ts";
+
+/**
+ * 콘텐츠에서 계산하는 값 (DATA_MODEL 7.4). JSON에 저장하지 않는다.
+ * 웹 화면과 테스트가 같은 함수를 쓴다.
+ */
+
+export const PAGE_SIZE = 6;
+
+export type ProjectStatus = "ongoing" | "done";
+
+/** 종료 월이 없으면 진행 중 */
+export const projectStatus = (period: Period): ProjectStatus => (period.end ? "done" : "ongoing");
+
+/** 기술 ID → 그 기술을 쓴 프로젝트(order 순) */
+export function projectsByTech(projects: readonly Project[]): Map<string, Project[]> {
+  const map = new Map<string, Project[]>();
+  for (const p of [...projects].sort((a, b) => a.order - b.order)) {
+    for (const id of p.techStack) map.set(id, [...(map.get(id) ?? []), p]);
+  }
+  return map;
+}
+
+export type FacetKey = "category" | "type" | "status" | "tech";
+export type Picked = Partial<Record<FacetKey, string | null>>;
+
+export interface FacetOption {
+  id: string;
+  label: string;
+}
+
+export interface Facet {
+  key: FacetKey;
+  label: string;
+  options: FacetOption[];
+}
+
+const facetTests: Record<FacetKey, (p: Project, value: string) => boolean> = {
+  category: (p, v) => p.categories.includes(v),
+  type: (p, v) => p.type === v,
+  status: (p, v) => projectStatus(p.period) === v,
+  tech: (p, v) => p.techStack.includes(v),
+};
+
+/**
+ * 필터 조건과 순서: 성격 → 유형 → 상태 → 기술 묶음별 행.
+ * 쓰인 적 없는 값과 비활성 옵션은 빼고, 값이 하나도 없는 조건은 뺀다.
+ */
+export function buildFacets(projects: readonly Project[], categories: OptionList, techStack: TechStackList): Facet[] {
+  const used = (key: FacetKey, id: string) => projects.some((p) => facetTests[key](p, id));
+  const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+  const facets: Facet[] = [
+    {
+      key: "category",
+      label: "성격",
+      options: categories.items.filter((x) => x.active).sort(byOrder),
+    },
+    {
+      key: "type",
+      label: "유형",
+      options: [
+        { id: "personal", label: "개인" },
+        { id: "team", label: "팀" },
+      ],
+    },
+    {
+      key: "status",
+      label: "상태",
+      options: [
+        { id: "ongoing", label: "진행 중" },
+        { id: "done", label: "완료" },
+      ],
+    },
+    ...[...techStack.groups].sort(byOrder).map(
+      (group): Facet => ({
+        key: "tech",
+        label: group.label,
+        options: techStack.items.filter((t) => t.active && t.group === group.id).sort(byOrder),
+      }),
+    ),
+  ];
+  return facets
+    .map((f) => ({
+      ...f,
+      options: f.options.filter((o) => used(f.key, o.id)).map(({ id, label }) => ({ id, label })),
+    }))
+    .filter((f) => f.options.length > 0);
+}
+
+/** 검색어: 제목·설명·기술 이름. 대소문자 무시 */
+export function matchesQuery(p: Project, query: string, techLabels: ReadonlyMap<string, string>): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  const text = [p.title, p.description, ...p.techStack.map((id) => techLabels.get(id) ?? id)].join(" ").toLowerCase();
+  return text.includes(q);
+}
+
+/** 모든 조건을 함께(AND) 적용. override로 조건 하나만 바꿔 볼 수 있다 */
+export function matchesPicked(p: Project, picked: Picked, override?: { key: FacetKey; value: string }): boolean {
+  return (Object.keys(facetTests) as FacetKey[]).every((key) => {
+    const value = override?.key === key ? override.value : picked[key];
+    return !value || facetTests[key](p, value);
+  });
+}
+
+/** 칩의 수: 다른 조건은 그대로 두고 이 칩을 골랐을 때의 결과 수 */
+export function chipCount(
+  projects: readonly Project[],
+  picked: Picked,
+  query: string,
+  techLabels: ReadonlyMap<string, string>,
+  key: FacetKey,
+  value: string,
+): number {
+  return projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked, { key, value })).length;
+}
+
+/** 기간 표기: 2026.01 — 진행 중 */
+export function formatPeriod(period: Period, ongoingLabel = "진행 중"): string {
+  const f = (ym: string) => ym.replace("-", ".");
+  return `${f(period.start)} — ${period.end ? f(period.end) : ongoingLabel}`;
+}
+
+/** 유형 표기: 개인 / 팀 4명 / 팀 */
+export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
+  if (p.type === "personal") return "개인";
+  return p.teamSize ? `팀 ${p.teamSize}명` : "팀";
+}

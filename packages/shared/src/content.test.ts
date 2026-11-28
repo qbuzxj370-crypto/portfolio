@@ -1,0 +1,107 @@
+import { describe, expect, it } from "vitest";
+import { ContentError, validateContent } from "./content.ts";
+import { buildFacets, chipCount, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
+import { fixtureContent } from "./fixtures.ts";
+import { projectSchema } from "./schemas/project.ts";
+
+const issuesOf = (mutate: (raw: ReturnType<typeof fixtureContent>) => void) => {
+  const raw = fixtureContent();
+  mutate(raw);
+  try {
+    validateContent(raw);
+  } catch (error) {
+    if (error instanceof ContentError) return error.issues.join("\n");
+    throw error;
+  }
+  return "";
+};
+
+const projectData = (raw: ReturnType<typeof fixtureContent>, index: number) =>
+  raw.projects[index]?.data as Record<string, unknown>;
+
+describe("validateContent", () => {
+  it("정상 콘텐츠를 order 순으로 돌려준다", () => {
+    const content = validateContent(fixtureContent());
+    expect(content.projects.map((p) => p.id)).toEqual(["alpha", "beta", "gamma"]);
+  });
+
+  it("파일명과 id가 다르면 거부한다", () => {
+    expect(issuesOf((raw) => Object.assign(raw.projects[0] ?? {}, { file: "other" }))).toMatch(/파일명과 다릅니다/);
+  });
+
+  it("order가 겹치거나 비면 거부한다", () => {
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 2), { order: 5 }))).toMatch(/빈틈없이/);
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 2), { order: 1 }))).toMatch(/빈틈없이/);
+  });
+
+  it("없는 성격·기술 참조를 거부한다", () => {
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { categories: ["nope"] }))).toMatch(/없는 성격/);
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { techStack: ["nope"] }))).toMatch(/없는 기술/);
+  });
+
+  it("오류를 한 번에 모아서 보여 준다", () => {
+    const issues = issuesOf((raw) => {
+      Object.assign(projectData(raw, 0), { techStack: ["nope"] });
+      Object.assign(projectData(raw, 1), { title: "   " });
+    });
+    expect(issues.split("\n").length).toBeGreaterThanOrEqual(2);
+  });
+});
+
+describe("projectSchema", () => {
+  const base = () => projectData(fixtureContent(), 0);
+
+  it("개인 프로젝트에 teamSize가 있으면 거부한다", () => {
+    expect(projectSchema.safeParse({ ...base(), teamSize: 3 }).success).toBe(false);
+  });
+
+  it("종료 월이 시작 월보다 빠르면 거부한다", () => {
+    expect(projectSchema.safeParse({ ...base(), period: { start: "2026-05", end: "2026-01" } }).success).toBe(false);
+  });
+
+  it("HTTPS가 아닌 링크를 거부한다", () => {
+    const links = { notion: null, github: "http://github.com/x", demo: null };
+    expect(projectSchema.safeParse({ ...base(), links }).success).toBe(false);
+  });
+
+  it("강조 노드는 최대 하나", () => {
+    const node = { label: "A", sub: null, emphasis: true };
+    expect(projectSchema.safeParse({ ...base(), diagram: { nodes: [node, node] } }).success).toBe(false);
+  });
+
+  it("잘못된 id 형식을 거부한다", () => {
+    expect(projectSchema.safeParse({ ...base(), id: "Bad--id" }).success).toBe(false);
+  });
+});
+
+describe("계산 값", () => {
+  const content = validateContent(fixtureContent());
+  const labels = new Map(content.techStack.items.map((t) => [t.id, t.label]));
+
+  it("기술별 사용 프로젝트", () => {
+    expect(projectsByTech(content.projects).get("fastapi")?.map((p) => p.id)).toEqual(["alpha", "beta"]);
+  });
+
+  it("필터 순서는 성격 → 유형 → 상태 → 기술 묶음, 쓰인 값만", () => {
+    const facets = buildFacets(content.projects, content.categories, content.techStack);
+    expect(facets.map((f) => f.label)).toEqual(["성격", "유형", "상태", "백엔드", "데이터"]);
+    expect(facets[0]?.options.map((o) => o.id)).toEqual(["side", "contest"]);
+    expect(facets[3]?.options.map((o) => o.id)).toEqual(["fastapi"]);
+  });
+
+  it("칩의 수는 다른 조건을 유지한 채 계산한다", () => {
+    const picked = { type: "team" };
+    expect(chipCount(content.projects, picked, "", labels, "tech", "fastapi")).toBe(1);
+    expect(chipCount(content.projects, picked, "", labels, "type", "personal")).toBe(1);
+    expect(content.projects.filter((p) => matchesPicked(p, { type: "team", status: "done" }))).toHaveLength(1);
+  });
+
+  it("검색어는 기술 이름에도 걸린다", () => {
+    expect(chipCount(content.projects, {}, "postgres", labels, "type", "team")).toBe(1);
+  });
+
+  it("유형 표기", () => {
+    expect(typeLabel({ type: "team", teamSize: 4 })).toBe("팀 4명");
+    expect(typeLabel({ type: "personal", teamSize: null })).toBe("개인");
+  });
+});

@@ -1,0 +1,64 @@
+import { existsSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { type Content, ContentError, validateContent } from "@portfolio/shared";
+import * as simpleIcons from "simple-icons";
+import experiences from "../../src/content/experiences.json";
+import categories from "../../src/content/options/categories.json";
+import techStack from "../../src/content/options/tech-stack.json";
+import profile from "../../src/content/profile.json";
+
+/**
+ * 콘텐츠 읽기는 빌드(프리렌더) 때만 일어난다. 검증에 실패하면 빌드가 실패한다.
+ * 새 프로젝트 JSON을 넣으면 코드 수정 없이 자동으로 포함된다 (DATA_MODEL 7.1).
+ */
+const projectModules = import.meta.glob<unknown>("../../src/content/projects/*.json", {
+  eager: true,
+  import: "default",
+});
+
+const publicDir = fileURLToPath(new URL("../../public", import.meta.url));
+
+export interface SiteContent extends Content {
+  /** 로고 slug → SVG path. 쓰는 로고만 담는다 */
+  icons: Record<string, string>;
+}
+
+function iconPaths(content: Content): Record<string, string> {
+  const bySlug = new Map<string, string>();
+  for (const icon of Object.values(simpleIcons)) {
+    if (icon && typeof icon === "object" && "slug" in icon) bySlug.set(icon.slug, icon.path);
+  }
+  const issues: string[] = [];
+  const icons: Record<string, string> = {};
+  for (const item of content.techStack.items) {
+    if (!item.icon) continue;
+    const path = bySlug.get(item.icon);
+    if (path) icons[item.icon] = path;
+    else issues.push(`options/tech-stack.json: simple-icons에 없는 로고 "${item.icon}" (${item.id})`);
+  }
+  for (const p of content.projects) {
+    if (p.image && !existsSync(`${publicDir}${p.image}`)) {
+      issues.push(`projects/${p.id}.json: 이미지 파일이 없습니다 ${p.image}`);
+    }
+  }
+  if (issues.length) throw new ContentError(issues);
+  return icons;
+}
+
+let cached: SiteContent | null = null;
+
+export function loadContent(): SiteContent {
+  if (cached) return cached;
+  const content = validateContent({
+    projects: Object.entries(projectModules).map(([path, data]) => ({
+      file: path.split("/").pop()?.replace(/\.json$/, "") ?? path,
+      data,
+    })),
+    categories,
+    techStack,
+    profile,
+    experiences,
+  });
+  cached = { ...content, icons: iconPaths(content) };
+  return cached;
+}

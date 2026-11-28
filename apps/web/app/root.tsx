@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { type ReactNode, useEffect } from "react";
 import type { LinksFunction } from "react-router";
 import { Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
 import stylesheet from "./styles/app.css?url";
@@ -16,7 +16,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <Meta />
         <Links />
       </head>
-      <body>
+      <body className="ui">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -25,6 +25,22 @@ export function Layout({ children }: { children: ReactNode }) {
   );
 }
 
+/** 버튼·칩 스포트라이트: 문서에 리스너 하나를 두고 포인터 위치를 CSS 변수로 넘긴다 (DEVELOPMENT 6.3) */
+function useSpotlight() {
+  useEffect(() => {
+    const onMove = (event: PointerEvent) => {
+      const target = event.target instanceof Element ? event.target.closest<HTMLElement>(".btn, .chip") : null;
+      if (!target) return;
+      const rect = target.getBoundingClientRect();
+      target.style.setProperty("--mx", `${event.clientX - rect.left}px`);
+      target.style.setProperty("--my", `${event.clientY - rect.top}px`);
+    };
+    document.addEventListener("pointermove", onMove, { passive: true });
+    return () => document.removeEventListener("pointermove", onMove);
+  }, []);
+}
+
 export default function App() {
+  useSpotlight();
   return <Outlet />;
 }

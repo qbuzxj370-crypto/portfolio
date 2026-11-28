@@ -1,0 +1,170 @@
+import {
+  buildFacets,
+  chipCount,
+  type FacetKey,
+  formatPeriod,
+  matchesPicked,
+  matchesQuery,
+  type OptionList,
+  PAGE_SIZE,
+  type Picked,
+  type Project,
+  type TechStackList,
+  typeLabel,
+} from "@portfolio/shared";
+import { useState } from "react";
+import { Link } from "react-router";
+import { ProjectCard } from "./ProjectCard";
+
+interface Props {
+  projects: Project[];
+  categories: OptionList;
+  techStack: TechStackList;
+}
+
+/**
+ * 프로젝트 구역: 검색, 조건 필터(성격 → 유형 → 상태 → 기술 묶음별), 격자·목록, 더 보기 (DD-015).
+ * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
+ */
+export function ProjectBrowser({ projects, categories, techStack }: Props) {
+  const [picked, setPicked] = useState<Picked>({});
+  const [query, setQuery] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
+  const [limit, setLimit] = useState(PAGE_SIZE);
+
+  const techLabels = new Map(techStack.items.map((t) => [t.id, t.label]));
+  const categoryLabels = new Map(categories.items.map((c) => [c.id, c.label]));
+  const facets = buildFacets(projects, categories, techStack);
+  const shown = projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked));
+  const visible = shown.slice(0, limit);
+  const filtered = query.trim() !== "" || Object.values(picked).some(Boolean);
+
+  const pick = (key: FacetKey, id: string) => {
+    setPicked((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
+    setLimit(PAGE_SIZE);
+  };
+  const reset = () => {
+    setPicked({});
+    setQuery("");
+    setLimit(PAGE_SIZE);
+  };
+
+  return (
+    <div className="stack stack--lg">
+      <div className="spread section__head">
+        <h2 className="t-2" id="projects-title">
+          프로젝트
+        </h2>
+        <p className="t-small" aria-live="polite">
+          {filtered ? (
+            <>
+              <span className="t-strong">조건에 맞는 프로젝트 {shown.length}건</span>
+              <span className="t-muted"> / 전체 {projects.length}건</span>
+            </>
+          ) : (
+            <span className="t-strong">전체 {projects.length}건</span>
+          )}
+        </p>
+      </div>
+
+      <section className="panel stack stack--md" aria-label="프로젝트 찾기">
+        <div className="spread">
+          <div className="cluster">
+            <label htmlFor="project-search" className="sr-only">
+              프로젝트 검색
+            </label>
+            <input
+              id="project-search"
+              className="input"
+              type="search"
+              value={query}
+              onChange={(e) => {
+                setQuery(e.target.value);
+                setLimit(PAGE_SIZE);
+              }}
+              placeholder="제목, 설명, 기술 검색"
+            />
+            <button type="button" className="chip" onClick={reset}>
+              조건 초기화
+            </button>
+          </div>
+          <fieldset className="cluster" aria-label="보기 방식">
+            <button type="button" className="chip" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
+              격자
+            </button>
+            <button type="button" className="chip" aria-pressed={view === "list"} onClick={() => setView("list")}>
+              목록
+            </button>
+          </fieldset>
+        </div>
+        {facets.map((facet) => (
+          <fieldset key={`${facet.key}-${facet.label}`} className="filter-row" aria-label={facet.label}>
+            <span className="filter-row__label">{facet.label}</span>
+            <div className="cluster">
+              {facet.options.map((option) => (
+                <button
+                  key={option.id}
+                  type="button"
+                  className="chip"
+                  aria-pressed={picked[facet.key] === option.id}
+                  onClick={() => pick(facet.key, option.id)}
+                >
+                  {option.label}{" "}
+                  <span className="chip__count">
+                    {chipCount(projects, picked, query, techLabels, facet.key, option.id)}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        ))}
+      </section>
+
+      {shown.length === 0 ? (
+        <div className="empty stack">
+          <p className="t-3">조건에 맞는 프로젝트가 없습니다.</p>
+          <div className="cluster">
+            <button type="button" className="chip" onClick={reset}>
+              조건 초기화
+            </button>
+          </div>
+        </div>
+      ) : view === "grid" ? (
+        <div className="grid-cards">
+          {visible.map((p) => (
+            <ProjectCard key={p.id} project={p} techLabels={techLabels} categoryLabels={categoryLabels} />
+          ))}
+        </div>
+      ) : (
+        <ul className="rows">
+          {visible.map((p, index) => (
+            <li key={p.id}>
+              <Link className="row" to={`/projects/${p.id}/`}>
+                <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
+                <span className="row__main">
+                  <span className="row__title">{p.title}</span>
+                  <span className="t-body">{p.description}</span>
+                  <span className="row__meta">
+                    {p.role.length > 0 && `역할 ${p.role.join(", ")} · `}
+                    {p.techStack.map((id) => techLabels.get(id) ?? id).join(" · ")}
+                  </span>
+                </span>
+                <span className="row__meta">
+                  {formatPeriod(p.period)} · {typeLabel(p)}
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {shown.length > limit && (
+        <div className="more">
+          <button type="button" className="btn" onClick={() => setLimit(limit + PAGE_SIZE)}>
+            더 보기 ({shown.length - limit}건 남음)
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
