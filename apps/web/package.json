@@ -5,8 +5,10 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "react-router build",
-    "typecheck": "react-router typegen && tsc -p tsconfig.json"
+    "build": "node scripts/images.ts && react-router build",
+    "typecheck": "react-router typegen && tsc -p tsconfig.json",
+    "images": "node scripts/images.ts",
+    "test": "vitest run"
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",
@@ -24,6 +26,7 @@
     "@types/react": "19.3.0",
     "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.0",
+    "sharp": "0.35.5",
     "simple-icons": "16.38.1",
     "vite": "8.3.7"
   }

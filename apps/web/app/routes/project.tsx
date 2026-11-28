@@ -1,13 +1,14 @@
 import { formatPeriod } from "@portfolio/shared";
 import { data, Link } from "react-router";
 import { Diagram } from "../components/Diagram";
+import { ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { loadContent } from "../lib/content.server";
 import type { Route } from "./+types/project";
 
 export function loader({ params }: Route.LoaderArgs) {
-  const { projects, profile, techStack, categories } = loadContent();
+  const { projects, profile, techStack, categories, images } = loadContent();
   const index = projects.findIndex((p) => p.id === params.id);
   const project = projects[index];
   if (!project) throw data("프로젝트를 찾을 수 없습니다.", { status: 404 });
@@ -16,6 +17,7 @@ export function loader({ params }: Route.LoaderArgs) {
   return {
     project,
     next: projects[index + 1] ?? null,
+    imageInfo: project.image ? images[project.image] : undefined,
     profile,
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
@@ -33,7 +35,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 /** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
-  const { project: p, next, profile, techLine, categoryLine } = loaderData;
+  const { project: p, next, profile, techLine, categoryLine, imageInfo } = loaderData;
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },
@@ -111,7 +113,13 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                 <h2 className="t-2">{p.image ? "화면" : "구조"}</h2>
               </div>
               {p.image ? (
-                <img className="media-placeholder cut" src={p.image} alt={`${p.title} 대표 이미지`} />
+                <ProjectImage
+                  src={p.image}
+                  alt={`${p.title} 대표 이미지`}
+                  info={imageInfo}
+                  sizes="(max-width: 1200px) 100vw, 1120px"
+                  eager
+                />
               ) : (
                 p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
               )}

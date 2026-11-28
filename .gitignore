@@ -13,6 +13,9 @@ build/
 coverage/
 docs/references/
 
+# 빌드 때 만드는 파생 이미지 (원본만 커밋한다)
+apps/web/public/images/projects/generated/
+
 # 로컬 도구 설정 (개인 환경, 저장소에 올리지 않는다)
 .claude/
 .vscode/

@@ -8,9 +8,12 @@
 - React Router 타입 생성(`.react-router/types`)을 TypeScript가 찾도록 `apps/web/tsconfig.json`에 `rootDirs`를 둔다
 - 패키지 안의 상대 경로 import는 `.ts` 확장자를 붙인다(`allowImportingTsExtensions`)
 
+- Worker 로컬 실행 확인: `wrangler dev`에서 `/`가 `{"status":"ok"}`를 돌려준다 (2026-11-29)
+- 웹 CI 워크플로 `.github/workflows/deploy-web.yml` 작성
+
 ## 남은 항목
 
-- Worker 로컬 실행 확인 (`pnpm dev:worker`)
-- GitHub Actions CI 실행 확인
+- GitHub 원격 저장소 연결 후 CI 첫 실행 확인, Action을 SHA로 고정
+- GitHub Pages 설정(배포 소스를 GitHub Actions로)
 
 설치 중 막혔던 문제와 해결은 `docs/dev-log/2026-11-29-phase1-install.md`에 있다.
