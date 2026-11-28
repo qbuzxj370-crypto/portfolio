@@ -1,0 +1,427 @@
+# Development Guide
+
+## 1. 문서 목적
+
+본 문서는 개인 포트폴리오 프로젝트의 개발 환경, 기술 스택, 코드 구조, 구현 규칙 및 운영 기준을 정의한다.
+
+개발 과정에서 기술적 선택이 필요할 경우 본 문서를 우선 기준으로 삼는다.
+
+### 프로젝트 목표
+
+- GitHub Pages 기반 정적 포트폴리오 제공
+- Cloudflare Workers 기반 관리자 API 제공
+- GitHub App을 이용한 관리자 인증 및 콘텐츠 저장소 접근
+- 프로젝트별 JSON 파일을 통한 콘텐츠 관리
+- 관리자 GUI를 통한 프로젝트 등록, 수정, 삭제, 정렬
+- 무료 사용량 범위 내 장기 운영 지향
+- 빠른 초기 렌더링과 최소한의 클라이언트 JavaScript 유지
+
+## 2. 기술 스택
+
+### 2.1 Runtime 및 Package Manager
+
+| 항목 | 기술 | 버전 정책 |
+|---|---|---|
+| Runtime | Node.js | 최신 Active LTS |
+| Package Manager | pnpm | 최신 GA |
+| Language | TypeScript | 최신 GA |
+| Linter | Biome | 최신 GA |
+
+Node.js는 Current가 아닌 Active LTS를 우선한다.
+
+패키지 관리자는 pnpm을 사용하며 `pnpm-lock.yaml`을 Git에 포함한다.
+
+### 2.2 Frontend
+
+| 항목 | 기술 | 버전 정책 |
+|---|---|---|
+| UI Library | React | 최신 GA |
+| DOM Renderer | React DOM | React와 동일 버전 |
+| Build Tool | Vite | 최신 GA |
+| Routing | React Router | 최신 GA |
+| CSS Framework | Tailwind CSS | 최신 GA |
+
+프론트엔드는 React 기반 정적 웹 애플리케이션으로 구성한다.
+
+Vite를 개발 서버 및 빌드 도구로 사용한다.
+
+Tailwind CSS는 공식 Vite 플러그인을 사용한다.
+
+### 2.3 Backend
+
+| 항목 | 기술 | 버전 정책 |
+|---|---|---|
+| Runtime | Cloudflare Workers | 관리형 런타임 |
+| CLI | Wrangler | 최신 GA |
+| Authentication | GitHub App | 공식 API |
+| Storage | GitHub Repository | Git Data API 기반 Commit, Contents API 조회 |
+
+Worker는 별도 애플리케이션으로 관리한다.
+
+공개 페이지와 관리자 API의 배포 및 실행 경계를 분리한다.
+
+### 2.4 Shared Package
+
+| 항목 | 기술 | 용도 |
+|---|---|---|
+| Schema Validation | Zod | JSON 및 API 데이터 검증 |
+
+프론트엔드와 Worker가 동일한 데이터 스키마를 사용하도록 공통 패키지에서 관리한다.
+
+### 2.5 Build Utilities
+
+| 항목 | 기술 | 용도 |
+|---|---|---|
+| Image Processing | Sharp | 이미지 리사이징 및 포맷 변환 |
+| Tech Logo | simple-icons | 기술 스택 단색 로고. 빌드 시 slug로 SVG 경로를 조회 (CC0) |
+
+Sharp는 Node.js 환경에서 실행한다.
+
+Cloudflare Workers 런타임에 Sharp를 포함하지 않는다.
+
+## 3. 버전 관리 정책
+
+### 3.1 버전 선택 원칙
+
+1. LTS가 존재하는 런타임은 최신 Active LTS 사용
+2. LTS가 없는 라이브러리는 최신 GA 버전 사용
+3. Alpha, Beta, RC, Preview, Experimental 버전은 사용하지 않음
+4. 라이브러리 간 호환성을 확인한 후 버전 확정
+5. 실제 설치 버전은 lockfile로 고정
+6. 주요 버전 업데이트 시 마이그레이션 및 회귀 테스트 수행
+
+### 3.2 버전 고정
+
+- `package.json`에는 불필요한 가변 버전 범위를 사용하지 않는다.
+- `pnpm-lock.yaml`을 반드시 Git에 포함한다.
+- Node.js 버전은 `.nvmrc` 또는 `.node-version`으로 고정한다.
+- pnpm 버전은 루트 `package.json`의 `packageManager` 필드에 기록한다.
+- Cloudflare Worker의 `compatibility_date`는 명시적으로 설정한다.
+
+### 3.3 버전 갱신
+
+- 정기적으로 보안 취약점 및 지원 종료 여부 확인
+- Patch 업데이트는 호환성 검증 후 반영
+- Minor 업데이트는 변경 사항 검토 후 반영
+- Major 업데이트는 별도 작업으로 분리하고 회귀 테스트 수행
+
+## 4. 시스템 아키텍처
+
+### 4.1 구성 요소
+
+| 구성 요소 | 역할 |
+|---|---|
+| GitHub Pages | 공개 포트폴리오 및 관리자 UI 정적 배포 |
+| React | 화면 및 사용자 인터페이스 |
+| Cloudflare Workers | 인증, 세션, 권한 검증, 관리자 API |
+| GitHub App | 저장소 접근 권한 제공 |
+| GitHub Repository | 프로젝트 및 옵션 JSON 저장 |
+| GitHub Actions | 콘텐츠 검증, Sharp 이미지 처리, 빌드 및 배포 |
+
+### 4.2 공개 사용자 요청 흐름
+
+1. 사용자가 포트폴리오에 접근한다.
+2. GitHub Pages에서 정적 파일을 제공한다.
+3. 브라우저가 프로젝트 JSON을 포함한 빌드 산출물을 로드한다.
+4. React가 화면을 구성한다.
+
+일반 방문자의 요청에는 Worker API를 사용하지 않는다.
+
+### 4.3 관리자 요청 흐름
+
+1. 관리자가 관리자 페이지에 접근한다.
+2. GitHub App OAuth를 통해 인증한다.
+3. Worker가 사용자 신원과 관리자 allowlist를 검증한다.
+4. Worker가 세션을 발급한다.
+5. 관리자가 콘텐츠를 조회하거나 수정한다.
+6. Worker가 GitHub App 권한으로 저장소 파일을 변경한다.
+7. GitHub Actions가 변경 사항을 검증하고 공개 페이지를 다시 빌드 및 배포한다.
+
+저장소 접근용 Private Key는 Worker Secrets에 보관한다.
+
+## 5. 디렉터리 구조
+
+```text
+portfolio/
+├── apps/
+│   ├── web/
+│   │   ├── public/
+│   │   │   └── images/
+│   │   ├── app/
+│   │   │   ├── components/
+│   │   │   │   ├── common/
+│   │   │   │   ├── layout/
+│   │   │   │   ├── project/
+│   │   │   │   └── ui/
+│   │   │   ├── routes/
+│   │   │   │   ├── home.tsx
+│   │   │   │   ├── projects.tsx
+│   │   │   │   └── about.tsx
+│   │   │   ├── features/
+│   │   │   │   ├── projects/
+│   │   │   │   └── admin/
+│   │   │   ├── services/
+│   │   │   ├── hooks/
+│   │   │   ├── styles/
+│   │   │   ├── root.tsx
+│   │   │   └── routes.ts
+│   │   ├── src/
+│   │   │   └── content/
+│   │   │       ├── projects/
+│   │   │       ├── options/
+│   │   │       ├── profile.json
+│   │   │       └── experiences.json
+│   │   ├── react-router.config.ts
+│   │   ├── vite.config.ts
+│   │   └── package.json
+│   │
+│   └── worker/
+│       ├── src/
+│       │   ├── routes/
+│       │   ├── middleware/
+│       │   ├── services/
+│       │   ├── lib/
+│       │   └── index.ts
+│       ├── wrangler.jsonc
+│       └── package.json
+│
+├── packages/
+│   └── shared/
+│       ├── src/
+│       │   ├── schemas/
+│       │   └── types/
+│       └── package.json
+│
+├── scripts/
+│   ├── validate-content.ts
+│   └── generate-images.ts
+│
+├── docs/
+│   └── DEVELOPMENT.md
+│
+├── .github/
+│   └── workflows/
+│       ├── deploy-web.yml
+│       └── deploy-worker.yml
+│
+├── package.json
+├── pnpm-workspace.yaml
+├── pnpm-lock.yaml
+├── tsconfig.base.json
+└── .gitignore
+```
+
+## 6. 코드 설계 원칙
+
+### 6.1 책임 분리
+
+- `components`: 재사용 가능한 UI 컴포넌트
+- `routes`: 라우팅 단위 화면 (React Router Framework Mode)
+- `features`: 기능별 비즈니스 로직
+- `content`: 정적 콘텐츠 JSON
+- `services`: API 및 외부 서비스 접근
+- `hooks`: 재사용 가능한 React Hooks
+- `shared`: 프론트엔드와 Worker가 공유하는 타입 및 스키마
+- `scripts`: 빌드 및 콘텐츠 관리 스크립트
+
+### 6.2 데이터 검증
+
+- 외부 입력은 신뢰하지 않는다.
+- JSON 파일은 빌드 전에 검증한다.
+- API 요청과 응답은 Zod 스키마를 기준으로 검증한다.
+- 타입 선언만으로 런타임 데이터의 유효성을 보장하지 않는다.
+
+### 6.3 컴포넌트 설계
+
+- 같은 종류의 UI(기술 스택 묶음, 프로젝트 카드 등)는 화면 개수와 관계없이 하나의 컴포넌트를 공유하고, 표시 내용은 props로 받는다.
+- 콘텐츠(문구, 목록, 이름표)는 콘텐츠 JSON에서 읽는다. 화면 코드에 콘텐츠를 직접 쓰지 않는다. 디자인 프로토타입에도 같은 원칙을 적용한다.
+- 개수, 사용 프로젝트 목록, 필터 항목처럼 콘텐츠에서 계산할 수 있는 값은 JSON에 저장하지 않고 빌드 시 계산한다.
+- 프로젝트 수가 늘어나는 것을 전제로 설계한다. 현재 개수가 적다는 이유로 목록·필터 기능을 생략하지 않는다.
+- 스타일은 한 곳에서 관리한다. 색·글자 크기·간격·모서리는 디자인 토큰(CSS 변수)으로 정의하고, 화면 코드에는 공통 클래스만 쓴다. 화면마다 개별 스타일(인라인 스타일, 임의 값)을 쓰지 않는다.
+- 선택됨·현재 위치는 클래스가 아니라 `aria-pressed`, `aria-current` 상태로 표시하고, 스타일시트가 그 상태에 강조색을 입힌다. 접근성 상태와 화면 표시가 어긋나지 않는다.
+- 머리글, 바닥글처럼 모든 화면에 반복되는 UI도 공유 컴포넌트로 둔다.
+- 같은 정보는 한 구역에만 둔다(DD-015). 새 구역을 더할 때 이미 다른 구역에 있는 정보인지 먼저 확인한다.
+- 정렬은 `.container` 하나의 왼쪽 선과 정해진 간격 토큰(구역 사이 72px, 구역 머리와 내용 32px, 그 안 24·16·8px)만 쓴다.
+- 버튼 스포트라이트처럼 포인터를 따라가는 효과는 컴포넌트마다 처리하지 않고, 문서에 `pointermove` 리스너 하나를 두어 가장 가까운 `.btn`, `.chip`에 위치(CSS 변수 `--mx`, `--my`)를 넘긴다.
+- 단일 화면에서만 사용하는 컴포넌트는 해당 기능 내부에 배치한다.
+- UI 표현과 데이터 처리 로직을 분리한다.
+- 불필요한 전역 상태 관리 라이브러리는 도입하지 않는다.
+
+## 7. 콘텐츠 관리 규칙
+
+### 7.1 프로젝트 데이터
+
+프로젝트는 하나의 배열 JSON이 아닌 프로젝트별 JSON 파일로 관리한다.
+
+```text
+apps/web/src/content/projects/
+├── plotter.json
+├── team-blackbox.json
+└── daily-recall.json
+```
+
+프로젝트 파일명과 JSON 내부 `id`는 일치해야 한다.
+
+### 7.2 자동 탐색
+
+Vite의 `import.meta.glob()`을 사용하여 프로젝트 파일을 자동 탐색한다.
+
+새 프로젝트 파일을 추가하면 목록과 상세 페이지에서 자동으로 인식해야 한다.
+
+### 7.3 정렬
+
+- JSON의 `order` 필드로 정렬 순서를 관리한다.
+- 관리자 화면에서 드래그 앤 드롭으로 순서를 변경한다.
+- `order`는 1부터 시작하는 고유 연속 정수이며, 중복은 검증 오류로 처리한다.
+- 일괄 정렬 API는 `PUT /api/projects/reorder`를 사용한다.
+
+### 7.4 옵션 관리
+
+분류 및 기술 스택은 별도 JSON으로 관리한다.
+
+프로젝트는 등록된 옵션 ID만 참조한다. 새 값은 옵션을 먼저 추가한 뒤 선택한다.
+
+사용 중인 옵션은 삭제 대신 비활성화할 수 있어야 한다.
+
+### 7.5 이미지 관리
+
+- 프로젝트 JSON에는 원본 이미지의 공개 경로 하나만 저장한다.
+- 원본 파일은 `apps/web/public/images/projects/`에 저장한다.
+- 관리자 UI는 Worker의 `POST /api/images`를 통해 업로드한다.
+- Worker는 인증·CSRF·파일 형식을 검증하고 Git Data API로 원본을 Commit한다.
+- Sharp는 GitHub Actions의 Node.js 환경에서 파생 이미지를 생성한다.
+- `srcset`과 `sizes`를 사용해 브라우저가 적절한 이미지를 선택하도록 한다.
+- 업로드 Commit과 Project JSON 수정 Commit은 분리한다.
+- 미참조 이미지 정리는 다른 프로젝트의 참조 여부를 확인한 후 수행한다.
+- 원본 이미지와 생성 이미지는 별도로 관리한다.
+
+## 8. 개발 및 실행 규칙
+
+### 8.1 로컬 개발
+
+프론트엔드와 Worker는 각각 독립적으로 실행할 수 있어야 한다.
+
+```bash
+pnpm dev:web
+pnpm dev:worker
+```
+
+### 8.2 빌드
+
+```bash
+pnpm build
+```
+
+빌드 전에 콘텐츠 검증 및 타입 검사를 수행한다.
+
+### 8.3 코드 검사
+
+- TypeScript 타입 검사
+- Zod 기반 콘텐츠 검증
+- Biome 기반 정적 분석 (`pnpm lint`)
+- 주요 기능의 단위 테스트
+- 관리자 API 통합 테스트
+
+테스트 도구와 커버리지 목표는 `TESTING.md`를 따른다.
+
+## 9. 배포 규칙
+
+### 9.1 공개 사이트
+
+- GitHub Actions를 통해 빌드한다.
+- 빌드 결과물을 GitHub Pages에 배포한다.
+- 콘텐츠 변경 시 자동으로 재빌드한다.
+
+### 9.2 Worker
+
+- Cloudflare Workers에 별도로 배포한다.
+- Wrangler를 통해 개발 및 배포한다.
+- Secret은 저장소에 커밋하지 않는다.
+
+### 9.3 정적 경로
+
+GitHub Pages는 서버 측 라우팅을 제공하지 않는다.
+
+따라서 공개 페이지는 React Router SSG로 경로별 HTML을 생성하고, 관리자 화면은 `/admin/` 단일 진입점과 Fragment 라우팅을 사용한다 (DD-009).
+
+## 10. 보안 규칙
+
+- GitHub App Private Key는 Cloudflare Worker Secrets에 보관한다.
+- Client Secret, 세션 서명 키, OAuth 임시 데이터 AES-GCM 암호화 키 및 CSRF HMAC Secret도 Worker Secrets로 관리한다.
+- 관리자 계정은 allowlist로 제한한다.
+- 모든 관리자 API에서 서버 측 인증 및 권한 검증을 수행한다.
+- OAuth State 및 PKCE 임시 데이터는 AES-GCM 암호화된 단기 HttpOnly 쿠키로 관리한다.
+- 세션 쿠키는 Secure, HttpOnly, SameSite=Lax 속성을 적용한다.
+- 상태 변경 요청은 세션 결합 HMAC CSRF Token과 Origin 검증을 수행한다.
+- 모든 저장소 변경은 Git Data API 기반 Commit으로 처리한다.
+- 쓰기 요청은 `If-Match`로 Repository HEAD를 검증하고 Reference는 `force=false`로 갱신한다.
+- OAuth state 검증 및 CSRF 방어를 적용한다.
+- 입력 데이터와 파일 경로를 검증한다.
+- GitHub API 호출 실패와 SHA 충돌을 처리한다.
+- 비밀값 및 인증 토큰을 로그에 기록하지 않는다.
+
+## 11. 성능 및 접근성 기준
+
+### 성능 목표
+
+| 지표 | 목표 |
+|---|---:|
+| LCP | 2.5초 이하 |
+| INP | 200ms 이하 |
+| CLS | 0.1 이하 |
+| Lighthouse Performance | 90 이상 |
+
+### 접근성
+
+- 키보드만으로 주요 기능 사용 가능
+- 이미지에 적절한 대체 텍스트 제공
+- 폼 입력에 명확한 label 제공
+- 색상만으로 상태를 구분하지 않음
+- 드래그 앤 드롭 외 대체 정렬 조작 제공
+- Reduced Motion 설정 존중
+
+### 색과 아이콘
+
+시각 방향은 흑백 브루탈이다(DD-014).
+
+| 용도 | 색 | 규칙 |
+|---|---|---|
+| 바탕 | `#F3F3EF` 위에 `#E2E2DC` 모눈(32px) | 페이지 바탕에만 쓴다. 글은 항상 흰 면이나 검은 면 위에 둔다 |
+| 면 | `#FFFFFF` | 카드, 패널, 입력, 버튼 |
+| 검은 면 | `#000000` | 머리글·바닥글 띠, 프로젝트 시각 영역(이미지·구조도) |
+| 본문 글자 | `#000000` | 검은 면 위에서는 `#FFFFFF` |
+| 보조 글자 | `#5C5C5C` | 흰 면 위에서 4.5:1 이상. 검은 면 위에서는 흰색 68% |
+| 구분선 | 면의 윤곽은 `#000000` 2px, 면 안의 가는 구분선은 `#E4E4E4` 1px | |
+| 강조 | `#FFF0B3` (크림 옐로우) | "선택됨, 현재 위치"와 버튼 스포트라이트에만 쓴다. 채움색으로만 쓰고 글자·선 색으로 쓰지 않는다. 선택 상태는 검은 오프셋 그림자(또는 검은 띠 위의 밑줄)와 함께 써서 색만으로 구별하지 않게 한다 |
+| 주요 버튼 | `#000000` 채움, 흰 글자 | 스포트라이트 외에는 강조색과 섞지 않는다 |
+| 포커스 | `#375FFF` 3px 외곽선 | 흑백 화면에서 눈에 띄도록 유일하게 파란색을 쓴다 |
+
+### 모양과 움직임
+
+- 모서리는 둥글리지 않는다(0px). 알약 모양 버튼과 둥근 카드는 쓰지 않는다.
+- 깊이는 번지지 않는 검은 오프셋 그림자로만 표현한다(버튼 4px, 카드 5px, 어두운 패널 6px). 흐린 그림자는 쓰지 않는다.
+- 잘린 모서리(clip-path)는 검은 시각 영역과 어두운 패널에만 쓴다. 버튼·입력처럼 포커스를 받는 요소에는 쓰지 않는다(포커스 외곽선이 잘림).
+- 버튼은 마우스를 올리면 1px 떠오르고 누르면 그림자 쪽으로 눌린다. 카드는 마우스·포커스 시 2px 떠오른다.
+- 스포트라이트는 포인터 위치에 크림 옐로우 원을 띄우는 장식이다. 터치 화면에서는 나타나지 않으며 기능을 담지 않는다.
+- Reduced Motion 설정이면 이동 효과를 끈다.
+- 글자는 Pretendard(자체 호스팅)를 쓰고, 제목은 800 굵기로 크기 대비를 크게 둔다. 고정폭 글꼴과 영문 대문자 라벨은 쓰지 않는다.
+
+- 기술 로고는 원래 브랜드 색이 아니라 글자색과 같은 단색으로 그린다.
+- 로고는 장식(`aria-hidden`)이며 기술 이름을 항상 글자로 함께 표시한다.
+
+## 12. 개발 단계
+
+구현 순서와 단계별 완료 조건은 `IMPLEMENTATION_PLAN.md`의 Phase 1~11을 따른다.
+
+## 13. 미확정 사항
+
+다음 항목은 구현 전에 별도 결정이 필요하다.
+
+- 실제 운영 도메인 값 및 DNS 설정 (사용자 지정 도메인 사용은 DD-008에서 확정)
+- GitHub App의 실제 Installation ID와 대상 Repository 설정
+- 이미지 업로드 최대 크기 (허용 포맷은 JPEG, PNG, WebP로 확정)
+- 미참조 이미지 정리의 수동·자동 실행 방식
+- GitHub API Rate Limit 및 타임아웃 후 Commit 확인·재시도 정책
+- Preview 환경의 테스트 Repository 구성
+
+이 항목들은 구현 과정에서 임의로 결정하지 않고 관련 설계 단계에서 확정한다.

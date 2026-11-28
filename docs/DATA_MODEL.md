@@ -1,0 +1,1088 @@
+# Data Model
+
+## 1. 문서 목적
+
+본 문서는 포트폴리오 콘텐츠의 데이터 구조, 파일 관리 규칙, 스키마 검증 및 데이터 무결성 기준을 정의한다.
+
+### 설계 목표
+
+- 프로젝트별 JSON 파일 독립 관리
+- 파일명과 프로젝트 ID의 일관성 유지
+- Zod 기반 런타임 데이터 검증
+- 공개 사이트와 관리자 API 간 동일한 데이터 계약 사용
+- 옵션 데이터와 프로젝트 데이터 분리
+- 이미지 원본과 파생 이미지 관리
+- 관리자 CRUD 및 일괄 정렬 지원
+
+## 2. 데이터 저장 구조
+
+### 2.1 디렉터리 구조
+
+```text
+apps/web/
+├── public/
+│   └── images/
+│       └── projects/
+│           ├── plotter.webp
+│           └── team-blackbox.webp
+│
+└── src/
+    └── content/
+        ├── projects/
+        │   ├── plotter.json
+        │   ├── team-blackbox.json
+        │   └── daily-recall.json
+        │
+        ├── options/
+        │   ├── categories.json
+        │   └── tech-stack.json
+        │
+        ├── profile.json
+        └── experiences.json
+```
+
+### 2.2 데이터 종류
+
+| 데이터 | 저장 방식 | 관리 주체 |
+|---|---|---|
+| Projects | 프로젝트별 JSON | 관리자 |
+| Categories | 옵션 JSON | 관리자 |
+| Tech Stack | 옵션 JSON | 관리자 |
+| Profile | 단일 JSON | Git 직접 편집 |
+| Experiences | 단일 JSON | Git 직접 편집 |
+| Project Images | 이미지 파일 | 관리자 |
+
+기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 구역, 프로젝트 구역의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
+
+"관리자"는 관리자 UI와 Worker API를 통한 편집을 뜻한다. Profile, Experiences는 MVP에서 관리자 API를 제공하지 않으며 저장소에서 JSON을 직접 수정해 Commit한다. 이 파일들도 빌드 시 Zod 스키마로 검증한다.
+
+프로젝트 데이터와 옵션 데이터는 별도 파일로 관리한다.
+
+프로젝트 파일은 개별적으로 추가·수정·삭제할 수 있어야 한다.
+
+## 3. 공통 데이터 규칙
+
+### 3.1 ID 규칙
+
+모든 프로젝트와 옵션 항목은 고유 ID를 가진다.
+
+허용 형식:
+
+```regex
+^[a-z0-9]+(?:-[a-z0-9]+)*$
+```
+
+예시:
+
+```text
+plotter
+team-blackbox
+daily-recall
+spring-boot
+```
+
+규칙:
+
+- 소문자 영문, 숫자, 하이픈만 사용
+- 첫 글자와 마지막 글자는 영문 또는 숫자
+- 연속된 하이픈 사용 금지
+- 프로젝트 ID는 생성 후 변경하지 않음
+- 옵션 ID도 생성 후 변경하지 않음
+- 표시 이름 변경은 `label` 또는 `title`만 수정
+
+ID는 데이터 식별자이므로 화면에 표시되는 이름과 분리한다.
+
+### 3.2 문자열 규칙
+
+- 필수 문자열은 공백만 입력된 값을 허용하지 않는다.
+- 선택 문자열은 빈 문자열 대신 `null`을 사용한다.
+- HTML을 직접 저장하지 않는다.
+- 사용자 입력은 출력 시 적절하게 이스케이프한다.
+- 줄바꿈을 허용하는 필드는 별도로 정의한다.
+
+### 3.3 날짜 규칙
+
+프로젝트 기간은 `YYYY-MM` 형식을 사용한다.
+
+```json
+{
+  "start": "2026-01",
+  "end": null
+}
+```
+
+- `start`: 프로젝트 시작 월
+- `end`: 종료 월
+- `end: null`: 진행 중인 프로젝트
+
+종료 월이 존재한다면 시작 월보다 빠를 수 없다.
+
+## 4. Project Schema
+
+### 4.1 프로젝트 JSON
+
+파일 위치:
+
+```text
+apps/web/src/content/projects/{id}.json
+```
+
+예시:
+
+```json
+{
+  "id": "plotter",
+  "title": "Plotter",
+  "description": "AI 기반 영상 기획 도구",
+  "context": "[이 프로젝트로 풀려던 문제와 배경을 1~3문장으로]",
+  "period": {
+    "start": "2026-01",
+    "end": null
+  },
+  "type": "personal",
+  "teamSize": null,
+  "categories": [
+    "side"
+  ],
+  "role": [
+    "백엔드 개발",
+    "AI 기능 통합"
+  ],
+  "techStack": [
+    "fastapi",
+    "postgresql",
+    "supabase",
+    "pgvector"
+  ],
+  "highlights": [
+    "6-node FSM 기반 워크플로 구현",
+    "SSE 기반 스트리밍 API 구현"
+  ],
+  "links": {
+    "notion": null,
+    "github": null,
+    "demo": null
+  },
+  "image": "/images/projects/plotter.webp",
+  "diagram": {
+    "nodes": [
+      { "label": "AI 서비스", "sub": null, "emphasis": false },
+      { "label": "상태 기계", "sub": "6개 노드", "emphasis": true },
+      { "label": "스트리밍 API", "sub": "SSE", "emphasis": false }
+    ]
+  },
+  "featured": true,
+  "order": 1
+}
+```
+
+### 4.2 필드 정의
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| id | string | O | 프로젝트 고유 ID |
+| title | string | O | 프로젝트 이름 |
+| description | string | O | 목록 및 상세 페이지에 사용할 요약 |
+| context | string \| null | O | 문제·배경 1~3문장. 상세 페이지 "배경" 구역 |
+| period.start | string | O | 시작 월 |
+| period.end | string \| null | O | 종료 월 |
+| type | enum | O | personal 또는 team |
+| teamSize | integer \| null | O | 팀 인원(본인 포함). team일 때만 값, personal이면 null |
+| categories | string[] | O | 프로젝트 성격 ID (기술과 무관한 구분) |
+| role | string[] | O | 수행 역할 |
+| techStack | string[] | O | 기술 스택 옵션 ID |
+| highlights | string[] | O | 핵심 성과 및 구현 내용 |
+| links.notion | URL \| null | O | Notion 상세 문서 |
+| links.github | URL \| null | O | GitHub 저장소 |
+| links.demo | URL \| null | O | 배포·데모 주소 |
+| image | string \| null | O | 원본 이미지 공개 경로 |
+| diagram | object \| null | O | 이미지가 없을 때 카드에 그리는 구조도 |
+| featured | boolean | O | 대표 프로젝트 여부 |
+| order | integer | O | 사용자 지정 정렬 순서 |
+
+### 4.3 필드별 검증 규칙
+
+#### id
+
+- 공통 ID 규칙 적용
+- 파일명과 JSON 내부 ID 일치
+- 프로젝트 간 중복 금지
+
+#### title
+
+- 공백이 아닌 문자열
+- 화면 표시용 프로젝트 이름
+
+#### description
+
+- 공백이 아닌 문자열
+- 프로젝트 목록 카드에서 사용
+- 상세 설명을 대신하지 않는 간결한 요약
+
+#### context
+
+- 이 프로젝트로 풀려던 문제와 배경을 1~3문장으로 쓴다. 최대 300자
+- 무엇을 만들었는지(description), 무엇을 맡았는지(role), 무엇을 해냈는지(highlights)와 겹치지 않게 "왜"만 쓴다
+- 없으면 null. 상세 페이지의 "배경" 구역을 숨긴다
+
+#### period
+
+- `YYYY-MM` 형식 검증
+- 실제 월 범위는 01~12
+- 종료 월은 시작 월보다 빠를 수 없음
+
+#### type
+
+허용 값:
+
+```text
+personal
+team
+```
+
+프로젝트 성격을 구분하는 고정 enum이다.
+
+#### teamSize
+
+- 본인을 포함한 팀 인원. 2 이상의 정수
+- `type`이 `team`일 때만 값을 넣고, `personal`이면 null이어야 한다
+- 카드에 "팀 4명", 상세 개요에 "팀 프로젝트 (4명)"으로 표시한다. 역할(`role`)과 함께 보여 기여 범위를 가늠하게 한다
+
+#### categories
+
+- 화면 이름은 "성격"이다. 사이드 프로젝트, 공모전·해커톤, 수업·교육과정, 실서비스 운영처럼 **기술로 드러나지 않는 구분**에 쓴다
+- 기술 분야(백엔드, AI 등)는 넣지 않는다. 기술 분야는 `tech-stack.json`의 묶음으로 이미 계산된다
+- 카테고리 옵션에 등록된 ID만 허용
+- 중복 ID 금지
+- 빈 배열 허용 여부는 프로젝트 등록 정책에서 결정
+- 비활성 옵션은 기존 프로젝트 데이터에 유지 가능
+
+#### role
+
+- 자유 입력 문자열 배열
+- 중복 항목 금지
+- 역할 표현은 프로젝트마다 다를 수 있으므로 고정 enum으로 제한하지 않음
+- 그 프로젝트에서 **맡은 범위**를 짧은 한국어 구절로 쓴다. 예: "백엔드 개발", "서버·배포 파이프라인 관리", "결제 기능 개발"
+- 결과·성과는 `highlights`에 쓴다. `role`은 "무엇을 맡았나", `highlights`는 "그래서 무엇을 해냈나"다
+- 프로젝트 카드와 상세 화면에 모두 표시한다. 팀 프로젝트에서는 본인이 한 일을 드러내는 핵심 정보다
+
+#### techStack
+
+- 기술 스택 옵션에 등록된 ID 사용
+- 중복 ID 금지
+- 옵션의 `label`은 화면에 표시
+- 옵션 ID는 데이터 참조에 사용
+
+#### highlights
+
+- 문자열 배열
+- 각 항목은 독립적인 핵심 구현 내용 또는 성과
+- 빈 문자열 및 중복 항목 금지
+
+#### links
+
+- URL 또는 null
+- HTTPS를 기본으로 허용
+- 빈 문자열 대신 null 사용
+- 링크가 없는 경우 null
+- 상세 페이지 제목 아래에 버튼으로 표시한다. 순서는 데모(주요 버튼) → GitHub → Notion
+- `demo`는 서비스가 내려가면 null로 바꾼다. 깨진 링크를 남기지 않는다
+
+#### image
+
+- 프로젝트 원본 이미지의 공개 경로 또는 null
+- 외부 URL을 직접 저장하지 않음
+- `/images/projects/` 바로 아래 파일 경로만 허용
+- 파일명은 서버 생성 slug 및 무작위 suffix 사용
+- MVP 허용 확장자: `.jpg`, `.jpeg`, `.png`, `.webp`
+- SVG 및 GIF는 MVP에서 제외
+- Repository 실제 경로는 `apps/web/public/images/projects/`에 매핑
+- 실제 파일 존재 여부는 Worker 및 빌드 검증 단계에서 확인
+
+#### diagram
+
+- 프로젝트 카드에 그리는 한 방향 흐름도 또는 null
+- `nodes`는 2개 이상 6개 이하. 배열 순서가 흐름 순서다
+- 각 노드는 `label`(필수, 24자 이하), `sub`(보조 설명 또는 null, 24자 이하), `emphasis`(강조 여부)로 구성
+- `emphasis: true`인 노드는 최대 1개
+- 분기와 되돌아가는 전이는 표현하지 않는다. 전체 구조는 Project Detail과 Notion 문서에서 다룬다
+- 카드에 표시되는 우선순위는 9.6을 따른다
+
+#### featured
+
+- 대표 프로젝트 여부
+- 유지한다(DD-015). 한 화면 구조에서는 모든 프로젝트를 `order` 순으로 보여 주므로 현재 화면에서는 쓰지 않는다
+
+#### order
+
+- 1 이상의 정수
+- 프로젝트 간 중복 금지
+- 1부터 N까지 연속 (DD-006)
+- 작은 값이 먼저 표시
+- 파일명이나 ID와 무관하게 정렬 순서를 결정
+
+## 5. Option Schema
+
+### 5.1 옵션 데이터 구조
+
+카테고리와 기술 스택은 별도 JSON으로 관리한다.
+
+예시:
+
+`categories.json` (프로젝트 성격. 기술과 무관한 구분이며 값은 관리자가 정한다. 아래는 예시)
+
+```json
+{
+  "items": [
+    { "id": "side", "label": "사이드 프로젝트", "active": true, "order": 1 },
+    { "id": "contest", "label": "공모전·해커톤", "active": true, "order": 2 },
+    { "id": "course", "label": "수업·교육과정", "active": true, "order": 3 },
+    { "id": "service", "label": "실서비스 운영", "active": true, "order": 4 }
+  ]
+}
+```
+
+`tech-stack.json`
+
+기술 스택은 화면에서 묶음(백엔드, 데이터, AI 통합 등)으로 나뉘어 표시되므로 `groups`를 함께 가진다.
+
+```json
+{
+  "groups": [
+    { "id": "backend", "label": "백엔드", "order": 1 },
+    { "id": "data", "label": "데이터", "order": 2 },
+    { "id": "ai", "label": "AI 통합", "order": 3 }
+  ],
+  "items": [
+    {
+      "id": "fastapi",
+      "label": "FastAPI",
+      "icon": "fastapi",
+      "group": "backend",
+      "summary": [
+        "6개 노드 상태 기계로 워크플로를 구현했습니다.",
+        "SSE 기반 스트리밍 API를 구현했습니다."
+      ],
+      "active": true,
+      "order": 1
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "icon": "postgresql",
+      "group": "data",
+      "summary": [],
+      "active": true,
+      "order": 1
+    }
+  ]
+}
+```
+
+### 5.2 옵션 필드
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| id | string | O | 옵션 고유 ID |
+| label | string | O | 화면 표시 이름 |
+| active | boolean | O | 신규 선택 가능 여부 |
+| order | integer | O | 옵션 목록 정렬 순서 |
+
+`tech-stack.json`의 항목은 다음 필드를 추가로 가진다.
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| icon | string \| null | O | 로고의 Simple Icons slug(예: `fastapi`). 공식 로고가 없으면 null |
+| group | string | O | 소속 묶음 ID (`groups[].id` 참조) |
+| summary | string[] | O | 이 기술로 한 일. 0~5개, 각 120자 이하. 비어 있으면 화면에 사용 프로젝트 목록만 표시 |
+
+`tech-stack.json`의 묶음(`groups`) 필드:
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| id | string | O | 묶음 고유 ID |
+| label | string | O | 화면 표시 이름 |
+| order | integer | O | 묶음 정렬 순서 |
+
+항목의 `order`는 같은 묶음 안에서의 순서다.
+
+`icon`에는 로고 파일이 아니라 이름(slug)만 저장한다. 빌드 시 `simple-icons` 패키지에서 slug로 SVG 경로를 찾아 단색으로 그린다. `icon`이 null이면 기술 이름의 영문·숫자 앞 두 글자를 같은 크기의 상자에 표시한다. 로고는 장식으로 처리하고(`aria-hidden`) 기술 이름은 항상 글자로 함께 표시한다.
+
+### 5.3 옵션 관리 규칙
+
+#### 추가
+
+- 고유 ID 생성
+- ID 중복 검사
+- 표시 이름 입력
+- 기본 `active: true`
+- 기존 옵션과 중복되는 표시 이름 확인
+
+#### 수정
+
+- `label` 변경 가능
+- `active` 변경 가능
+- `order` 변경 가능
+- ID 변경 불가
+
+#### 삭제
+
+- 어떤 프로젝트에서도 참조하지 않는 옵션은 삭제 가능
+- 기존 프로젝트에서 참조 중인 옵션은 삭제 대신 비활성화
+- 비활성 옵션은 신규 프로젝트에서 선택할 수 없음
+- 기존 프로젝트에서는 기존 값과 표시 이름을 유지
+
+옵션의 `active`는 신규 입력 가능 여부를 의미한다. 기존 프로젝트의 참조 유효성을 의미하지 않는다. 비활성 기술은 Home 기술 구역과 프로젝트 필터에서도 제외한다.
+
+#### 기술 묶음
+
+- 묶음 ID는 생성 후 변경하지 않는다
+- 기술 항목이 하나라도 참조하는 묶음은 삭제할 수 없다
+- 항목이 없는 묶음은 화면에 표시하지 않는다
+
+### 5.4 옵션 참조 무결성
+
+프로젝트 JSON의 `categories`와 `techStack`은 각각 옵션 데이터의 ID를 참조한다.
+
+검증 기준:
+
+1. 참조하는 ID가 옵션 데이터에 존재해야 한다.
+2. 비활성 옵션도 기존 데이터에서 참조할 수 있다.
+3. 신규 입력 시에는 활성 옵션만 선택할 수 있다.
+4. 참조 중인 옵션은 삭제할 수 없다.
+5. 옵션 ID가 변경되면 참조하는 모든 프로젝트를 함께 변경해야 하므로 MVP에서는 ID 변경을 허용하지 않는다.
+
+## 6. Zod Schema 설계
+
+### 6.1 공통 스키마
+
+공통 스키마는 `packages/shared`에서 관리한다.
+
+```text
+packages/shared/src/schemas/
+├── common.ts
+├── project.ts
+└── option.ts
+```
+
+### 6.2 Common Schema
+
+```ts
+import { z } from "zod";
+
+export const idSchema = z
+  .string()
+  .regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+
+export const monthSchema = z
+  .string()
+  .regex(/^\d{4}-(0[1-9]|1[0-2])$/);
+
+export const urlSchema = z
+  .string()
+  .url()
+  .refine((value) => value.startsWith("https://"));
+```
+
+### 6.3 Project Schema
+
+```ts
+import { z } from "zod";
+import {
+  idSchema,
+  monthSchema,
+  urlSchema
+} from "./common";
+
+export const projectSchema = z
+  .object({
+    id: idSchema,
+
+    title: z.string().trim().min(1),
+
+    description: z.string().trim().min(1),
+
+    context: z.string().trim().min(1).max(300).nullable(),
+
+    period: z
+      .object({
+        start: monthSchema,
+        end: monthSchema.nullable()
+      })
+      .refine(
+        ({ start, end }) =>
+          end === null || end >= start,
+        {
+          message: "End month must not precede start month."
+        }
+      ),
+
+    type: z.enum(["personal", "team"]),
+
+    teamSize: z.number().int().min(2).nullable(),
+
+    categories: z.array(idSchema).refine(
+      (items) => new Set(items).size === items.length
+    ),
+
+    role: z.array(z.string().trim().min(1)),
+
+    techStack: z.array(idSchema).refine(
+      (items) => new Set(items).size === items.length
+    ),
+
+    highlights: z.array(z.string().trim().min(1)),
+
+    links: z.object({
+      notion: urlSchema.nullable(),
+      github: urlSchema.nullable(),
+      demo: urlSchema.nullable()
+    }),
+
+    image: z.string().regex(/^\/images\/projects\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/).nullable(),
+
+    diagram: z
+      .object({
+        nodes: z
+          .array(
+            z
+              .object({
+                label: z.string().trim().min(1).max(24),
+                sub: z.string().trim().min(1).max(24).nullable(),
+                emphasis: z.boolean()
+              })
+              .strict()
+          )
+          .min(2)
+          .max(6)
+          .refine(
+            (nodes) => nodes.filter((node) => node.emphasis).length <= 1,
+            { message: "At most one node can be emphasized." }
+          )
+      })
+      .strict()
+      .nullable(),
+
+    featured: z.boolean(),
+
+    order: z.number().int().positive()
+  })
+  .strict()
+  .refine(
+    (project) => project.type === "team" || project.teamSize === null,
+    { message: "teamSize must be null for personal projects.", path: ["teamSize"] }
+  );
+
+export type Project = z.infer<typeof projectSchema>;
+
+// 생성 요청에서는 order를 받지 않고 Worker가 현재 최대값 + 1을 할당한다.
+export const projectCreateSchema = projectSchema.omit({
+  order: true
+});
+```
+
+실제 구현에서는 이미지 경로의 파일명 형식과 허용 확장자도 검증한다.
+
+### 6.4 Option Schema
+
+```ts
+import { z } from "zod";
+import { idSchema } from "./common";
+
+export const optionItemSchema = z
+  .object({
+    id: idSchema,
+    label: z.string().trim().min(1),
+    active: z.boolean(),
+    order: z.number().int().positive()
+  })
+  .strict();
+
+export const optionListSchema = z
+  .object({
+    items: z.array(optionItemSchema)
+  })
+  .strict()
+  .refine(
+    ({ items }) =>
+      new Set(items.map((item) => item.id)).size === items.length,
+    {
+      message: "Option IDs must be unique."
+    }
+  );
+
+export type OptionItem = z.infer<typeof optionItemSchema>;
+export type OptionList = z.infer<typeof optionListSchema>;
+
+export const techGroupSchema = z
+  .object({
+    id: idSchema,
+    label: z.string().trim().min(1),
+    order: z.number().int().positive()
+  })
+  .strict();
+
+export const techStackItemSchema = optionItemSchema
+  .extend({
+    icon: z.string().regex(/^[a-z0-9]+$/).nullable(),
+    group: idSchema,
+    summary: z.array(z.string().trim().min(1).max(120)).max(5)
+  })
+  .strict();
+
+export const techStackListSchema = z
+  .object({
+    groups: z.array(techGroupSchema).min(1),
+    items: z.array(techStackItemSchema)
+  })
+  .strict()
+  .superRefine(({ groups, items }, ctx) => {
+    const groupIds = new Set(groups.map((group) => group.id));
+
+    if (groupIds.size !== groups.length) {
+      ctx.addIssue({ code: "custom", message: "Group IDs must be unique." });
+    }
+
+    if (new Set(items.map((item) => item.id)).size !== items.length) {
+      ctx.addIssue({ code: "custom", message: "Option IDs must be unique." });
+    }
+
+    items.forEach((item, index) => {
+      if (!groupIds.has(item.group)) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["items", index, "group"],
+          message: "Unknown group."
+        });
+      }
+    });
+  });
+```
+
+`categories.json`은 `optionListSchema`, `tech-stack.json`은 `techStackListSchema`로 검증한다.
+
+### 6.5 런타임 참조 검증
+
+개별 JSON의 Zod 검증과 프로젝트 간 참조 검증은 구분한다.
+
+개별 스키마 검증:
+
+- 필드 타입
+- 필수 필드
+- 문자열 형식
+- enum
+- 배열 중복
+- 날짜 및 URL 형식
+
+전체 데이터 검증:
+
+- 프로젝트 ID 중복
+- 프로젝트 파일명과 ID 일치
+- 프로젝트 order 중복 및 연속성
+- 카테고리 참조 존재 여부
+- 기술 스택 참조 존재 여부
+- 이미지 파일 존재 여부
+- 옵션 ID 중복
+- 옵션 order 중복
+- 기술 스택 항목의 묶음 참조 존재 여부
+- 기술 스택 항목의 `icon` slug가 `simple-icons` 패키지에 존재하는지
+
+전체 데이터 검증은 별도 콘텐츠 검증 스크립트에서 수행한다.
+
+## 7. 프로젝트 자동 탐색
+
+### 7.1 탐색 방식
+
+Vite의 `import.meta.glob()`을 사용한다.
+
+```ts
+const projectModules = import.meta.glob(
+  "./projects/*.json",
+  {
+    eager: true,
+    import: "default"
+  }
+);
+```
+
+프로젝트 JSON은 빌드 시 자동으로 수집한다.
+
+새 프로젝트 파일을 추가하면 별도 코드 수정 없이 목록에 포함되어야 한다.
+
+### 7.2 데이터 처리 흐름
+
+```text
+Project JSON Files
+        |
+        v
+import.meta.glob()
+        |
+        v
+Zod Schema Validation
+        |
+        v
+Cross-file Validation
+        |
+        v
+Project Collection
+        |
+        v
+Sort by order
+        |
+        v
+Public Pages
+```
+
+### 7.3 정렬
+
+기본 정렬:
+
+```ts
+projects.sort(
+  (a, b) => a.order - b.order
+);
+```
+
+중복 `order`는 콘텐츠 검증 단계에서 오류로 처리하므로 보조 정렬 기준을 두지 않는다.
+
+### 7.4 계산 값
+
+다음 값은 JSON에 저장하지 않고 빌드 시 콘텐츠에서 계산한다. 관리자가 따로 관리하지 않으며, 프로젝트를 추가·수정하면 자동으로 바뀐다.
+
+| 값 | 계산 방법 | 사용 화면 |
+|---|---|---|
+| 기술별 사용 프로젝트 목록과 수 | 각 프로젝트의 `techStack`을 모아 기술 ID별로 묶음 | Home 기술 스택 |
+| 필터 조건과 순서 | 성격(`categories`) → 유형(`type`: 개인·팀) → 상태(진행 중·완료) → 기술 묶음별 행(`tech-stack.json` 묶음 순서, 행마다 그 묶음의 기술). 기술과 무관한 조건을 먼저 둔다 | Home 프로젝트 구역 |
+| 상태 | `period.end`가 null이면 진행 중, 값이 있으면 완료. `period.start`가 없으면 어느 쪽에도 넣지 않는다 | Home 프로젝트 구역 |
+| 필터 칩 항목 | 각 조건의 값 중 프로젝트가 1건 이상인 것만. 칩이 없는 조건 행은 숨긴다 | Home 프로젝트 구역 |
+| 필터 칩의 수 | 다른 조건(성격·유형·상태·기술·검색어)은 그대로 두고 그 칩을 골랐을 때의 결과 수. 예: 유형 "팀"을 고른 상태에서 "FastAPI" 칩은 팀 프로젝트이면서 FastAPI를 쓴 프로젝트 수. 브라우저에서 계산 | Home 프로젝트 구역 |
+| 검색 결과 수 | 모든 조건을 함께 적용한 결과 수. 조건이 있으면 "조건에 맞는 프로젝트 m건 / 전체 n건", 없으면 "전체 n건" | Home 프로젝트 구역 머리 |
+| 프로젝트 첫 표시 개수 | `order` 순 앞에서 6건, "더 보기"마다 6건 추가 | Home 프로젝트 구역 |
+
+같은 종류의 UI는 하나의 컴포넌트를 공유하고 위 데이터를 props로 받는다(DEVELOPMENT.md 6.3).
+
+## 8. 프로젝트 정렬 데이터
+
+### 8.1 저장 방식
+
+각 프로젝트 JSON의 `order` 필드로 정렬 순서를 관리한다.
+
+파일명은 ID 기반으로 고정한다.
+
+```text
+plotter.json
+team-blackbox.json
+daily-recall.json
+```
+
+정렬 순서를 파일명에 포함하지 않는다.
+
+### 8.2 정렬 변경 규칙
+
+관리자에서 드래그 앤 드롭으로 순서를 변경한다.
+
+정렬 결과는 모든 프로젝트 ID와 새로운 order 값을 포함해야 한다.
+
+예시 요청:
+
+```json
+{
+  "items": [
+    {
+      "id": "plotter",
+      "order": 1
+    },
+    {
+      "id": "daily-recall",
+      "order": 2
+    },
+    {
+      "id": "team-blackbox",
+      "order": 3
+    }
+  ]
+}
+```
+
+### 8.3 정렬 검증
+
+서버에서 다음 조건을 검증한다.
+
+- 모든 프로젝트 ID가 존재해야 한다.
+- 중복 ID가 없어야 한다.
+- 현재 프로젝트 전체 ID와 요청 ID 집합이 일치해야 한다.
+- order는 1부터 시작하는 연속된 정수여야 한다.
+- 중복 order가 없어야 한다.
+
+정렬 변경은 Git Data API를 사용해 하나의 Commit으로 처리한다.
+
+## 9. 이미지 데이터
+
+### 9.1 저장 원칙
+
+프로젝트 JSON에는 원본 이미지의 공개 경로 하나만 저장한다. 파생 이미지 경로는 저장하지 않는다.
+
+```json
+{
+  "image": "/images/projects/plotter-a1b2c3.webp"
+}
+```
+
+공개 경로와 Repository 경로는 다음과 같이 매핑한다.
+
+| 구분 | 경로 |
+|---|---|
+| JSON에 저장하는 공개 경로 | `/images/projects/{filename}` |
+| Repository 원본 경로 | `apps/web/public/images/projects/{filename}` |
+| 파생 이미지 경로 | `apps/web/public/images/projects/generated/` |
+
+이미지 파일명은 Worker가 생성한다. 업로드 요청에서 전달된 원본 파일명을 경로에 직접 사용하지 않는다.
+
+### 9.2 업로드 및 저장
+
+관리자 UI는 Worker의 `POST /api/images`로 `multipart/form-data` 요청을 보낸다.
+
+Worker는 인증, CSRF, 파일 크기, MIME Type 및 파일 시그니처를 검증한 뒤 Git Data API를 통해 원본 이미지를 Commit한다. 실제 이미지 디코딩은 GitHub Actions의 Sharp 단계에서 검증한다.
+
+이미지 업로드와 프로젝트 JSON 수정은 별도 Commit으로 처리한다. 업로드 후 JSON 저장이 실패하면 미참조 이미지가 남을 수 있으므로 별도 정리 작업에서 참조 여부를 확인한다.
+
+MVP 허용 형식은 JPEG, PNG, WebP로 제한한다. SVG와 GIF는 제외한다. 최대 파일 크기는 Worker 요청 제한과 GitHub API 전송 크기를 확인한 뒤 구현 전에 확정한다.
+
+### 9.3 파생 이미지
+
+Sharp를 이용해 GitHub Actions의 Node.js 환경에서 빌드 과정 중 생성한다.
+
+```text
+apps/web/public/images/projects/
+├── plotter-a1b2c3.webp
+└── generated/
+    ├── plotter-a1b2c3-480.webp
+    └── plotter-a1b2c3-960.webp
+```
+
+- 480px: 작은 카드 및 모바일
+- 960px: 일반 카드 및 중간 크기 화면
+- 원본보다 큰 이미지 생성 금지
+- 종횡비 유지
+- 원본 파일은 변경하지 않음
+- 빌드 시작 시 이전 파생 산출물을 정리한 후 다시 생성
+- 파생 이미지 생성 실패 시 빌드 중단
+
+### 9.4 브라우저 출력
+
+`srcset`과 `sizes`를 사용해 브라우저가 화면 크기에 맞는 파생 이미지를 선택하도록 한다.
+
+### 9.5 이미지 검증
+
+- 파일 존재 여부
+- 허용된 실제 이미지 형식
+- MIME Type과 파일 시그니처 일치
+- GitHub Actions의 Sharp 이미지 디코딩 가능 여부
+- 파일 크기 및 가로·세로 크기 제한
+- 파생 이미지 생성 성공 여부
+- 프로젝트 JSON의 공개 경로와 원본 파일 매핑 일치
+
+### 9.6 대표 시각 자료의 우선순위
+
+프로젝트 카드는 다음 순서로 하나만 표시한다.
+
+1. `image`가 있으면 대표 이미지
+2. 없고 `diagram`이 있으면 구조도
+3. 둘 다 없으면 글만 표시
+
+이미지 유무에 따라 카드가 비거나 깨지지 않도록 세 경우 모두 같은 컴포넌트가 처리한다.
+
+## 10. 기타 콘텐츠 모델
+
+### 10.1 Profile
+
+`profile.json`
+
+개인 소개 및 연락처 정보를 관리한다.
+
+예시:
+
+```json
+{
+  "name": "Developer",
+  "headline": "AI 서비스를 제품으로 연결하는 백엔드 개발자",
+  "introduction": "관심 있는 문제와 일하는 방식을 두세 문장으로 소개한다.",
+  "status": "2027년 2월 졸업 예정 · 신입",
+  "email": null,
+  "github": null,
+  "notion": null,
+  "resume": null
+}
+```
+
+| 필드 | 타입 | 필수 | 설명 |
+|---|---|---|---|
+| name | string | O | 이름 |
+| headline | string | O | 한 문장 소개. 지원하는 직무 이름(예: 백엔드 개발자)을 반드시 포함한다. 별도의 직무 필드는 두지 않는다 |
+| introduction | string | O | 두세 문장 자기소개 (소개 화면) |
+| status | string \| null | X | 신입·경력, 졸업 시기, 근무 가능 시기 등 서류 검토에 필요한 상태를 한 줄로. null이면 표시하지 않는다 |
+| email | string \| null | X | 연락 이메일 |
+| github | string \| null | X | GitHub 프로필 URL |
+| notion | string \| null | X | Notion URL |
+| resume | string \| null | X | 이력서 PDF URL. null이면 버튼을 숨긴다 |
+
+- `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `experiences.json`의 학력 종료일과 어긋나지 않게 한다.
+- `resume`의 PDF는 공개 사이트에서 누구나 받을 수 있다. 전화번호·주소를 지운 공개용 이력서를 연결한다.
+- 개발자 전체의 분야(예: "백엔드 · AI 통합")를 나타내는 필드는 두지 않는다. headline, 기술 스택 묶음과 내용이 겹쳐 함께 고쳐야 하는 곳만 늘어난다. 프로젝트별 역할은 프로젝트의 `role`(4장)에 쓴다.
+
+```ts
+export const profileSchema = z.object({
+  name: z.string().trim().min(1),
+  headline: z.string().trim().min(1),
+  introduction: z.string().trim().min(1),
+  status: z.string().trim().min(1).nullable(),
+  email: z.string().email().nullable(),
+  github: urlSchema.nullable(),
+  notion: urlSchema.nullable(),
+  resume: urlSchema.nullable(),
+});
+```
+
+기술 역량은 별도 파일 없이 `tech-stack.json`(5장)에서 관리한다. 숙련도를 별점이나 백분율로 표시하지 않는다.
+
+### 10.2 Experiences
+
+`experiences.json`
+
+교육, 프로젝트 외 경험 및 활동 이력을 관리한다.
+
+예시:
+
+```json
+{
+  "items": [
+    {
+      "id": "education-1",
+      "type": "education",
+      "title": "Computer Science",
+      "organization": null,
+      "period": {
+        "start": "2024-03",
+        "end": null
+      },
+      "description": null,
+      "order": 1
+    }
+  ]
+}
+```
+
+실제 항목은 필요에 따라 추가한다.
+
+## 11. 데이터 변경 및 무결성
+
+### 11.1 프로젝트 생성
+
+1. 프로젝트 ID 중복 확인
+2. 생성 입력 데이터 Zod 검증
+3. 카테고리 및 기술 스택 참조 검증
+4. 이미지 경로 및 파일 존재 여부 검증
+5. Worker가 현재 최대 order + 1 할당
+6. 프로젝트 JSON Blob 생성
+7. Git Data API로 단일 Commit 생성
+8. Branch Reference를 `force=false`로 갱신
+
+생성 요청에서 클라이언트가 `order`를 지정하지 않는다.
+
+### 11.2 프로젝트 수정
+
+1. 현재 Repository HEAD와 요청의 `If-Match` 비교
+2. 기존 파일 조회
+3. URL ID와 JSON 내부 ID 일치 확인
+4. 수정 데이터 Zod 검증
+5. 옵션 참조 검증
+6. 이미지 경로 및 파일 존재 여부 검증
+7. 기존 order 유지
+8. Git Data API로 Commit 생성
+9. Branch Reference를 `force=false`로 갱신
+
+ID와 order는 일반 수정 API에서 변경할 수 없다.
+
+### 11.3 프로젝트 삭제
+
+1. 현재 Repository HEAD 검증
+2. 대상 프로젝트 조회
+3. 삭제 후 전체 프로젝트 데이터 구성
+4. 삭제 대상 JSON 제거
+5. 나머지 프로젝트 order를 1부터 N까지 재할당
+6. 모든 변경을 하나의 Git Tree 및 Commit으로 처리
+7. Branch Reference를 `force=false`로 갱신
+
+이미지 파일은 다른 프로젝트에서 참조할 수 있으므로 JSON 삭제와 동시에 무조건 삭제하지 않는다.
+
+### 11.4 옵션 변경 및 삭제
+
+1. 옵션 파일 조회
+2. 현재 Repository HEAD 검증
+3. 옵션 스키마 검증
+4. 전체 프로젝트의 참조 여부 확인
+5. 참조 중인 옵션 삭제 거부
+6. 참조가 없는 옵션만 삭제 허용
+7. Git Data API로 Commit 생성
+8. Branch Reference를 `force=false`로 갱신
+
+옵션 변경은 기존 프로젝트 참조 무결성을 유지해야 한다.
+
+### 11.5 공통 Commit 규칙
+
+Project, Option, Image 등 저장소 변경은 공통 Repository Write Service를 사용한다.
+
+- 모든 쓰기 요청은 `If-Match`로 기준 Repository HEAD를 전달한다.
+- 사전 HEAD 불일치는 `412 Precondition Failed`로 처리한다.
+- Reference 갱신 경쟁 충돌은 `409 Conflict`로 처리한다.
+- Branch Reference 갱신은 `force=false`로 수행한다.
+- 여러 파일 변경은 하나의 Commit으로 처리한다.
+- Reference 갱신 성공 전에는 저장 성공 응답을 반환하지 않는다.
+
+## 12. 데이터 검증 실행 시점
+
+| 시점 | 검증 대상 |
+|---|---|
+| 관리자 입력 | 필드 형식, 필수 값, 옵션 선택 |
+| Worker API | 요청 스키마, ID, 참조 무결성 |
+| GitHub Commit 전 | 전체 데이터 일관성, Repository HEAD 충돌 |
+| GitHub Actions | 전체 JSON, 이미지, 정렬, 빌드 검증 |
+| 공개 사이트 빌드 | 정적 페이지 생성 가능 여부 |
+
+브라우저 검증은 사용자 편의를 위한 것이다.
+
+데이터 무결성의 최종 책임은 Worker와 빌드 검증 스크립트에 있다.
+
+## 13. 확정 사항
+
+- 프로젝트는 개별 JSON 파일로 저장
+- 파일명은 프로젝트 ID 기반
+- 프로젝트 ID는 변경 불가
+- 정렬은 JSON의 `order` 필드 사용
+- 옵션은 별도 JSON으로 관리
+- 옵션 ID는 프로젝트 데이터에서 참조
+- 옵션 비활성화는 기존 데이터 참조를 유지
+- Zod를 공통 패키지에서 관리
+- 프로젝트 간 참조 검증은 별도 검증 로직으로 수행
+- 이미지 JSON에는 원본 경로 하나만 저장
+- Sharp로 파생 이미지 생성
+- 이미지 파일은 사용 여부를 확인한 후 정리
+- 모든 저장소 변경은 Git Data API 기반 Commit으로 처리
+- 프로젝트 생성 시 order는 서버가 할당
+- 프로젝트 삭제 시 나머지 order를 하나의 Commit으로 재정렬
+- 이미지 공개 경로와 Repository 경로의 매핑을 명시
+- 기술 스택은 묶음(`groups`)과 항목의 `group`, 선택 설명 `summary`를 가진다
+- 기술 역량은 `tech-stack.json` 한 곳에서 관리하고 `skills.json`은 두지 않는다
+- 기술 로고는 `icon`에 Simple Icons slug만 저장하고 빌드 시 단색 SVG로 그린다
+- 프로젝트는 이미지가 없을 때 쓰는 선택 구조도 `diagram`을 가진다 (노드 2~6개, 한 방향)
+- 기술별 사용 프로젝트, 필터 항목, 프로젝트 첫 표시 개수는 저장하지 않고 빌드 시 계산한다
+
+## 14. 구현 전 검증 사항
+
+- Zod 4 API 기준 스키마 실제 구현
+- 프로젝트 전체 데이터 검증 스크립트
+- Vite `import.meta.glob()`의 JSON 자동 탐색
+- React Router 정적 생성 경로와 프로젝트 ID 연동
+- Sharp 파생 이미지 생성 및 파일 정리
+- Git Data API를 통한 일괄 Commit 및 Repository HEAD 충돌 처리
+- 옵션 비활성화 및 삭제 시 참조 무결성 검증

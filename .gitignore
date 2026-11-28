@@ -1,0 +1,17 @@
+node_modules/
+.pnpm-store/
+dist/
+build/
+.react-router/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+coverage/
+docs/references/
+
+# 다른 사람의 사이트 분석 자료 (실명 포함, 로컬에만 둔다)
+docs/research/

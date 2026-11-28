@@ -1,0 +1,855 @@
+# Deployment & Operations
+
+## 1. 문서 목적
+
+본 문서는 포트폴리오 사이트의 빌드, 배포, 환경 설정, 비밀값 관리 및 운영 절차를 정의한다.
+
+### 설계 목표
+
+- GitHub Pages를 통한 정적 사이트 배포
+- Cloudflare Workers를 통한 관리자 API 배포
+- GitHub Actions 기반 CI/CD 자동화
+- 개발·검증·운영 환경 분리
+- 비밀값과 공개 설정값 분리
+- 배포 실패 시 이전 정상 버전으로 복구
+- 장기적인 무료 운영 가능성 확보
+
+## 2. 배포 아키텍처
+
+### 2.1 전체 구조
+
+```text
+                    GitHub Repository
+                           |
+                    Push / Pull Request
+                           |
+                     GitHub Actions
+                           |
+             +-------------+-------------+
+             |                           |
+        Web Pipeline                Worker Pipeline
+             |                           |
+       Install Dependencies        Install Dependencies
+             |                           |
+       Type Check                  Type Check
+             |                           |
+       Content Validation          Worker Tests
+             |                           |
+       Image Processing            Wrangler Deploy
+             |                           |
+       Static Build                Cloudflare Workers
+             |                           |
+       Pages Artifact Upload       api.example.com
+             |
+       GitHub Pages Deploy
+             |
+       portfolio.example.com
+```
+
+### 2.2 서비스 역할
+
+| 서비스 | 역할 | 배포 대상 |
+|---|---|---|
+| GitHub Repository | 소스 코드 및 콘텐츠 관리 | - |
+| GitHub Actions | CI/CD 실행 | - |
+| GitHub Pages | 정적 사이트 호스팅 | Web |
+| Cloudflare Workers | 관리자 인증 및 API | Worker |
+| GitHub App | 저장소 접근 권한 제공 | Worker에서 사용 |
+| Cloudflare Secrets | Worker 비밀값 저장 | Worker |
+
+### 2.3 도메인 구성
+
+권장 구성:
+
+```text
+portfolio.example.com
+    └── GitHub Pages
+
+api.example.com
+    └── Cloudflare Workers
+```
+
+두 주소는 동일한 등록 가능 도메인 아래의 하위 도메인으로 구성한다.
+
+이 구조는 서로 다른 기본 도메인에서 발생할 수 있는 브라우저의 교차 사이트 쿠키 제약을 피하는 데 유리하다.
+
+세션 쿠키는 API 호스트에서 발급하며 다음 속성을 적용한다.
+
+```http
+Set-Cookie: __Host-admin_session=...;
+  Path=/;
+  Secure;
+  HttpOnly;
+  SameSite=Lax
+```
+
+쿠키에 `Domain` 속성을 지정하지 않는다.
+
+프론트엔드 API 요청에는 `credentials: "include"`를 사용하고 Worker의 CORS 정책은 포트폴리오 Origin 하나만 허용한다.
+
+## 3. 버전 정책
+
+### 3.1 기본 원칙
+
+사용 라이브러리 및 실행 환경은 다음 기준을 적용한다.
+
+1. Node.js: Active LTS 또는 Maintenance LTS
+2. 패키지: 최신 GA 안정 버전
+3. Cloudflare Workers 런타임: 정식 지원 기능
+4. GitHub Actions: 공식적으로 유지 관리되는 안정 버전
+5. 프리뷰·베타·RC 버전은 사용하지 않음
+6. 의존성 버전은 Lockfile로 고정
+
+### 3.2 기준 버전
+
+2026-11-10 기준 Node.js 릴리스 상태:
+
+| 버전 | 상태 | 정책 |
+|---|---|---|
+| Node.js 26 | Active LTS | 권장 |
+| Node.js 24 | Maintenance LTS | 사용 가능 |
+| Node.js 22 | Maintenance LTS | 기존 환경 호환 시 사용 |
+| Node.js 27 | Alpha | 사용 금지 |
+
+신규 프로젝트는 Node.js 26 LTS를 기준으로 한다.
+
+Node.js 공식 릴리스 정책에서 운영 환경에는 Active LTS 또는 Maintenance LTS 사용을 권장한다.
+
+### 3.3 버전 고정
+
+프로젝트 루트의 `.nvmrc`:
+
+```text
+26.13.0
+```
+
+`package.json`:
+
+```json
+{
+  "engines": {
+    "node": ">=26.13.0 <27"
+  },
+  "packageManager": "pnpm@실제설치버전"
+}
+```
+
+`packageManager`에는 실제 설치한 pnpm 버전을 기록한다.
+
+`latest`를 사용하지 않는다.
+
+CI에서도 `.nvmrc`를 기준으로 Node.js 버전을 설정한다.
+
+### 3.4 의존성 업데이트 정책
+
+- `pnpm-lock.yaml`을 Git에 포함한다.
+- CI에서는 `pnpm install --frozen-lockfile` 사용
+- 일반 업데이트는 별도 브랜치에서 수행
+- 업데이트 후 typecheck, test, build 실행
+- 메이저 업데이트는 변경 사항을 검토한 뒤 적용
+- 보안 취약점이 발견되면 우선순위를 높여 업데이트
+
+## 4. 환경 분리
+
+### 4.1 환경 종류
+
+| 환경 | 목적 | 배포 위치 |
+|---|---|---|
+| Local | 개발 및 디버깅 | localhost |
+| Preview | 변경 사항 검증 | PR 빌드 및 Worker Preview |
+| Production | 실제 서비스 | GitHub Pages 및 Workers |
+
+MVP에서는 별도의 Preview 사이트를 상시 운영하지 않는다.
+
+Pull Request에서 빌드 및 테스트를 수행하고, 필요할 때만 Preview 배포를 사용한다.
+
+### 4.2 Local 환경
+
+Web:
+
+```text
+http://localhost:5173
+```
+
+Worker:
+
+```text
+http://localhost:8787
+```
+
+환경 변수 예시:
+
+```text
+VITE_API_BASE_URL=http://localhost:8787/api
+```
+
+Worker 비밀값은 `apps/worker/.dev.vars`에서 관리한다.
+
+```text
+GITHUB_CLIENT_ID=...
+GITHUB_CLIENT_SECRET=...
+GITHUB_APP_ID=...
+GITHUB_APP_PRIVATE_KEY=...
+GITHUB_INSTALLATION_ID=...
+ADMIN_USER_IDS=...
+SESSION_SECRET=...
+OAUTH_TX_ENCRYPTION_KEY=...
+CSRF_SECRET=...
+```
+
+`.dev.vars`는 Git에 커밋하지 않는다.
+
+`.gitignore`:
+
+```gitignore
+.env
+.env.*
+!.env.example
+
+.dev.vars
+.dev.vars.*
+```
+
+공개 설정값은 `.env.example`에 변수 이름만 기록한다.
+
+실제 비밀값은 포함하지 않는다.
+
+### 4.3 Preview 환경
+
+Preview는 운영 환경과 분리된 설정을 사용한다.
+
+- 별도 GitHub App 또는 제한된 테스트용 인증 설정
+- 별도 Worker 이름
+- 별도 Cloudflare Secrets
+- 운영 저장소에 대한 쓰기 권한 금지
+- 테스트용 저장소 사용 권장
+
+운영용 GitHub App Private Key와 Session Secret을 Preview에 재사용하지 않는다.
+
+### 4.4 Production 환경
+
+운영 환경에서는 다음 주소를 사용한다.
+
+```text
+https://portfolio.example.com
+https://api.example.com
+```
+
+운영 Worker에는 Cloudflare Secrets를 설정한다.
+
+운영 Web에는 공개 API 주소만 빌드 변수로 전달한다.
+
+## 5. GitHub Actions CI
+
+### 5.1 실행 조건
+
+다음 상황에서 CI를 실행한다.
+
+| 이벤트 | 실행 작업 |
+|---|---|
+| Pull Request | 검증 및 빌드 |
+| main Push | 검증 및 배포 |
+| 수동 실행 | 검증 및 선택적 배포 |
+
+초기 MVP에서는 Web과 Worker의 변경 경로를 구분해 불필요한 빌드를 줄인다.
+
+### 5.2 CI 작업
+
+Web Pipeline:
+
+1. Repository Checkout
+2. Node.js 설치
+3. pnpm 설치
+4. 의존성 설치
+5. TypeScript 검사
+6. Biome 린트 검사
+7. 테스트
+8. 콘텐츠 JSON 검증
+9. 이미지 파생 파일 생성
+10. 정적 빌드
+
+Worker Pipeline:
+
+1. Repository Checkout
+2. Node.js 설치
+3. pnpm 설치
+4. 의존성 설치
+5. TypeScript 검사
+6. Worker 테스트
+7. Wrangler 설정 검증
+8. 배포
+
+### 5.3 Web CI Workflow
+
+파일:
+
+```text
+.github/workflows/deploy-web.yml
+```
+
+예시:
+
+```yaml
+name: Deploy Web
+
+on:
+  pull_request:
+    paths:
+      - "apps/web/**"
+      - "packages/shared/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-web.yml"
+
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/web/**"
+      - "packages/shared/**"
+      - "scripts/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-web.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type Check
+        run: pnpm typecheck
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Test
+        run: pnpm test
+
+      - name: Validate Content
+        run: pnpm validate:content
+
+      - name: Generate Images
+        run: pnpm generate:images
+
+      - name: Build Web
+        run: pnpm --filter @portfolio/web build
+
+      - name: Configure GitHub Pages
+        if: github.event_name != 'pull_request'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages Artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/web/build/client
+
+  deploy:
+    if: github.event_name != 'pull_request'
+
+    needs: build
+
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+```
+
+실제 구현 시 각 Action은 검증된 전체 Commit SHA로 고정하는 것을 권장한다.
+
+위 예시는 가독성을 위한 버전 태그 표기이며, 보안 강화를 위해 SHA 고정으로 변경한다.
+
+`pnpm lint`, `pnpm test`, `pnpm validate:content`, `pnpm generate:images` 등은 해당 스크립트를 실제로 정의한 뒤 사용한다.
+
+산출물 경로 `apps/web/build/client`는 React Router Framework Mode의 기본 출력 위치이며, 첫 빌드에서 실제 경로를 확인한다.
+
+### 5.4 GitHub Pages 설정
+
+Repository Settings:
+
+```text
+Settings
+  → Pages
+  → Build and deployment
+  → Source
+  → GitHub Actions
+```
+
+배포 환경:
+
+```text
+github-pages
+```
+
+배포 권한은 기본 브랜치에서만 허용하도록 설정한다.
+
+Pull Request에서는 Pages 배포를 실행하지 않는다.
+
+## 6. Cloudflare Workers 배포
+
+### 6.1 배포 방식
+
+Cloudflare Worker는 Wrangler CLI를 이용해 배포한다.
+
+배포 명령:
+
+```bash
+pnpm --filter @portfolio/worker exec wrangler deploy
+```
+
+GitHub Actions에서는 Cloudflare API Token과 Account ID를 사용한다.
+
+### 6.2 Worker Workflow
+
+파일:
+
+```text
+.github/workflows/deploy-worker.yml
+```
+
+예시:
+
+```yaml
+name: Deploy Worker
+
+on:
+  pull_request:
+    paths:
+      - "apps/worker/**"
+      - "packages/shared/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-worker.yml"
+
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/worker/**"
+      - "packages/shared/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/deploy-worker.yml"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: worker-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          run_install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Type Check
+        run: pnpm typecheck
+
+      - name: Test
+        run: pnpm --filter @portfolio/worker test
+
+      - name: Deploy
+        if: github.event_name != 'pull_request'
+        working-directory: apps/worker
+        run: pnpm exec wrangler deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+```
+
+Pull Request에서는 Type Check와 Test까지만 실행하고 배포 단계는 건너뛴다.
+
+Cloudflare API Token은 GitHub Repository Secrets에 저장한다.
+
+API Token은 Worker 편집에 필요한 최소 권한만 부여한다.
+
+### 6.3 배포 순서
+
+운영 배포는 다음 순서로 진행한다.
+
+1. Worker 배포
+2. Worker 상태 및 인증 API 확인
+3. Web 정적 빌드
+4. GitHub Pages 배포
+5. 공개 사이트와 API 연동 확인
+
+Worker API 계약이 호환되지 않는 변경이라면 두 배포를 별도로 조정한다.
+
+## 7. Secrets 및 환경 변수
+
+### 7.1 저장 위치
+
+| 값 | 저장 위치 | 비밀 여부 |
+|---|---|---|
+| VITE_API_BASE_URL | Web 환경 변수 | 공개 |
+| CLOUDFLARE_API_TOKEN | GitHub Actions Secrets | 비밀 |
+| CLOUDFLARE_ACCOUNT_ID | GitHub Actions Variables | 공개 식별자 |
+| GITHUB_CLIENT_ID | Worker 설정 | 공개 식별자 |
+| GITHUB_CLIENT_SECRET | Cloudflare Secrets | 비밀 |
+| GITHUB_APP_ID | Worker 설정 | 공개 식별자 |
+| GITHUB_APP_PRIVATE_KEY | Cloudflare Secrets | 비밀 |
+| GITHUB_INSTALLATION_ID | Worker 설정 | 식별자 |
+| ADMIN_USER_IDS | Worker 설정 | 식별자 (쉼표로 구분한 관리자 GitHub User ID) |
+| SESSION_SECRET | Cloudflare Secrets | 비밀 |
+| OAUTH_TX_ENCRYPTION_KEY | Cloudflare Secrets | 비밀 |
+| CSRF_SECRET | Cloudflare Secrets | 비밀 |
+
+### 7.2 Cloudflare Secrets 등록
+
+```bash
+pnpm --filter @portfolio/worker exec wrangler secret put GITHUB_CLIENT_SECRET
+
+pnpm --filter @portfolio/worker exec wrangler secret put GITHUB_APP_PRIVATE_KEY
+
+pnpm --filter @portfolio/worker exec wrangler secret put SESSION_SECRET
+
+pnpm --filter @portfolio/worker exec wrangler secret put OAUTH_TX_ENCRYPTION_KEY
+
+pnpm --filter @portfolio/worker exec wrangler secret put CSRF_SECRET
+```
+
+Secrets는 Cloudflare Worker에 저장한다.
+
+GitHub Actions에서 Worker의 비밀값을 직접 읽거나 프론트엔드 빌드에 전달하지 않는다.
+
+### 7.3 환경 변수와 Secrets 구분
+
+`vars`는 비밀이 아닌 설정값에 사용한다.
+
+예시:
+
+```json
+{
+  "vars": {
+    "GITHUB_OWNER": "your-account",
+    "GITHUB_REPOSITORY": "portfolio",
+    "GITHUB_BRANCH": "main",
+    "FRONTEND_ORIGIN": "https://portfolio.example.com",
+    "ADMIN_USER_IDS": "12345678"
+  }
+}
+```
+
+비밀번호, Private Key, 토큰, 세션 서명 키는 `vars`에 저장하지 않는다.
+
+### 7.4 환경별 Secrets
+
+Cloudflare Wrangler 환경을 사용하는 경우 환경별 Secrets는 상속되지 않는다.
+
+따라서 Preview와 Production에 필요한 Secrets를 각각 등록한다.
+
+운영 환경의 비밀값을 Preview 환경에서 참조하지 않는다.
+
+## 8. 정적 사이트 빌드
+
+### 8.1 빌드 결과
+
+React Router 사전 렌더링 빌드 결과:
+
+```text
+apps/web/build/client/
+├── index.html
+├── projects/
+├── about/
+├── admin/
+├── assets/
+├── images/
+└── ...
+```
+
+GitHub Pages에는 `build/client/`만 배포한다.
+
+소스 코드와 개발용 파일은 배포 산출물에 포함하지 않는다.
+
+### 8.2 Base Path
+
+사용자 지정 도메인을 사용하는 경우:
+
+```ts
+export default defineConfig({
+  base: "/"
+});
+```
+
+기본 GitHub Pages 프로젝트 경로를 사용하는 경우에는 저장소 경로에 맞는 base 설정이 필요하다.
+
+운영 환경에서는 사용자 지정 도메인을 사용하므로 `/`를 기준으로 한다.
+
+### 8.3 라우팅
+
+React Router의 BrowserRouter를 사용할 경우 정적 호스팅에서 하위 경로 직접 접근 문제가 발생할 수 있다.
+
+예:
+
+```text
+/projects/plotter
+```
+
+사용자가 해당 URL을 직접 입력하거나 새로고침하면 서버가 해당 경로의 파일을 찾으려 한다.
+
+GitHub Pages는 일반적인 SPA 서버의 fallback 설정을 제공하지 않는다.
+
+따라서 다음 중 하나를 적용해야 한다.
+
+1. 정적 사전 생성으로 실제 HTML 파일 생성
+2. HashRouter 사용
+3. 404.html 기반 SPA fallback 구성
+
+본 프로젝트는 검색 엔진 색인과 직접 접근을 고려해 공개 페이지에 정적 사전 생성을 사용하고, 관리자 화면은 `/admin/` 단일 진입점과 Fragment 라우팅을 사용한다 (DD-009).
+
+## 9. 이미지 처리
+
+### 9.1 빌드 과정
+
+이미지 원본은 Repository의 `apps/web/public/images/projects/`에 저장한다. 관리자 업로드는 Worker `POST /api/images`가 처리하고, Worker는 원본을 Git Data API Commit으로 저장한다.
+
+이미지 업로드 Commit과 프로젝트 JSON 변경 Commit은 별도다. 각 Commit은 GitHub Actions를 실행할 수 있으며, 공개 페이지의 최종 콘텐츠 반영은 빌드 및 Pages 배포가 성공한 뒤에 완료된다.
+
+이미지 원본을 기준으로 GitHub Actions의 Node.js 환경에서 Sharp를 실행한다.
+
+```text
+Original Image
+      |
+      v
+     Sharp
+      |
+      +---- 480px
+      |
+      +---- 960px
+      |
+      +---- Original
+```
+
+### 9.2 이미지 검증
+
+업로드 시 Worker에서 파일 크기, MIME Type 및 실제 파일 시그니처를 검증한다. 실제 이미지 디코딩은 GitHub Actions의 Sharp 단계에서 수행한다. 빌드 전에는 전체 콘텐츠와 이미지 파일의 참조 무결성을 다시 확인한다.
+
+빌드 전 다음을 확인한다.
+
+- JSON에서 참조하는 이미지 파일 존재
+- 이미지 파일 형식 확인
+- Sharp 기반 이미지 디코딩 가능 여부
+- 원본 파일 크기 및 가로·세로 크기 제한
+- 파생 이미지 생성 성공 여부
+
+검증 실패 시 빌드를 중단한다.
+
+### 9.3 생성 파일 관리
+
+파생 이미지는 빌드 과정에서 재생성할 수 있도록 한다.
+
+- 원본 이미지는 Repository에서 관리한다.
+- 파생 이미지는 빌드 작업 공간에서 생성한다.
+- 파생 파일을 별도 원본 데이터처럼 관리하지 않는다.
+- 빌드 시작 시 이전 파생 산출물을 정리하고 다시 생성한다.
+- 이미지 검증 또는 파생 이미지 생성에 실패하면 정적 빌드 및 배포를 중단한다.
+
+원본 이미지의 Repository 경로는 `apps/web/public/images/projects/{filename}`이며, JSON에는 `/images/projects/{filename}` 공개 경로를 저장한다.
+
+## 10. GitHub Pages와 Workers 운영 제한
+
+### 10.1 GitHub Pages
+
+GitHub Pages의 무료 사용 가능 여부와 제한은 Repository 공개 여부 및 GitHub 요금제에 따라 달라질 수 있다.
+
+공개 저장소 기반 무료 배포를 기본으로 한다.
+
+Pages 사용량 및 빌드 제한은 GitHub 공식 정책을 기준으로 확인한다.
+
+### 10.2 Cloudflare Workers Free
+
+2026-11-10 기준 Workers Free의 주요 제한:
+
+| 항목 | 제한 |
+|---|---:|
+| Requests | 100,000/day |
+| CPU Time | 10 ms/request |
+| Memory | 128 MB |
+| Subrequests | 50/request |
+| Worker 수 | 100 |
+
+일일 요청 한도는 UTC 기준으로 초기화된다.
+
+관리자 API는 일반 방문자 요청에 사용하지 않으므로 포트폴리오 사이트의 일반적인 조회 트래픽은 Workers 요청량에 포함되지 않는다.
+
+다만 관리자 인증, 프로젝트 CRUD, GitHub API 호출은 Workers 요청량에 포함된다.
+
+### 10.3 무료 운영의 한계
+
+무료 플랜은 무제한 또는 영구 무료를 보장하지 않는다.
+
+다음 요소에 따라 비용이 발생할 수 있다.
+
+- 서비스 정책 변경
+- 사용량 증가
+- 추가 기능 도입
+- 도메인 구입 및 갱신
+- 외부 API 요금
+
+따라서 월별 비용 및 사용량을 주기적으로 확인한다.
+
+## 11. 배포 실패 및 복구
+
+### 11.1 Web 배포 실패
+
+복구 절차:
+
+1. GitHub Actions 로그 확인
+2. 실패한 빌드 단계 확인
+3. 콘텐츠 검증 또는 타입 검사 오류 수정
+4. 재빌드
+5. 재배포
+
+GitHub Pages 배포 실패 시 기존에 정상 배포된 사이트가 유지되는지 확인한다.
+
+### 11.2 Worker 배포 실패
+
+복구 절차:
+
+1. Wrangler 배포 로그 확인
+2. 설정 파일 검증
+3. Secrets 누락 여부 확인
+4. TypeScript 및 테스트 오류 확인
+5. 이전 정상 버전으로 복구
+
+Worker 배포에는 Cloudflare의 버전 관리 및 배포 복구 기능을 활용한다.
+
+### 11.3 콘텐츠 변경 실패
+
+GitHub Commit이 생성되지 않았다면 저장 성공으로 처리하지 않는다.
+
+Commit은 성공했지만 Pages 배포가 실패했다면 다음과 같이 구분한다.
+
+- 콘텐츠 저장: 성공
+- 정적 사이트 배포: 실패
+
+이 경우 콘텐츠 데이터를 임의로 되돌리지 않고 빌드 오류를 수정한 뒤 재배포한다.
+
+### 11.4 데이터 복구
+
+콘텐츠 원본은 GitHub Repository의 Git History에 보관된다.
+
+복구 시 특정 Commit의 JSON 파일을 확인하고 정상 데이터를 복원한다.
+
+운영 중인 Branch에 강제 Push를 수행하는 방식은 사용하지 않는다.
+
+## 12. 운영 점검
+
+### 12.1 배포 후 점검
+
+| 점검 항목 | 확인 내용 |
+|---|---|
+| Web 접근 | 홈페이지 정상 응답 |
+| 프로젝트 목록 | JSON 데이터 반영 |
+| 프로젝트 상세 | 직접 접근 및 새로고침 |
+| 이미지 | 원본 및 파생 이미지 로드 |
+| Worker | API 정상 응답 |
+| OAuth | GitHub 로그인 |
+| Session | 쿠키 발급 및 만료 |
+| Authorization | 비관리자 접근 차단 |
+| CRUD | 프로젝트 저장 및 수정 |
+| Reorder | 정렬 변경 및 반영 |
+| Deployment | GitHub Actions 성공 |
+
+### 12.2 정기 점검
+
+- Node.js LTS 지원 상태
+- pnpm 및 주요 의존성 보안 업데이트
+- Cloudflare Workers 사용량
+- GitHub Actions 실행 결과
+- Pages 배포 상태
+- GitHub App 권한
+- 비밀값 교체 필요 여부
+- 사용자 지정 도메인 및 TLS 상태
+
+## 13. 확정 사항
+
+- GitHub Pages는 정적 Web 호스팅 담당
+- Cloudflare Workers는 관리자 API 담당
+- GitHub Actions로 CI/CD 자동화
+- Node.js 26 Active LTS 기준
+- pnpm 및 의존성은 Lockfile로 고정
+- GitHub Pages는 Actions 기반 배포
+- Worker는 Wrangler 기반 배포
+- GitHub Actions는 최소 권한으로 실행
+- Cloudflare API Token은 GitHub Actions Secrets에 저장
+- GitHub App Private Key, OAuth Client Secret, Session Secret, OAuth 임시 데이터 암호화 키 및 CSRF Secret은 Cloudflare Secrets에 저장
+- Web에는 공개 API URL만 포함
+- Preview와 Production의 비밀값 분리
+- GitHub Commit 성공과 Pages 배포 성공을 구분
+- 공개 페이지는 정적 사전 생성, 관리자 화면은 Fragment 라우팅 사용
+
+## 14. 구현 전 검증 사항
+
+- 실제 GitHub Pages 사용자 지정 도메인 설정
+- Cloudflare Worker 사용자 지정 도메인 설정
+- 동일 등록 가능 도메인 기반 쿠키 동작 확인
+- CORS 및 credentials 설정 검증
+- Node.js 26과 pnpm 호환성 확인
+- GitHub Actions Action의 전체 Commit SHA 확인
+- pnpm workspace 빌드 명령 검증
+- React Router 정적 사전 렌더링 설정 및 산출물 경로 검증
+- Worker Preview 환경 구성
+- Cloudflare Free 사용량 모니터링 방법 확인
+- 배포 실패 시 이전 버전 복구 절차 테스트
