@@ -4,14 +4,17 @@ import { errorResponse, toApiError } from "./lib/errors.ts";
 import { corsHeaders, preflightResponse, withCors } from "./middleware/cors.ts";
 import { verifyOrigin } from "./middleware/origin.ts";
 import { Router } from "./router.ts";
+import { authRoutes } from "./routes/auth.routes.ts";
 
 /** 요청 추적용 ID. 오류 응답과 로그를 잇는다 (API_SPEC 3.2) */
 export const newRequestId = () => `req_${crypto.randomUUID().replaceAll("-", "")}`;
 
-export const router = new Router().on("GET", "/api/health", () => {
-  const body: { data: HealthResponse } = { data: { status: "ok", service: "portfolio-api" } };
-  return Response.json(body);
-});
+export const router = authRoutes(
+  new Router().on("GET", "/api/health", () => {
+    const body: { data: HealthResponse } = { data: { status: "ok", service: "portfolio-api" } };
+    return Response.json(body);
+  }),
+);
 
 export async function handle(request: Request, env: Env): Promise<Response> {
   const requestId = newRequestId();

@@ -225,6 +225,10 @@ callback에서 다음 순서로 검증한다.
 
 검증에 실패하면 세션을 발급하지 않는다.
 
+구현(Phase 6): 사용자 조회가 끝나면 성공·실패와 관계없이 `DELETE /applications/{client_id}/token`으로 User Access Token을 폐기한다. 실패 원인은 `requestId`와 함께 Worker 로그에만 남기고, 토큰·코드·쿠키 값은 로그에 쓰지 않는다.
+
+로그인은 시작한 브라우저에서 끝나야 한다. 임시 쿠키는 `/auth/login`을 연 브라우저에만 있으므로, 다른 브라우저에서 GitHub 승인을 마치면 `oauth_failed`가 된다.
+
 OAuth `state`는 인증 시도에 결합해 검증한다. Callback 처리 후 성공·실패와 관계없이 임시 쿠키를 만료 처리한다. Authorization Code 자체도 GitHub에서 일회성으로 교환한다.
 
 ### 4.5 관리자 allowlist

@@ -322,7 +322,7 @@ Worker는 공개 페이지의 일반적인 콘텐츠 조회 요청을 처리하�
 
 ### 4.2 내부 계층
 
-Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: Request ID → Preflight → 출처 검증 → 라우팅 → 공통 오류 → CORS 헤더), `src/router.ts`(경로 매개변수만 지원하는 작은 라우터, 라이브러리 없음), `src/lib/`(`errors.ts`, `env.ts`, `validation.ts`), `src/middleware/`(`cors.ts`, `origin.ts`). 아래 계층 중 인증·서비스는 Phase 6 이후 추가한다.
+Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: Request ID → Preflight → 출처 검증 → 라우팅 → 공통 오류 → CORS 헤더), `src/router.ts`(경로 매개변수만 지원하는 작은 라우터, 라이브러리 없음), `src/lib/`(`errors.ts`, `env.ts`, `validation.ts`), `src/middleware/`(`cors.ts`, `origin.ts`). Phase 6(2026-11-29)에서 인증을 추가했다: `src/routes/auth.routes.ts`(login, callback, me, logout), `src/middleware/authentication.ts`(세션 → allowlist → CSRF), `src/services/github-auth.service.ts`(인가 URL, 코드 교환, 사용자 조회, 사용자 토큰 폐기), `src/lib/`(`crypto.ts`, `session.ts`, `cookies.ts`).
 
 ```text
 
