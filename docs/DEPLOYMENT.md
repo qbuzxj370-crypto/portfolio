@@ -399,7 +399,12 @@ jobs:
 
 위 예시는 가독성을 위한 버전 태그 표기이며, 보안 강화를 위해 SHA 고정으로 변경한다.
 
-`pnpm lint`, `pnpm test`, `pnpm validate:content`, `pnpm generate:images` 등은 해당 스크립트를 실제로 정의한 뒤 사용한다.
+실제 구현(`.github/workflows/deploy-web.yml`, 2026-11-29)은 위 예시와 다음이 다르다.
+
+- 콘텐츠 검증 단계를 따로 두지 않는다. 콘텐츠 JSON 검증은 빌드(프리렌더) 중 `loadContent()`에서 일어나고, 실패하면 빌드가 멈춘다.
+- 이미지 단계를 따로 두지 않는다. `pnpm build`가 `scripts/images.ts`(검증 + 파생 이미지)를 먼저 실행한다.
+- pnpm을 Node.js보다 먼저 설치해 `setup-node`의 pnpm 캐시를 쓴다.
+- Action 버전은 아직 태그 표기다. 첫 실행으로 동작을 확인한 뒤 SHA로 고정한다.
 
 산출물 경로 `apps/web/build/client`는 React Router Framework Mode의 기본 출력 위치이며, 첫 빌드에서 실제 경로를 확인한다.
 
@@ -592,6 +597,8 @@ GitHub Actions에서 Worker의 비밀값을 직접 읽거나 프론트엔드 빌
 ```
 
 비밀번호, Private Key, 토큰, 세션 서명 키는 `vars`에 저장하지 않는다.
+
+`FRONTEND_ORIGIN`은 쉼표로 여러 개를 적을 수 있다(로컬은 `http://localhost:5173`). 각 값은 정확한 origin이어야 하며(경로·끝 슬래시·와일드카드 금지), 잘못되면 Worker가 요청을 처리하지 않고 실패한다.
 
 ### 7.4 환경별 Secrets
 

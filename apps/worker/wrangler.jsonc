@@ -4,5 +4,9 @@
   "main": "src/index.ts",
   "compatibility_date": "2026-11-11",
   "workers_dev": true,
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // 일반 설정. 비밀값은 Secrets(로컬은 .dev.vars). 운영 Origin은 Phase 11에서 환경별로 나눈다
+  "vars": {
+    "FRONTEND_ORIGIN": "http://localhost:5173"
+  }
 }

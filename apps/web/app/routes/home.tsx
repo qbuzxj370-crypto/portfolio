@@ -22,7 +22,7 @@ const EXPERIENCE_TYPE = { education: "교육", work: "경력", activity: "활동
 
 /** 한 화면: 히어로 → 기술 → 프로젝트 → 경험 → 연락 (DD-015) */
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { profile, techStack, projects, categories, experiences, icons } = loaderData;
+  const { profile, techStack, projects, categories, experiences, icons, images } = loaderData;
   const emailHref = profile.email ? `mailto:${profile.email}` : null;
 
   return (
@@ -71,7 +71,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
           </section>
 
           <section className="section" id="projects" aria-labelledby="projects-title">
-            <ProjectBrowser projects={projects} categories={categories} techStack={techStack} />
+            <ProjectBrowser projects={projects} categories={categories} techStack={techStack} images={images} />
           </section>
 
           <section className="section" id="experience" aria-labelledby="experience-title">

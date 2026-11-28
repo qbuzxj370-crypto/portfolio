@@ -183,6 +183,7 @@ CORS 허용 Origin은 실제 포트폴리오 도메인으로 제한한다. 모�
 | 401 | UNAUTHORIZED | 인증되지 않음 |
 | 403 | FORBIDDEN | 권한 없음 또는 CSRF 검증 실패 |
 | 404 | NOT_FOUND | 리소스 없음 |
+| 405 | METHOD_NOT_ALLOWED | 경로는 있으나 허용하지 않는 메서드 |
 | 409 | CONFLICT | ID 충돌 또는 Reference 갱신 경쟁 충돌 |
 | 412 | PRECONDITION_FAILED | If-Match의 Repository HEAD 불일치 |
 | 413 | PAYLOAD_TOO_LARGE | 요청 본문 또는 이미지 크기 초과 |
@@ -195,6 +196,11 @@ CORS 허용 Origin은 실제 포트폴리오 도메인으로 제한한다. 모�
 | 503 | SERVICE_UNAVAILABLE | 외부 서비스 일시적 이용 불가 |
 
 외부 GitHub API의 상태 코드를 그대로 프론트엔드에 노출하지 않는다. Worker가 내부 오류 코드로 변환한다.
+
+### 4.1 공통 응답 헤더와 상태 확인
+
+- 모든 응답에 `X-Request-Id`를 붙인다. 오류 응답 본문의 `requestId`와 같은 값이다.
+- `GET /api/health`: 인증 없이 Worker 동작을 확인한다. 응답 `{"data":{"status":"ok","service":"portfolio-api"}}`
 
 ## 5. Authentication API
 

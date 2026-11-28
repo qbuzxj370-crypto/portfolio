@@ -322,6 +322,8 @@ Worker는 공개 페이지의 일반적인 콘텐츠 조회 요청을 처리하�
 
 ### 4.2 내부 계층
 
+Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: Request ID → Preflight → 출처 검증 → 라우팅 → 공통 오류 → CORS 헤더), `src/router.ts`(경로 매개변수만 지원하는 작은 라우터, 라이브러리 없음), `src/lib/`(`errors.ts`, `env.ts`, `validation.ts`), `src/middleware/`(`cors.ts`, `origin.ts`). 아래 계층 중 인증·서비스는 Phase 6 이후 추가한다.
+
 ```text
 
 apps/worker/src/
