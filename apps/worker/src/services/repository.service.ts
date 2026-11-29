@@ -121,11 +121,14 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
   };
 }
 
-export interface Change {
-  path: string;
-  /** null이면 삭제 */
-  text: string | null;
-}
+/** 텍스트 파일(인라인으로 Tree에 넣음) 또는 바이너리 파일(Blob을 먼저 만듦) */
+export type Change =
+  | {
+      path: string;
+      /** null이면 삭제 */
+      text: string | null;
+    }
+  | { path: string; base64: string };
 
 export interface CommitResult {
   commitSha: string;
@@ -143,17 +146,29 @@ export async function commitChanges(target: RepoTarget, baseHead: string, change
     tree: { sha: string };
   };
 
+  // 바이너리(이미지)는 인라인으로 넣을 수 없어 Blob을 먼저 만든다
+  const entries = [];
+  for (const c of changes) {
+    if ("base64" in c) {
+      const blob = (await expectOk(
+        await github(target, `/repos/${target.owner}/${target.repository}/git/blobs`, {
+          method: "POST",
+          body: JSON.stringify({ content: c.base64, encoding: "base64" }),
+        }),
+        "create blob",
+      )) as { sha: string };
+      entries.push({ path: c.path, mode: "100644", type: "blob", sha: blob.sha });
+    } else if (c.text === null) {
+      entries.push({ path: c.path, mode: "100644", type: "blob", sha: null });
+    } else {
+      entries.push({ path: c.path, mode: "100644", type: "blob", content: c.text });
+    }
+  }
+
   const tree = (await expectOk(
     await github(target, `/repos/${target.owner}/${target.repository}/git/trees`, {
       method: "POST",
-      body: JSON.stringify({
-        base_tree: base.tree.sha,
-        tree: changes.map((c) =>
-          c.text === null
-            ? { path: c.path, mode: "100644", type: "blob", sha: null }
-            : { path: c.path, mode: "100644", type: "blob", content: c.text },
-        ),
-      }),
+      body: JSON.stringify({ base_tree: base.tree.sha, tree: entries }),
     }),
     "create tree",
   )) as { sha: string };
