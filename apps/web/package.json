@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "node scripts/images.ts && react-router build",
+    "build": "node scripts/images.ts && react-router build && node scripts/flatten-base.ts",
     "typecheck": "react-router typegen && tsc -p tsconfig.json",
     "images": "node scripts/images.ts",
     "test": "vitest run"
