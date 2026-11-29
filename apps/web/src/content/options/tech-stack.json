@@ -1,18 +1,105 @@
 {
   "groups": [
-    { "id": "backend", "label": "백엔드", "order": 1 },
-    { "id": "data", "label": "데이터", "order": 2 },
-    { "id": "ai", "label": "AI 통합", "order": 3 }
+    {
+      "id": "backend",
+      "label": "백엔드",
+      "order": 1
+    },
+    {
+      "id": "data",
+      "label": "데이터",
+      "order": 2
+    },
+    {
+      "id": "ai",
+      "label": "AI 통합",
+      "order": 3
+    }
   ],
   "items": [
-    { "id": "fastapi", "label": "FastAPI", "icon": "fastapi", "group": "backend", "active": true, "order": 1, "summary": ["6개 노드 상태 기계로 워크플로를 구현했습니다.", "SSE 기반 스트리밍 API를 구현했습니다."] },
-    { "id": "java", "label": "Java", "icon": "openjdk", "group": "backend", "active": true, "order": 2, "summary": [] },
-    { "id": "spring-boot", "label": "Spring Boot", "icon": "springboot", "group": "backend", "active": true, "order": 3, "summary": [] },
-    { "id": "postgresql", "label": "PostgreSQL", "icon": "postgresql", "group": "data", "active": true, "order": 1, "summary": [] },
-    { "id": "pgvector", "label": "pgvector", "icon": null, "group": "data", "active": true, "order": 2, "summary": [] },
-    { "id": "supabase", "label": "Supabase", "icon": "supabase", "group": "data", "active": true, "order": 3, "summary": [] },
-    { "id": "rag", "label": "RAG", "icon": null, "group": "ai", "active": true, "order": 1, "summary": [] },
-    { "id": "langgraph", "label": "LangGraph", "icon": "langgraph", "group": "ai", "active": true, "order": 2, "summary": [] },
-    { "id": "llm-api", "label": "LLM API", "icon": null, "group": "ai", "active": true, "order": 3, "summary": [] }
+    {
+      "id": "fastapi",
+      "label": "FastAPI",
+      "icon": "fastapi",
+      "group": "backend",
+      "active": true,
+      "order": 1,
+      "summary": [
+        "6개 노드 상태 기계로 워크플로를 구현했습니다.",
+        "SSE 기반 스트리밍 API를 구현했습니다."
+      ]
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "icon": "openjdk",
+      "group": "backend",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "spring-boot",
+      "label": "Spring Boot",
+      "icon": "springboot",
+      "group": "backend",
+      "active": true,
+      "order": 3,
+      "summary": []
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "icon": "postgresql",
+      "group": "data",
+      "active": true,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "pgvector",
+      "label": "pgvector",
+      "icon": null,
+      "group": "data",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "supabase",
+      "label": "Supabase",
+      "icon": "supabase",
+      "group": "data",
+      "active": true,
+      "order": 3,
+      "summary": []
+    },
+    {
+      "id": "rag",
+      "label": "RAG",
+      "icon": null,
+      "group": "ai",
+      "active": true,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "langgraph",
+      "label": "LangGraph",
+      "icon": "langgraph",
+      "group": "ai",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "llm-api",
+      "label": "LLM API",
+      "icon": null,
+      "group": "ai",
+      "active": true,
+      "order": 3,
+      "summary": []
+    }
   ]
 }
