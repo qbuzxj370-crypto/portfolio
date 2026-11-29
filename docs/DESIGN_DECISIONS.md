@@ -179,6 +179,8 @@ API가 `api.example.com`, 프론트엔드가 `portfolio.example.com`에 배포�
 
 ### DD-008. 도메인 및 쿠키 정책
 
+> **변경 (2026-11-29)**: 사용자 지정 도메인을 사지 않기로 했다. 공개 사이트는 GitHub Pages 기본 주소 `https://qbuzxj370-crypto.github.io/portfolio/`(하위 경로)로 운영한다 (DEPLOYMENT 8.2). 아래 "동일 Site" 전제는 성립하지 않는다: Pages(`github.io`)와 Worker(`workers.dev`)는 서로 다른 Site라, 관리자 화면을 Pages에 두면 세션 쿠키가 제3자 쿠키가 된다. 관리자 화면의 위치(Worker에서 같은 주소로 내보낼지)는 관리자 UI(Phase 9) 전에 결정한다.
+
 **결정**
 
 다음과 같이 공개 사이트와 API를 분리한다.

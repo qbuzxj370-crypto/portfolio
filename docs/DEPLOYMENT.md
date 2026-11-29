@@ -645,7 +645,14 @@ export default defineConfig({
 
 기본 GitHub Pages 프로젝트 경로를 사용하는 경우에는 저장소 경로에 맞는 base 설정이 필요하다.
 
-운영 환경에서는 사용자 지정 도메인을 사용하므로 `/`를 기준으로 한다.
+운영 환경은 사용자 지정 도메인 없이 기본 주소 `https://qbuzxj370-crypto.github.io/portfolio/`를 쓴다 (DD-008 변경, 2026-11-29). 구현:
+
+- `apps/web/base-path.ts`가 환경 변수 `BASE_PATH`를 `/portfolio/` 형태로 맞춘다. 없으면 `/`(로컬 개발, CI).
+- Vite `base`와 React Router `basename`이 같은 값을 쓴다.
+- 배포 워크플로는 `configure-pages`를 빌드보다 먼저 실행해 그 `base_path` 출력을 `BASE_PATH`로 넘긴다. 저장소 이름이 바뀌어도 코드를 고칠 필요가 없다.
+- 콘텐츠의 이미지 경로(`/images/...`)는 사이트 루트 기준으로 저장하고, 화면(`ProjectImage`)이 출력할 때 기준 경로를 붙인다.
+- React Router는 `basename`이 있으면 프리렌더 HTML을 `build/client/<basename>/`에 쓴다. Pages는 `build/client`를 `<basename>/`에 올리므로, 빌드 뒤 `scripts/flatten-base.ts`가 HTML을 `build/client`로 옮긴다.
+- 로컬에서 하위 경로 빌드를 시험할 때 Git Bash는 `/portfolio`를 Windows 경로로 바꾸므로 `MSYS_NO_PATHCONV=1`을 붙이거나 PowerShell에서 실행한다.
 
 ### 8.3 라우팅
 
