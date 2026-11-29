@@ -1,0 +1,14 @@
+# GitHub Actions 버전 업데이트. 워크플로는 Action을 커밋 SHA로 고정하므로,
+# 새 버전이 나오면 Dependabot이 SHA와 버전 주석을 함께 바꾸는 PR을 연다 (DEPLOYMENT.md 5.3).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns:
+          - "*"
