@@ -326,6 +326,8 @@ Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: R
 
 Phase 7(2026-11-29)에서 저장소 쓰기를 추가했다: `src/services/github-app.service.ts`(App JWT, 저장소·권한을 좁힌 Installation Token, isolate 메모리 캐시), `src/services/repository.service.ts`(GraphQL 한 번으로 HEAD와 콘텐츠 전체 읽기, Git Data API로 인라인 Tree → Commit → `force=false` Reference 갱신), `src/services/project.service.ts`(생성·수정·삭제·정렬의 다음 상태와 바뀔 파일 계산. 저장소 호출이 없어 GitHub 없이 테스트한다), `src/routes/projects.routes.ts`.
 
+Phase 8(2026-11-29): `src/services/option.service.ts`(옵션 전체 교체 규칙. 바뀐 옵션으로 전체 콘텐츠를 다시 검증해 참조 중인 옵션·묶음 삭제를 막는다), `src/services/image.service.ts`(크기·시그니처·MIME 검증, 서버가 정하는 파일명), `src/routes/options.routes.ts`, `src/routes/images.routes.ts`, `src/routes/conditional.ts`(ETag·If-Match 공통). 저장소 쓰기는 바이너리 파일을 Blob으로 먼저 만든다.
+
 ```text
 
 apps/worker/src/

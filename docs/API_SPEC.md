@@ -855,6 +855,8 @@ If-Match: "repository-head-sha"
 - 422: 옵션 검증 실패 또는 참조 중인 옵션 삭제 시도
 - 502: GitHub API 오류
 
+구현(Phase 8): 응답의 `meta`는 생략한다(6.2와 같은 이유). 요청 내용이 저장된 파일과 똑같으면 커밋하지 않고 422를 돌려준다. 기술 항목의 `icon` slug가 `simple-icons`에 있는지는 Worker가 확인하지 않고 배포 빌드에서 확인한다(Worker에 아이콘 패키지 전체를 넣지 않기 위해).
+
 옵션 ID는 변경할 수 없다. 프로젝트에서 참조 중인 옵션은 `active: false`로 비활성화할 수 있지만 삭제할 수 없다. `tech-stack`에서 기술 항목이 참조하는 묶음은 삭제할 수 없으며, 위반 시 `422`를 반환한다.
 
 ## 9. Image API
@@ -908,6 +910,13 @@ Form field:
 이미지 업로드 Commit과 프로젝트 JSON 수정 Commit은 분리한다. 업로드 이후 JSON 저장이 실패하면 미참조 이미지가 남을 수 있으므로 별도 정리 작업에서 참조 여부를 확인한다.
 
 Worker는 크기와 파일 시그니처를 검증하고, 전체 이미지 디코딩은 GitHub Actions의 Sharp 빌드 단계에서 수행한다. 허용 포맷은 JPEG, PNG, WebP이며 SVG와 GIF는 제외한다. 최대 파일 크기는 Worker 요청 제한과 GitHub API 전송 크기를 확인한 뒤 구현 전에 확정한다. 클라이언트가 제공한 파일명이나 경로를 Repository 경로로 직접 사용하지 않는다.
+
+구현(Phase 8):
+
+- 최대 크기는 잠정 2MB(`MAX_IMAGE_BYTES`). 빌드 검증(`scripts/images.ts`)과 같은 값이다
+- 파일명은 `{projectId}-{16진수 6자리}.{jpg|png|webp}`. 확장자는 파일 시그니처로 정한다. 같은 이름이 이미 있으면 덮어쓰지 않고 409
+- 브라우저가 보낸 MIME이 시그니처와 다르면 415
+- 이미지는 Git Data API Blob(base64)으로 먼저 올리고 Tree에서 참조한다
 
 상태 코드:
 
