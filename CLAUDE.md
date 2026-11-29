@@ -8,6 +8,8 @@
 - 작업은 Phase 또는 기능 단위 브랜치에서 한다. 이름: `feat/…`, `fix/…`, `docs/…`, `chore/…`
 - 브랜치는 PR로 `main`에 합친다. 머지 전 CI(`ci.yml`의 `check`: typecheck + lint + test + 빌드)가 통과해야 한다. 브랜치 하나가 끝나면 바로 `main` 대상 PR을 연다(PR을 쌓지 않는다).
 - 커밋과 푸시는 사용자가 요청할 때만 한다.
+- 커밋은 원자적으로 나눈다(2026-11-29 사용자 지시). 커밋 하나는 한 가지 논리적 변경만 담고(설정 / 기능 / 워크플로 / 문서 등), 각 커밋에서 `pnpm check`가 통과해야 한다. PR 하나에 여러 관심사를 한 커밋으로 몰아넣지 않는다. 확인: `git rebase --exec "pnpm check" main`
+- 커밋 메시지는 Conventional Commits 형식(`feat(web):`, `fix(worker):`, `ci:`, `docs:` 등)에 본문으로 이유를 적는다.
 - `docs/references/`는 다른 사람의 자료라 커밋하지 않는다(.gitignore).
 
 ## 개발 기록 정책 (2026-11-29 결정)
