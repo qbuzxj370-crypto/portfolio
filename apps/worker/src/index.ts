@@ -5,6 +5,7 @@ import { corsHeaders, preflightResponse, withCors } from "./middleware/cors.ts";
 import { verifyOrigin } from "./middleware/origin.ts";
 import { Router } from "./router.ts";
 import { authRoutes } from "./routes/auth.routes.ts";
+import { imageRoutes } from "./routes/images.routes.ts";
 import { optionRoutes } from "./routes/options.routes.ts";
 import { projectRoutes } from "./routes/projects.routes.ts";
 
@@ -16,7 +17,7 @@ const health = new Router().on("GET", "/api/health", () => {
   return Response.json(body);
 });
 
-export const router = optionRoutes(projectRoutes(authRoutes(health)));
+export const router = imageRoutes(optionRoutes(projectRoutes(authRoutes(health))));
 
 export async function handle(request: Request, env: Env): Promise<Response> {
   const requestId = newRequestId();
