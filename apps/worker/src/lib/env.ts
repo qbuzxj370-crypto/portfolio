@@ -17,6 +17,11 @@ export interface Env {
   SESSION_SECRET?: string;
   OAUTH_TX_ENCRYPTION_KEY?: string;
   CSRF_SECRET?: string;
+
+  /** 콘텐츠 저장소 (vars) */
+  GITHUB_OWNER?: string;
+  GITHUB_REPOSITORY?: string;
+  GITHUB_BRANCH?: string;
 }
 
 export interface Config {
@@ -70,5 +75,30 @@ export function readAuthConfig(env: Env): AuthConfig {
     sessionKey: decodeKey(env.SESSION_SECRET as string, "SESSION_SECRET"),
     oauthKey: decodeKey(env.OAUTH_TX_ENCRYPTION_KEY as string, "OAUTH_TX_ENCRYPTION_KEY"),
     csrfKey: decodeKey(env.CSRF_SECRET as string, "CSRF_SECRET"),
+  };
+}
+
+export interface RepoConfig {
+  appId: string;
+  privateKeyPem: string;
+  installationId: string;
+  owner: string;
+  repository: string;
+  branch: string;
+}
+
+/** 저장소 쓰기 설정. 로컬에서는 .dev.vars의 GITHUB_BRANCH로 운영 브랜치가 아닌 곳을 가리킬 수 있다 */
+export function readRepoConfig(env: Env): RepoConfig {
+  const missing = (["GITHUB_APP_ID", "GITHUB_APP_PRIVATE_KEY", "GITHUB_INSTALLATION_ID", "GITHUB_OWNER", "GITHUB_REPOSITORY", "GITHUB_BRANCH"] as const).filter(
+    (key) => !env[key],
+  );
+  if (missing.length) throw new Error(`Repository is not configured: ${missing.join(", ")}`);
+  return {
+    appId: env.GITHUB_APP_ID as string,
+    privateKeyPem: env.GITHUB_APP_PRIVATE_KEY as string,
+    installationId: env.GITHUB_INSTALLATION_ID as string,
+    owner: env.GITHUB_OWNER as string,
+    repository: env.GITHUB_REPOSITORY as string,
+    branch: env.GITHUB_BRANCH as string,
   };
 }

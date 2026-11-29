@@ -510,6 +510,8 @@ ETag: "repository-head-sha"
 }
 ```
 
+구현(Phase 7)은 `meta`를 생략한다. GraphQL 한 번으로 전체 콘텐츠를 읽어 파일 SHA가 필요 없고, 조건부 쓰기는 `ETag`(Repository HEAD)만 쓰기 때문이다.
+
 `fileSha`는 서버 내부 진단 및 대상 파일 식별을 위한 메타데이터다. 조건부 쓰기에는 응답 Header의 `ETag`에 포함된 Repository HEAD만 사용한다. `headSha` 본문 필드는 `ETag`와 중복되므로 구현에서는 생략할 수 있다.
 
 상태 코드:
@@ -718,6 +720,8 @@ If-Match: "repository-head-sha"
 - 502: GitHub API 오류
 
 Reference 갱신이 실패하면 성공으로 간주하지 않는다.
+
+요청한 순서가 현재와 같으면 커밋을 만들지 않고 `updatedCount: 0`, `commitSha`는 현재 HEAD, `commitUrl: null`을 돌려준다.
 
 ## 8. Option API
 

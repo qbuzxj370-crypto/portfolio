@@ -324,6 +324,8 @@ Worker는 공개 페이지의 일반적인 콘텐츠 조회 요청을 처리하�
 
 Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: Request ID → Preflight → 출처 검증 → 라우팅 → 공통 오류 → CORS 헤더), `src/router.ts`(경로 매개변수만 지원하는 작은 라우터, 라이브러리 없음), `src/lib/`(`errors.ts`, `env.ts`, `validation.ts`), `src/middleware/`(`cors.ts`, `origin.ts`). Phase 6(2026-11-29)에서 인증을 추가했다: `src/routes/auth.routes.ts`(login, callback, me, logout), `src/middleware/authentication.ts`(세션 → allowlist → CSRF), `src/services/github-auth.service.ts`(인가 URL, 코드 교환, 사용자 조회, 사용자 토큰 폐기), `src/lib/`(`crypto.ts`, `session.ts`, `cookies.ts`).
 
+Phase 7(2026-11-29)에서 저장소 쓰기를 추가했다: `src/services/github-app.service.ts`(App JWT, 저장소·권한을 좁힌 Installation Token, isolate 메모리 캐시), `src/services/repository.service.ts`(GraphQL 한 번으로 HEAD와 콘텐츠 전체 읽기, Git Data API로 인라인 Tree → Commit → `force=false` Reference 갱신), `src/services/project.service.ts`(생성·수정·삭제·정렬의 다음 상태와 바뀔 파일 계산. 저장소 호출이 없어 GitHub 없이 테스트한다), `src/routes/projects.routes.ts`.
+
 ```text
 
 apps/worker/src/
