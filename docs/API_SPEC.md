@@ -253,6 +253,10 @@ GET /api/auth/me
 
 인증되지 않은 상태도 정상 조회 결과이므로 401을 반환하지 않는다.
 
+`csrfToken`은 요청의 `Origin`이 허용 Origin일 때만 준다. 토큰이 세션과 Origin에 함께 묶이기 때문이다. 주소창에서 직접 연 요청처럼 `Origin`이 없으면 `authenticated`는 true여도 `csrfToken`은 null이다.
+
+세션이 유효해도 그 사용자가 현재 allowlist에 없으면 비인증으로 응답한다.
+
 ### 5.2 GET `/auth/login`
 
 <badge color="success">인증 불필요</badge>

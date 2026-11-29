@@ -1,3 +1,5 @@
+import { decodeKey } from "./crypto.ts";
+
 /**
  * Worker 환경. 일반 설정은 wrangler.jsonc의 vars, 비밀값은 Secrets(로컬은 .dev.vars)에 둔다 (DEPLOYMENT 7장).
  * 비밀값은 Phase 6부터 쓰며, 그 전까지는 선택 값이다.
@@ -41,4 +43,32 @@ export function readConfig(env: Env): Config {
     if (parsed.origin !== origin) throw new Error(`FRONTEND_ORIGIN must be an exact origin: ${origin}`);
   }
   return { allowedOrigins: new Set(origins) };
+}
+
+export interface AuthConfig {
+  clientId: string;
+  clientSecret: string;
+  /** 비어 있거나 형식이 틀리면 빈 집합 = 모든 로그인 거부 (SECURITY 4.5) */
+  adminIds: ReadonlySet<number>;
+  sessionKey: Uint8Array<ArrayBuffer>;
+  oauthKey: Uint8Array<ArrayBuffer>;
+  csrfKey: Uint8Array<ArrayBuffer>;
+}
+
+/** 인증용 설정. 비밀값이 없거나 형식이 틀리면 인증 경로만 500으로 실패한다 */
+export function readAuthConfig(env: Env): AuthConfig {
+  const missing = (["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "SESSION_SECRET", "OAUTH_TX_ENCRYPTION_KEY", "CSRF_SECRET"] as const).filter(
+    (key) => !env[key],
+  );
+  if (missing.length) throw new Error(`Auth is not configured: ${missing.join(", ")}`);
+  const ids = (env.ADMIN_USER_IDS ?? "").split(",").map((value) => value.trim());
+  const adminIds = ids.every((id) => /^\d+$/.test(id)) ? new Set(ids.map(Number)) : new Set<number>();
+  return {
+    clientId: env.GITHUB_CLIENT_ID as string,
+    clientSecret: env.GITHUB_CLIENT_SECRET as string,
+    adminIds,
+    sessionKey: decodeKey(env.SESSION_SECRET as string, "SESSION_SECRET"),
+    oauthKey: decodeKey(env.OAUTH_TX_ENCRYPTION_KEY as string, "OAUTH_TX_ENCRYPTION_KEY"),
+    csrfKey: decodeKey(env.CSRF_SECRET as string, "CSRF_SECRET"),
+  };
 }
