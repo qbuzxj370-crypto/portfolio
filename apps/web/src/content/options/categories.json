@@ -1,8 +1,28 @@
 {
   "items": [
-    { "id": "side", "label": "사이드 프로젝트", "active": true, "order": 1 },
-    { "id": "contest", "label": "공모전·해커톤", "active": true, "order": 2 },
-    { "id": "course", "label": "수업·교육과정", "active": true, "order": 3 },
-    { "id": "service", "label": "실서비스 운영", "active": true, "order": 4 }
+    {
+      "id": "side",
+      "label": "사이드 프로젝트",
+      "active": true,
+      "order": 1
+    },
+    {
+      "id": "contest",
+      "label": "공모전·해커톤",
+      "active": true,
+      "order": 2
+    },
+    {
+      "id": "course",
+      "label": "수업·교육과정",
+      "active": true,
+      "order": 3
+    },
+    {
+      "id": "service",
+      "label": "실서비스 운영",
+      "active": true,
+      "order": 4
+    }
   ]
 }
