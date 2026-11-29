@@ -602,6 +602,8 @@ GitHub Actions에서 Worker의 비밀값을 직접 읽거나 프론트엔드 빌
 
 비밀번호, Private Key, 토큰, 세션 서명 키는 `vars`에 저장하지 않는다.
 
+`GITHUB_OWNER`, `GITHUB_REPOSITORY`, `GITHUB_BRANCH`는 관리자 API가 콘텐츠를 읽고 쓰는 저장소다. `wrangler.jsonc`의 기본값은 운영 저장소의 `main`이다. 로컬에서 쓰기를 시험할 때는 `.dev.vars`에 `GITHUB_BRANCH=…`로 운영이 아닌 브랜치를 지정한다(`.dev.vars`가 `vars`를 덮어쓴다). `main`에 쓰면 실제 사이트가 다시 배포된다.
+
 `FRONTEND_ORIGIN`은 쉼표로 여러 개를 적을 수 있다(로컬은 `http://localhost:5173`). 각 값은 정확한 origin이어야 하며(경로·끝 슬래시·와일드카드 금지), 잘못되면 Worker가 요청을 처리하지 않고 실패한다.
 
 ### 7.4 환경별 Secrets
