@@ -230,6 +230,8 @@ apps/web/src/content/projects/
 
 ### 3.4 관리자 화면 라우팅
 
+관리자 화면은 GitHub Pages가 아니라 Worker가 정적 에셋으로 내보낸다 (DD-017). 앱은 `apps/admin`(React + Vite SPA)이고, 빌드 결과를 Worker가 `/admin/` 아래로 내보낸다. Worker는 `/api/*`를 먼저 처리하고 나머지 요청은 정적 에셋으로 넘긴다.
+
 GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행하지 않는다.
 
 관리자 화면은 `/admin/`을 단일 진입점으로 사용한다.

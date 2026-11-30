@@ -179,7 +179,7 @@ API가 `api.example.com`, 프론트엔드가 `portfolio.example.com`에 배포�
 
 ### DD-008. 도메인 및 쿠키 정책
 
-> **변경 (2026-11-29)**: 사용자 지정 도메인을 사지 않기로 했다. 공개 사이트는 GitHub Pages 기본 주소 `https://qbuzxj370-crypto.github.io/portfolio/`(하위 경로)로 운영한다 (DEPLOYMENT 8.2). 아래 "동일 Site" 전제는 성립하지 않는다: Pages(`github.io`)와 Worker(`workers.dev`)는 서로 다른 Site라, 관리자 화면을 Pages에 두면 세션 쿠키가 제3자 쿠키가 된다. 관리자 화면의 위치(Worker에서 같은 주소로 내보낼지)는 관리자 UI(Phase 9) 전에 결정한다.
+> **변경 (2026-11-29)**: 사용자 지정 도메인을 사지 않기로 했다. 공개 사이트는 GitHub Pages 기본 주소 `https://qbuzxj370-crypto.github.io/portfolio/`(하위 경로)로 운영한다 (DEPLOYMENT 8.2). 아래 "동일 Site" 전제는 성립하지 않는다: Pages(`github.io`)와 Worker(`workers.dev`)는 서로 다른 Site라, 관리자 화면을 Pages에 두면 세션 쿠키가 제3자 쿠키가 된다. 관리자 화면 위치는 DD-017에서 Worker의 같은 주소로 결정했다.
 
 **결정**
 
@@ -356,6 +356,27 @@ typescript-eslint가 TypeScript 7을 지원하고 타입 기반 린트 규칙이
 **주의**
 
 - Tailwind 유틸리티(`container`, `sr-only` 등)와 같은 이름의 클래스를 만들면 유틸리티 층이 이긴다. 이름이 겹치지 않게 한다.
+
+### DD-017. 관리자 화면은 Worker가 같은 주소로 내보낸다
+
+**결정** (2026-11-30)
+
+- 관리자 화면(`/admin/`)은 GitHub Pages가 아니라 Worker가 정적 에셋으로 내보낸다. 관리자 화면과 API가 같은 출처(`https://portfolio-api.<계정>.workers.dev`)가 된다.
+- 공개 사이트(Pages)는 Worker를 부르지 않는 정적 사이트로 남는다. 관리자 코드는 공개 사이트 빌드에 들어가지 않는다.
+- `FRONTEND_ORIGIN`(허용 Origin)은 Worker 자신의 출처다. 로컬은 관리자 개발 서버가 `/api`를 Worker로 넘겨 같은 출처처럼 동작한다.
+- 세션 쿠키는 1st-party라 `SameSite=Lax`를 유지한다. 인증 코드(Origin 검사, CSRF 토큰)는 그대로 쓴다.
+- 관리자 화면 응답에는 Worker가 보안 헤더를 붙인다: CSP(`frame-ancestors 'none'` 포함), `X-Frame-Options: DENY`, `X-Content-Type-Options`, `Referrer-Policy`.
+
+**이유**
+
+- GitHub Pages 프로젝트 사이트는 계정의 모든 저장소가 같은 출처(`https://<계정>.github.io`)를 쓴다. 관리자 화면을 그 출처에 두면 CORS 허용 Origin도 그 출처가 되어, 같은 계정의 다른 Pages 페이지(XSS가 있는 연습용 사이트 등)가 관리자 쿠키로 API를 부를 수 있다. Worker 출처는 이 Worker만 쓴다.
+- Pages(`github.io`)와 Worker(`workers.dev`)는 서로 다른 Site라, Pages에 두면 쿠키를 `SameSite=None`으로 바꿔야 한다. SameSite 방어가 사라지고 브라우저의 제3자 쿠키 차단으로 로그인이 실패할 수 있다.
+- Pages는 HTTP 헤더를 설정할 수 없어 클릭재킹 방어(`frame-ancestors`, `X-Frame-Options`)를 걸 수 없다. Worker는 가능하다.
+
+**대가**
+
+- Worker가 관리자 화면 정적 파일도 내보낸다(Workers 정적 에셋, 무료 범위).
+- 관리자 화면 배포는 Worker 배포와 함께 움직인다.
 
 ## 3. 구현 전 추가 검증 항목
 
