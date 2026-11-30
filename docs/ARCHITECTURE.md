@@ -6,6 +6,8 @@
 
 개발 환경과 라이브러리 버전은 `DEVELOPMENT.md`를 기준으로 한다.
 
+구성요소·배치·로그인·저장·데이터 모델의 UML 다이어그램은 `docs/architecture/*.drawio.svg`에 있고, 관리자 화면 `#/architecture`에서 설명과 함께 본다 (DD-019). 이 문서의 구조가 바뀌면 다이어그램도 같은 PR에서 고친다.
+
 ### 설계 목표
 
 - 공개 포트폴리오와 관리자 기능의 실행 경계 분리
@@ -246,7 +248,9 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
     ├── Project Editor
 
-    └── Options
+    ├── Options
+
+    └── Architecture (구조 설명)
 
 ```
 
@@ -263,6 +267,8 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 /admin/#/projects/plotter
 
 /admin/#/options
+
+/admin/#/architecture
 
 ```
 

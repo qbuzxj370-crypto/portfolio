@@ -543,6 +543,7 @@ Authenticated Admin
 | `/admin/#/projects` | Project List | 프로젝트 목록, 정렬, 삭제 (로그인 뒤 첫 화면) |
 | `/admin/#/projects/new`, `/admin/#/projects/:id` | Project Editor | 프로젝트 생성·편집, 이미지 업로드 |
 | `/admin/#/options` | Option Manager | 성격·기술(묶음 포함) 관리 |
+| `/admin/#/architecture` | Architecture | UML 다이어그램과 구조 설명 (DD-019) |
 
 대시보드는 두지 않았다. 보여 줄 현황(프로젝트 수, 대표 여부)이 목록에 이미 있어 화면 하나를 더 만들 이유가 없다.
 
