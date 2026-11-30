@@ -425,6 +425,9 @@ ETag: "repository-head-sha"
         "highlights": [
           "6-node FSM 기반 워크플로 구현"
         ],
+        "decisions": [],
+        "results": [],
+        "retrospective": null,
         "links": {
           "notion": null,
           "github": null,
@@ -494,6 +497,9 @@ ETag: "repository-head-sha"
       "fastapi"
     ],
     "highlights": [],
+    "decisions": [],
+    "results": [],
+    "retrospective": null,
     "links": {
       "notion": null,
       "github": null,
@@ -535,7 +541,7 @@ X-CSRF-Token: {csrf_token}
 If-Match: "repository-head-sha"
 ```
 
-요청 본문은 `DATA_MODEL.md`의 Project 생성 입력 구조를 따른다. `id`, `title`, `description`, `context`, `period`, `type`, `teamSize`, `categories`, `role`, `techStack`, `highlights`, `links`, `image`, `diagram`, `featured`를 포함하며 `order`는 포함하지 않는다.
+요청 본문은 `DATA_MODEL.md`의 Project 생성 입력 구조를 따른다. `id`, `title`, `description`, `context`, `period`, `type`, `teamSize`, `categories`, `role`, `techStack`, `highlights`, `decisions`, `results`, `retrospective`, `links`, `image`, `diagram`, `featured`를 포함하며 `order`는 포함하지 않는다.
 
 처리:
 

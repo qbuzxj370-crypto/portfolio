@@ -158,6 +158,9 @@ apps/web/src/content/projects/{id}.json
     "6-node FSM 기반 워크플로 구현",
     "SSE 기반 스트리밍 API 구현"
   ],
+  "decisions": [],
+  "results": [],
+  "retrospective": null,
   "links": {
     "notion": null,
     "github": null,
@@ -192,6 +195,9 @@ apps/web/src/content/projects/{id}.json
 | role | string[] | O | 수행 역할 |
 | techStack | string[] | O | 기술 스택 옵션 ID |
 | highlights | string[] | O | 핵심 성과 및 구현 내용 |
+| decisions | object[] | O | 기술 선택과 이유 `{choice, alternatives[], reason}`. 0~6개 (DD-018) |
+| results | object[] | O | 측정 결과 `{metric, before \| null, after, condition}`. 0~6개, 측정 조건 필수 (DD-018) |
+| retrospective | string \| null | O | 회고·확장 한계 2~3줄, 500자 이하 (DD-018) |
 | links.notion | URL \| null | O | Notion 상세 문서 |
 | links.github | URL \| null | O | GitHub 저장소 |
 | links.demo | URL \| null | O | 배포·데모 주소 |
@@ -308,10 +314,26 @@ team
 - 분기와 되돌아가는 전이는 표현하지 않는다. 전체 구조는 Project Detail과 Notion 문서에서 다룬다
 - 카드에 표시되는 우선순위는 9.6을 따른다
 
+#### decisions
+
+- 무엇을 골랐고(`choice`), 무엇과 비교했고(`alternatives`), 왜 골랐는지(`reason`)를 쓴다
+- "Kafka를 썼다"에서 멈추지 않고 대안 대신 고른 근거를 적는다. 면접 질문이 가장 많이 나오는 곳이다
+- 이유(`reason`)는 필수다
+
+#### results
+
+- 측정한 결과만 쓴다. `condition`(측정 환경·도구·부하·기간)은 필수라 조건 없는 숫자는 스키마가 막는다
+- `before`가 없으면 전후 비교가 아닌 단일 측정값이다
+- 값은 단위를 포함한 문자열로 쓴다 (예: `"1.2s"`, `"200ms"`, `"테스트 47건 통과"`)
+
+#### retrospective
+
+- 아쉬운 점과 "규모가 10배가 되면 무엇을 먼저 바꿀지"를 2~3줄로 쓴다. 없으면 null
+
 #### featured
 
 - 대표 프로젝트 여부
-- 유지한다(DD-015). 한 화면 구조에서는 모든 프로젝트를 `order` 순으로 보여 주므로 현재 화면에서는 쓰지 않는다
+- 프로젝트 구역에서 조건(필터·검색)이 없을 때 `order` 순으로 최대 3개를 맨 앞에 두고, 넓은 화면에서 두 칸을 차지하며 "대표" 표시를 한다 (DD-018). 목록·필터는 그대로다
 
 #### order
 
@@ -532,6 +554,29 @@ export const projectSchema = z
     ),
 
     highlights: z.array(z.string().trim().min(1)),
+
+    decisions: z
+      .array(
+        z.object({
+          choice: z.string().trim().min(1).max(80),
+          alternatives: z.array(z.string().trim().min(1).max(80)).max(5),
+          reason: z.string().trim().min(1).max(300)
+        }).strict()
+      )
+      .max(6),
+
+    results: z
+      .array(
+        z.object({
+          metric: z.string().trim().min(1).max(60),
+          before: z.string().trim().min(1).max(40).nullable(),
+          after: z.string().trim().min(1).max(40),
+          condition: z.string().trim().min(1).max(200)
+        }).strict()
+      )
+      .max(6),
+
+    retrospective: z.string().trim().min(1).max(500).nullable(),
 
     links: z.object({
       notion: urlSchema.nullable(),
@@ -914,7 +959,8 @@ apps/web/public/images/projects/
   "email": null,
   "github": null,
   "notion": null,
-  "resume": null
+  "resume": null,
+  "blog": null
 }
 ```
 
@@ -928,6 +974,7 @@ apps/web/public/images/projects/
 | github | string \| null | X | GitHub 프로필 URL |
 | notion | string \| null | X | Notion URL |
 | resume | string \| null | X | 이력서 PDF URL. null이면 버튼을 숨긴다 |
+| blog | string \| null | X | 직접 쓴 기술 글 모음(블로그 등) URL. 연락 구역에 표시, null이면 숨긴다 |
 
 - `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `experiences.json`의 학력 종료일과 어긋나지 않게 한다.
 - `resume`의 PDF는 공개 사이트에서 누구나 받을 수 있다. 전화번호·주소를 지운 공개용 이력서를 연결한다.
@@ -943,6 +990,7 @@ export const profileSchema = z.object({
   github: urlSchema.nullable(),
   notion: urlSchema.nullable(),
   resume: urlSchema.nullable(),
+  blog: urlSchema.nullable(),
 });
 ```
 
