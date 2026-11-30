@@ -101,6 +101,8 @@
   .t-muted { color: var(--color-muted); }
   .t-strong { font-weight: 700; }
   .badge { align-self: flex-start; margin: 0; padding: 4px 10px; font-size: var(--fs-small); font-weight: 700; background: var(--color-text); color: var(--color-on-text); }
+  /* 강조색은 선택·현재 위치 전용이라(DEVELOPMENT 11장) 대표 표시는 검은 칸으로 */
+  .tag--strong { background: var(--color-text); color: var(--color-on-text); }
   .tag { display: inline-block; padding: 2px 8px; font-size: var(--fs-caption); font-weight: 600; border: var(--bw) solid var(--color-text); }
 
   /* ---------- 배치 ---------- */
@@ -208,6 +210,8 @@
     transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
   .card:hover, .card:focus-within { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--color-text); }
+  /* 대표 프로젝트: 넓은 화면에서 두 칸 */
+  @media (min-width: 760px) { .card--featured { grid-column: span 2; } }
   .card__bar { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-caption); color: var(--color-muted); }
   .card__body { display: flex; flex-direction: column; gap: var(--sp-2); }
   .card__foot { margin: auto 0 0; padding: var(--sp-3) 0 0; list-style: none; border-top: var(--bw-strong) solid var(--color-text); display: flex; flex-wrap: wrap; gap: 6px; }

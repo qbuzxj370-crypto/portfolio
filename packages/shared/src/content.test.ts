@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ContentError, validateContent } from "./content.ts";
-import { buildFacets, chipCount, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
+import { buildFacets, chipCount, displayOrder, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { projectSchema } from "./schemas/project.ts";
 
@@ -103,5 +103,29 @@ describe("계산 값", () => {
   it("유형 표기", () => {
     expect(typeLabel({ type: "team", teamSize: 4 })).toBe("팀 4명");
     expect(typeLabel({ type: "personal", teamSize: null })).toBe("개인");
+  });
+});
+
+describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
+  it("조건이 없으면 대표 프로젝트(최대 3)를 맨 앞에, 조건이 있으면 order 순", () => {
+    const raw = fixtureContent();
+    for (const id of [1, 2]) Object.assign(projectData(raw, id), { featured: true });
+    const projects = validateContent(raw).projects;
+    expect(displayOrder(projects, false).map((x) => `${x.project.id}:${x.featured}`)).toEqual(["beta:true", "gamma:true", "alpha:false"]);
+    expect(displayOrder(projects, true).map((x) => x.project.id)).toEqual(["alpha", "beta", "gamma"]);
+  });
+
+  it("측정 결과는 조건이 없으면 거부한다", () => {
+    const base = projectData(fixtureContent(), 0);
+    const result = { metric: "응답 시간", before: "1.2s", after: "200ms", condition: "로컬, 동시 사용자 10명, k6 1분" };
+    expect(projectSchema.safeParse({ ...base, results: [result] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, results: [{ ...result, condition: "" }] }).success).toBe(false);
+  });
+
+  it("선택과 이유는 이유가 필수", () => {
+    const base = projectData(fixtureContent(), 0);
+    const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다" };
+    expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, decisions: [{ ...decision, reason: " " }] }).success).toBe(false);
   });
 });

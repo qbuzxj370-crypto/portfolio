@@ -14,6 +14,9 @@ export function fixtureContent(): RawContent {
     role: ["백엔드 개발"],
     techStack: [],
     highlights: [],
+    decisions: [],
+    results: [],
+    retrospective: null,
     links: { notion: null, github: null, demo: null },
     image: null,
     diagram: null,
@@ -63,6 +66,7 @@ export function fixtureContent(): RawContent {
       github: null,
       notion: null,
       resume: null,
+      blog: null,
     },
     experiences: { items: [] },
   };

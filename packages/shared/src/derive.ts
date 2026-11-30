@@ -128,3 +128,22 @@ export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
   if (p.type === "personal") return "개인";
   return p.teamSize ? `팀 ${p.teamSize}명` : "팀";
 }
+
+/** 대표 프로젝트 최대 개수 (DD-018) */
+export const FEATURED_LIMIT = 3;
+
+/**
+ * 프로젝트 구역의 표시 순서. 조건이 없을 때는 대표(featured) 프로젝트를 order 순으로 최대 3개 맨 앞에 두고
+ * 나머지를 order 순으로 잇는다. 조건이 있으면 order 순 그대로(대표 표시 없음).
+ * 목록·필터는 그대로 두고 앞자리만 바꾼다: 프로젝트 수를 줄이지 않는다.
+ */
+export function displayOrder(projects: readonly Project[], filtered: boolean): { project: Project; featured: boolean }[] {
+  const sorted = [...projects].sort((a, b) => a.order - b.order);
+  if (filtered) return sorted.map((project) => ({ project, featured: false }));
+  const featured = sorted.filter((p) => p.featured).slice(0, FEATURED_LIMIT);
+  const ids = new Set(featured.map((p) => p.id));
+  return [
+    ...featured.map((project) => ({ project, featured: true })),
+    ...sorted.filter((p) => !ids.has(p.id)).map((project) => ({ project, featured: false })),
+  ];
+}

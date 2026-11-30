@@ -24,6 +24,9 @@
     "6-node FSM 기반 워크플로 구현",
     "SSE 기반 스트리밍 API 구현"
   ],
+  "decisions": [],
+  "results": [],
+  "retrospective": null,
   "links": {
     "notion": null,
     "github": null,

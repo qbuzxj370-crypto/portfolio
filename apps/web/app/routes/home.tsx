@@ -1,4 +1,5 @@
 import { formatPeriod } from "@portfolio/shared";
+import { CopyButton } from "../components/CopyButton";
 import { ProjectBrowser } from "../components/ProjectBrowser";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
@@ -103,9 +104,40 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             </div>
             <dl className="kv kv--ruled measure">
               <dt>이메일</dt>
-              <dd>{emailHref ? <a className="link" href={emailHref}>{profile.email}</a> : "[이메일]"}</dd>
+              <dd>
+                {emailHref && profile.email ? (
+                  <span className="cluster">
+                    <a className="link" href={emailHref}>
+                      {profile.email}
+                    </a>
+                    <CopyButton text={profile.email} label="주소 복사" />
+                  </span>
+                ) : (
+                  "[이메일]"
+                )}
+              </dd>
               <dt>GitHub</dt>
               <dd>{profile.github ? <a className="link" href={profile.github}>{profile.github} ↗</a> : "[GitHub]"}</dd>
+              {profile.blog && (
+                <>
+                  <dt>글</dt>
+                  <dd>
+                    <a className="link" href={profile.blog}>
+                      기술 글 ↗
+                    </a>
+                  </dd>
+                </>
+              )}
+              {profile.notion && (
+                <>
+                  <dt>Notion</dt>
+                  <dd>
+                    <a className="link" href={profile.notion}>
+                      Notion ↗
+                    </a>
+                  </dd>
+                </>
+              )}
               <dt>이력서</dt>
               <dd>{profile.resume ? <a className="link" href={profile.resume}>이력서 PDF ↗</a> : "[이력서]"}</dd>
             </dl>
