@@ -142,6 +142,55 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             </section>
           )}
 
+          {p.decisions.length > 0 && (
+            <section className="section">
+              <div className="spread section__head">
+                <h2 className="t-2">선택과 이유</h2>
+              </div>
+              <ul className="rows">
+                {p.decisions.map((d) => (
+                  <li key={d.choice} className="row">
+                    <span className="row__main">
+                      <span className="row__title">{d.choice}</span>
+                      {d.alternatives.length > 0 && <span className="row__meta">검토한 대안: {d.alternatives.join(", ")}</span>}
+                      <span className="t-body">{d.reason}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {p.results.length > 0 && (
+            <section className="section">
+              <div className="spread section__head">
+                <h2 className="t-2">결과</h2>
+                <p className="t-small t-muted">측정 조건을 함께 적습니다</p>
+              </div>
+              <ul className="rows">
+                {p.results.map((r) => (
+                  <li key={r.metric} className="row">
+                    <span className="row__main">
+                      <span className="row__title">
+                        {r.metric}: {r.before ? `${r.before} → ${r.after}` : r.after}
+                      </span>
+                      <span className="row__meta">조건: {r.condition}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {p.retrospective && (
+            <section className="section">
+              <div className="spread section__head">
+                <h2 className="t-2">회고</h2>
+              </div>
+              <p className="t-body measure">{p.retrospective}</p>
+            </section>
+          )}
+
           {next && (
             <section className="section">
               <div className="spread section__head">
