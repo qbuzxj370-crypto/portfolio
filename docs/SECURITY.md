@@ -829,6 +829,8 @@ React Router 사전 렌더링은 인라인 스크립트를 삽입하므로 `scri
 
 ### 12.4 보안 헤더
 
+관리자 화면은 Worker가 내보내므로(DD-017) 관리자 화면 응답에도 Worker가 헤더를 직접 붙인다. CSP는 `<meta>`가 아니라 헤더로 걸고 `frame-ancestors 'none'`을 포함한다.
+
 Worker API 응답에 다음 헤더를 적용한다. GitHub Pages가 제공하는 Web 응답에는 적용할 수 없으며, 이 한계를 수용한다.
 
 ```http
@@ -842,7 +844,7 @@ HTTPS를 기본으로 사용한다.
 
 HSTS는 Worker API 호스트에만 적용할 수 있다. Web은 GitHub Pages의 Enforce HTTPS 설정을 사용한다.
 
-Web에 `X-Frame-Options`를 적용할 수 없어도 관리자 UI의 클릭재킹 위험은 낮다. 다른 사이트의 iframe 안에서 발생한 API 요청에는 `SameSite=Lax` 세션 쿠키가 전송되지 않으며, Worker가 Origin을 검증한다. 이 판단은 통합 테스트에서 확인한다.
+(DD-017 이전 판단, 관리자 화면을 Pages에 둘 경우) Web에 `X-Frame-Options`를 적용할 수 없어도 관리자 UI의 클릭재킹 위험은 낮다. 다른 사이트의 iframe 안에서 발생한 API 요청에는 `SameSite=Lax` 세션 쿠키가 전송되지 않으며, Worker가 Origin을 검증한다. 이 판단은 통합 테스트에서 확인한다.
 
 ## 13. Secrets 관리
 

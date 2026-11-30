@@ -177,6 +177,14 @@ Worker:
 http://localhost:8787
 ```
 
+Admin (DD-017):
+
+```text
+http://localhost:5174/admin/
+```
+
+관리자 개발 서버(`pnpm dev:admin`)는 `/api`를 로컬 Worker(8787)로 넘긴다. 화면과 API가 같은 출처처럼 동작하므로 로컬에서도 `FRONTEND_ORIGIN`은 `http://localhost:5174`다. 로그인은 `pnpm dev:worker`와 `pnpm dev:admin`을 함께 띄우고, GitHub에 로그인된 **같은 브라우저**에서 `http://localhost:5174/admin/`을 연다. 운영에서는 Worker가 `apps/admin/dist`를 정적 에셋으로 내보낸다.
+
 환경 변수 예시:
 
 ```text

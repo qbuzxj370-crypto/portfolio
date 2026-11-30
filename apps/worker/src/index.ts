@@ -3,6 +3,7 @@ import { readConfig, type Env } from "./lib/env.ts";
 import { errorResponse, toApiError } from "./lib/errors.ts";
 import { corsHeaders, preflightResponse, withCors } from "./middleware/cors.ts";
 import { verifyOrigin } from "./middleware/origin.ts";
+import { withSecurityHeaders } from "./middleware/security-headers.ts";
 import { Router } from "./router.ts";
 import { authRoutes } from "./routes/auth.routes.ts";
 import { imageRoutes } from "./routes/images.routes.ts";
@@ -19,7 +20,23 @@ const health = new Router().on("GET", "/api/health", () => {
 
 export const router = imageRoutes(optionRoutes(projectRoutes(authRoutes(health))));
 
+/**
+ * 관리자 화면 정적 에셋 (DD-017). /api가 아닌 요청은 apps/admin 빌드 결과를 내보낸다.
+ * 루트와 /admin은 /admin/으로 보낸다.
+ */
+async function serveAdmin(request: Request, env: Env): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  if (pathname === "/" || pathname === "/admin") {
+    return new Response(null, { status: 302, headers: { Location: "/admin/" } });
+  }
+  if (!env.ASSETS) return new Response("Not found", { status: 404 });
+  return env.ASSETS.fetch(request);
+}
+
 export async function handle(request: Request, env: Env): Promise<Response> {
+  if (!new URL(request.url).pathname.startsWith("/api/")) {
+    return withSecurityHeaders(await serveAdmin(request, env), request, "admin");
+  }
   const requestId = newRequestId();
   const config = readConfig(env);
   if (request.method === "OPTIONS") return preflightResponse(request, config);
@@ -34,7 +51,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   } catch (error) {
     response = errorResponse(toApiError(error, requestId), requestId);
   }
-  response = withCors(response, cors);
+  response = withSecurityHeaders(withCors(response, cors), request, "api");
   response.headers.set("X-Request-Id", requestId);
   return response;
 }

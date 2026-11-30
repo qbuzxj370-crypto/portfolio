@@ -14,7 +14,8 @@
     "lint": "biome lint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
     "test": "pnpm -r --if-present test",
-    "generate:images": "pnpm --filter @portfolio/web images"
+    "generate:images": "pnpm --filter @portfolio/web images",
+    "dev:admin": "pnpm --filter @portfolio/admin dev"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.7",
