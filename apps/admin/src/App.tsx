@@ -1,5 +1,6 @@
 import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { fetchMe, loginUrl, logout, type Me } from "./api";
+import { ProjectEditor } from "./ProjectEditor";
 import { ProjectList } from "./ProjectList";
 
 function readHash(): { path: string; params: URLSearchParams } {
@@ -48,6 +49,9 @@ function Login({ error }: { error: string | null }) {
  */
 function pageOf(path: string): { title: string; body: ReactNode } | null {
   if (path === "/projects") return { title: "프로젝트", body: <ProjectList /> };
+  if (path === "/projects/new") return { title: "새 프로젝트", body: <ProjectEditor key="new" id={null} /> };
+  const match = /^\/projects\/([a-z0-9-]+)$/.exec(path);
+  if (match?.[1]) return { title: "프로젝트 수정", body: <ProjectEditor key={match[1]} id={match[1]} /> };
   return null;
 }
 
