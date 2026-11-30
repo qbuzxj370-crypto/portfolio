@@ -23,6 +23,12 @@
       "label": "실서비스 운영",
       "active": true,
       "order": 4
+    },
+    {
+      "id": "test-cat",
+      "label": "[시험] 성격",
+      "active": true,
+      "order": 5
     }
   ]
 }
