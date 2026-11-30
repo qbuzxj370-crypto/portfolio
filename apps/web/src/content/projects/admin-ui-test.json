@@ -1,0 +1,46 @@
+{
+  "id": "admin-ui-test",
+  "title": "[시험] 관리자 화면",
+  "description": "[시험] 샌드박스 전용",
+  "context": null,
+  "period": {
+    "start": "2026-11",
+    "end": null
+  },
+  "type": "personal",
+  "teamSize": null,
+  "categories": [],
+  "role": [
+    "시험 역할"
+  ],
+  "techStack": [],
+  "highlights": [],
+  "decisions": [
+    {
+      "choice": "시험 선택",
+      "alternatives": [
+        "대안 A",
+        "대안 B"
+      ],
+      "reason": "시험 이유"
+    }
+  ],
+  "results": [
+    {
+      "metric": "시험 지표",
+      "before": null,
+      "after": "1",
+      "condition": "[시험] 측정 안 함"
+    }
+  ],
+  "retrospective": null,
+  "links": {
+    "notion": null,
+    "github": "https://github.com/example/test",
+    "demo": null
+  },
+  "image": null,
+  "diagram": null,
+  "featured": false,
+  "order": 2
+}
