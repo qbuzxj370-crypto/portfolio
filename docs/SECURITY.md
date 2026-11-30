@@ -368,6 +368,7 @@ GET 요청은 상태를 변경하지 않아야 한다.
 MVP에서는 세션에 결합된 HMAC 기반 Synchronizer Token 방식을 사용한다.
 
 - `GET /auth/me` 응답에서 인증된 세션에 대한 CSRF Token을 반환한다.
+- Token에 묶는 Origin은 요청의 `Origin` 헤더다. 같은 출처 GET에는 브라우저가 `Origin`을 붙이지 않으므로(DD-017로 관리자 화면이 같은 출처), `Sec-Fetch-Site: same-origin`이면 화면 출처(`FRONTEND_ORIGIN`)를 쓴다. 이 헤더는 브라우저가 정하고 스크립트가 바꿀 수 없다. 둘 다 없으면 Token을 주지 않는다.
 - 관리자 프론트엔드는 Token을 메모리에 보관한다.
 - 상태 변경 요청에 `X-CSRF-Token` 헤더로 전달한다.
 - Worker는 SHA-256 HMAC을 사용해 현재 세션의 `jti` 및 허용 Origin을 입력으로 Token을 계산·검증한다.

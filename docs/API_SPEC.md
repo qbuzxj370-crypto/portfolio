@@ -81,7 +81,7 @@ const response = await fetch(
 - CSRF 토큰 검증
 - 허용된 HTTP Method인지 확인
 
-CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 결합 HMAC Synchronizer Token이다.
+CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 결합 HMAC Synchronizer Token이다. 같은 출처 요청처럼 `Origin` 헤더가 없으면 `Sec-Fetch-Site: same-origin`일 때만 발급한다 (SECURITY 6.2).
 
 관리자 프론트엔드는 변경 요청에 다음 헤더를 포함한다.
 
