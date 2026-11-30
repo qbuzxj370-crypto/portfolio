@@ -3,6 +3,7 @@ import { readConfig, type Env } from "./lib/env.ts";
 import { errorResponse, toApiError } from "./lib/errors.ts";
 import { corsHeaders, preflightResponse, withCors } from "./middleware/cors.ts";
 import { verifyOrigin } from "./middleware/origin.ts";
+import { withSecurityHeaders } from "./middleware/security-headers.ts";
 import { Router } from "./router.ts";
 import { authRoutes } from "./routes/auth.routes.ts";
 import { imageRoutes } from "./routes/images.routes.ts";
@@ -34,7 +35,7 @@ export async function handle(request: Request, env: Env): Promise<Response> {
   } catch (error) {
     response = errorResponse(toApiError(error, requestId), requestId);
   }
-  response = withCors(response, cors);
+  response = withSecurityHeaders(withCors(response, cors), request, "api");
   response.headers.set("X-Request-Id", requestId);
   return response;
 }

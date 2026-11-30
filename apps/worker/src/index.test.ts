@@ -127,3 +127,11 @@ describe("설정", () => {
     ]);
   });
 });
+
+describe("보안 헤더", () => {
+  it("API 응답에도 보안 헤더", async () => {
+    const res = await call("/health");
+    expect(res.headers.get("Content-Security-Policy")).toBe("default-src 'none'; frame-ancestors 'none'");
+    expect(res.headers.get("X-Content-Type-Options")).toBe("nosniff");
+  });
+});
