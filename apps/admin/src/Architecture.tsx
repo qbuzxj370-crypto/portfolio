@@ -1,0 +1,149 @@
+import classUrl from "../../../docs/architecture/class.drawio.svg";
+import componentUrl from "../../../docs/architecture/component.drawio.svg";
+import deploymentUrl from "../../../docs/architecture/deployment.drawio.svg";
+import loginUrl from "../../../docs/architecture/seq-login.drawio.svg";
+import saveUrl from "../../../docs/architecture/seq-save.drawio.svg";
+
+interface Section {
+  id: string;
+  title: string;
+  file: string;
+  url: string;
+  alt: string;
+  points: string[];
+}
+
+/**
+ * 구조 설명 (#/architecture). 다이어그램 원본은 docs/architecture/*.drawio.svg 하나뿐이다:
+ * 같은 파일이 그림(SVG)이면서 draw.io 편집 원본을 담는다. 고치는 방법은 docs/architecture/README.md
+ */
+const SECTIONS: Section[] = [
+  {
+    id: "component",
+    title: "구성요소",
+    file: "component.drawio.svg",
+    url: componentUrl,
+    alt: "UML 컴포넌트 다이어그램: web·admin·worker가 shared를 쓰고, admin은 worker의 관리자 API를, worker는 GitHub의 OAuth와 REST·GraphQL을 쓴다",
+    points: [
+      "web(공개 사이트)은 빌드할 때만 콘텐츠를 읽는다. 실행 중에는 어떤 API도 부르지 않는 정적 사이트다.",
+      "admin(관리자 화면)은 worker의 /api/*만 쓴다. GitHub에 직접 닿지 않는다.",
+      "worker만 GitHub에 쓴다. 사용자 신원은 OAuth로, 저장소 읽기·쓰기는 GitHub App 설치 토큰으로 한다.",
+      "세 앱이 같은 shared 스키마로 검증해 화면·API·빌드의 규칙이 어긋나지 않는다.",
+    ],
+  },
+  {
+    id: "deployment",
+    title: "배치",
+    file: "deployment.drawio.svg",
+    url: deploymentUrl,
+    alt: "UML 배치 다이어그램: 관리자 PC 브라우저는 Cloudflare Workers에, 방문자 브라우저는 GitHub Pages에 HTTPS로 연결된다. Workers는 GitHub API로 저장소에 쓰고 Actions가 Pages에 배포한다",
+    points: [
+      "관리자 화면(admin/dist)과 API(worker)는 Cloudflare Workers 한 곳에서 같은 출처로 나간다 (DD-017).",
+      "공개 사이트는 GitHub Pages에서 정적 파일로 나간다. 서버가 없다.",
+      "콘텐츠의 원본은 저장소 main 브랜치의 JSON·이미지다. 데이터베이스는 없다.",
+      "main에 콘텐츠가 바뀌면 Actions(deploy-web.yml)가 빌드해 Pages에 배포한다.",
+    ],
+  },
+  {
+    id: "login",
+    title: "관리자 로그인",
+    file: "seq-login.drawio.svg",
+    url: loginUrl,
+    alt: "UML 시퀀스 다이어그램: 브라우저가 worker를 거쳐 GitHub OAuth(PKCE)로 로그인하고, 관리자 목록에 있으면 세션 쿠키를 받는다",
+    points: [
+      "GitHub OAuth에 PKCE(S256)와 state를 쓴다. 둘은 암호화한 임시 쿠키(10분)에만 있어 로그인을 시작한 브라우저에서만 끝난다.",
+      "GitHub 사용자 토큰은 id를 확인한 뒤 바로 폐기한다. 저장하지 않는다.",
+      "관리자 목록에 있는 id만 서명한 세션 쿠키(8시간)를 받는다.",
+      "CSRF 토큰은 /auth/me로 받아 메모리에만 둔다. 같은 출처 요청은 Sec-Fetch-Site로 확인한다.",
+    ],
+  },
+  {
+    id: "save",
+    title: "프로젝트 저장",
+    file: "seq-save.drawio.svg",
+    url: saveUrl,
+    alt: "UML 시퀀스 다이어그램: 관리자 화면이 If-Match로 저장을 요청하면 worker가 저장소 HEAD와 비교해 다르면 412, 같으면 Git Data API로 커밋하고 Actions가 배포한다",
+    points: [
+      "화면은 마지막으로 받은 ETag(저장소 HEAD)를 If-Match로 보낸다. 다르면 412로 거부하고 화면은 입력을 지킨다.",
+      "같으면 blob·tree·commit을 만들고 ref를 force=false로 옮긴다. 그 사이 다른 쓰기가 끼면 409다.",
+      "커밋이 곧 저장이다. 공개 사이트는 Actions 배포가 끝난 뒤(몇 분) 바뀐다.",
+    ],
+  },
+  {
+    id: "class",
+    title: "콘텐츠 데이터 모델",
+    file: "class.drawio.svg",
+    url: classUrl,
+    alt: "UML 클래스 다이어그램: Project가 Category와 TechItem을 id로 참조하고, TechItem은 TechGroup에 속한다. Period·Decision·Result·Links·Diagram은 데이터 타입이다",
+    points: [
+      "Project는 Category·TechItem을 id로 참조한다. 참조 무결성은 shared의 validateContent가 검사한다.",
+      "Period·Decision·Result·Links·Diagram은 식별자가 없는 데이터 타입이라 프로젝트 JSON 안에 들어 있다.",
+      "계산할 수 있는 값(상태, 기술별 프로젝트 등)은 저장하지 않는다 (DD-012).",
+    ],
+  },
+];
+
+export function Architecture() {
+  return (
+    <div className="stack stack--lg">
+      <p className="t-body t-muted measure">
+        이 포트폴리오가 어떻게 나뉘고, 어디서 돌고, 로그인과 저장이 어떤 순서로 일어나는지를 UML 2.5 표기로 그렸습니다.
+      </p>
+      <nav aria-label="다이어그램 목록">
+        <ul className="cluster">
+          {SECTIONS.map((s) => (
+            <li key={s.id}>
+              <button type="button" className="chip" onClick={() => jump(s.id)}>
+                {s.title}
+              </button>
+            </li>
+          ))}
+        </ul>
+      </nav>
+
+      {SECTIONS.map((s) => (
+        <section key={s.id} id={`diagram-${s.id}`} className="fieldset" aria-labelledby={`diagram-${s.id}-title`}>
+          <div className="spread">
+            <h2 className="fieldset__legend" id={`diagram-${s.id}-title`}>
+              {s.title}
+            </h2>
+            <a className="link" href={s.url} target="_blank" rel="noreferrer">
+              원본 크기로 열기
+            </a>
+          </div>
+          <ul className="bullets t-small measure">
+            {s.points.map((p) => (
+              <li key={p}>{p}</li>
+            ))}
+          </ul>
+          <figure className="diagram-figure">
+            <img src={s.url} alt={s.alt} loading="lazy" />
+            <figcaption className="field__hint">docs/architecture/{s.file}</figcaption>
+          </figure>
+        </section>
+      ))}
+
+      <section className="fieldset" aria-labelledby="diagram-edit-title">
+        <h2 className="fieldset__legend" id="diagram-edit-title">
+          다이어그램 고치기
+        </h2>
+        <ul className="bullets t-small measure">
+          <li>
+            원본은 저장소의 <code>docs/architecture/*.drawio.svg</code>입니다. 한 파일이 그림이면서 draw.io 편집 원본을 함께 담습니다.
+          </li>
+          <li>
+            브라우저: <a className="link" href="https://app.diagrams.net/" target="_blank" rel="noreferrer">app.diagrams.net</a>에서 파일을 열어 고치고 같은 이름으로
+            저장합니다. 설치가 필요 없습니다.
+          </li>
+          <li>VS Code: Draw.io Integration 확장으로 파일을 열면 그 자리에서 고쳐집니다.</li>
+          <li>구조가 바뀌면 다이어그램도 같은 PR에서 고칩니다. 자세한 규칙은 docs/architecture/README.md에 있습니다.</li>
+        </ul>
+      </section>
+    </div>
+  );
+}
+
+/** 해시 라우팅을 쓰므로 #diagram-… 앵커 대신 직접 스크롤한다 */
+function jump(id: string) {
+  document.getElementById(`diagram-${id}`)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}
