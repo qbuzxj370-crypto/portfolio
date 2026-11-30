@@ -1,6 +1,7 @@
 import {
   buildFacets,
   chipCount,
+  displayOrder,
   type FacetKey,
   formatPeriod,
   matchesPicked,
@@ -37,9 +38,12 @@ export function ProjectBrowser({ projects, categories, techStack, images }: Prop
   const techLabels = new Map(techStack.items.map((t) => [t.id, t.label]));
   const categoryLabels = new Map(categories.items.map((c) => [c.id, c.label]));
   const facets = buildFacets(projects, categories, techStack);
-  const shown = projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked));
-  const visible = shown.slice(0, limit);
   const filtered = query.trim() !== "" || Object.values(picked).some(Boolean);
+  const shown = displayOrder(
+    projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked)),
+    filtered,
+  );
+  const visible = shown.slice(0, limit);
 
   const pick = (key: FacetKey, id: string) => {
     setPicked((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
@@ -133,10 +137,11 @@ export function ProjectBrowser({ projects, categories, techStack, images }: Prop
         </div>
       ) : view === "grid" ? (
         <div className="grid-cards">
-          {visible.map((p) => (
+          {visible.map(({ project: p, featured }) => (
             <ProjectCard
               key={p.id}
               project={p}
+              featured={featured}
               techLabels={techLabels}
               categoryLabels={categoryLabels}
               imageInfo={p.image ? images[p.image] : undefined}
@@ -145,12 +150,14 @@ export function ProjectBrowser({ projects, categories, techStack, images }: Prop
         </div>
       ) : (
         <ul className="rows">
-          {visible.map((p, index) => (
+          {visible.map(({ project: p, featured }, index) => (
             <li key={p.id}>
               <Link className="row" to={`/projects/${p.id}/`}>
                 <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
                 <span className="row__main">
-                  <span className="row__title">{p.title}</span>
+                  <span className="row__title">
+                    {p.title} {featured && <span className="tag">대표</span>}
+                  </span>
                   <span className="t-body">{p.description}</span>
                   <span className="row__meta">
                     {p.role.length > 0 && `역할 ${p.role.join(", ")} · `}
