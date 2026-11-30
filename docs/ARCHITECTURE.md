@@ -240,8 +240,6 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
 /admin/
 
-    ├── Dashboard
-
     ├── Login
 
     ├── Projects
@@ -260,8 +258,6 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
 /admin/#/login
 
-/admin/#/dashboard
-
 /admin/#/projects
 
 /admin/#/projects/plotter
@@ -269,6 +265,8 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 /admin/#/options
 
 ```
+
+따로 둔 대시보드는 없다. 로그인하면 프로젝트 목록(`#/projects`)이 첫 화면이다(Phase 9 구현).
 
 이 방식은 관리자 내부 경로를 GitHub Pages 서버에 요청하지 않으므로 하위 경로 직접 접근에 따른 404 문제를 피할 수 있다.
 

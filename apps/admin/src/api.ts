@@ -1,13 +1,22 @@
 /**
  * 관리자 API 호출. 화면과 API가 같은 출처라(DD-017) 쿠키는 자동으로 실린다.
  * CSRF 토큰은 /auth/me에서 받아 메모리에만 둔다 (SECURITY 6.2). 저장소에 쓰지 않는다.
+ *
+ * 조건부 쓰기의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
+ * 다음 쓰기의 If-Match로 보낸다. 쓰기 응답의 ETag는 새 커밋이라, 이미지 업로드 직후 프로젝트 저장도 바로 된다.
  */
+import type { OptionList, Project, ProjectCreate, TechStackList } from "@portfolio/shared";
 
 export interface Me {
   authenticated: boolean;
   user: { id: number; login: string } | null;
   csrfToken: string | null;
   expiresAt: string | null;
+}
+
+export interface FieldError {
+  path: string;
+  message: string;
 }
 
 export class ApiFailure extends Error {
@@ -20,28 +29,66 @@ export class ApiFailure extends Error {
     super(message);
     this.name = "ApiFailure";
   }
+
+  /** 다른 곳에서 저장소가 바뀌어 쓰기가 거부됨 (412 HEAD 불일치, 409 ref 경쟁) */
+  get conflict(): boolean {
+    return this.status === 412 || this.status === 409;
+  }
+
+  /** 422의 필드 오류와 참조 검증 오류(경로 없음). 화면이 칸 옆과 위쪽 목록에 보인다 */
+  get fields(): FieldError[] {
+    const details = this.details as { fields?: FieldError[]; issues?: string[] } | null;
+    const fields = Array.isArray(details?.fields) ? details.fields : [];
+    const issues = Array.isArray(details?.issues) ? details.issues : [];
+    return [...fields.map((f) => ({ path: f.path, message: translate(f.message) })), ...issues.map((message) => ({ path: "", message }))];
+  }
 }
+
+/** 공유 스키마에 직접 쓴 영어 문장 → 화면 문장. 서버 422도 같은 스키마라 같은 문장이 온다 */
+const MESSAGES: Record<string, string> = {
+  "Invalid ID.": "영문 소문자·숫자·하이픈만 쓸 수 있습니다",
+  "Invalid month.": "월을 고르세요",
+  "End month must not precede start month.": "종료 월이 시작 월보다 앞섭니다",
+  "URL must use HTTPS.": "https://로 시작해야 합니다",
+  "Duplicate category.": "같은 성격이 두 번 있습니다",
+  "Duplicate role.": "같은 역할이 두 번 있습니다",
+  "Duplicate tech.": "같은 기술이 두 번 있습니다",
+  "Invalid image path.": "이미지 경로가 올바르지 않습니다",
+  "At most one node can be emphasized.": "강조는 하나만 할 수 있습니다",
+  "teamSize must be null for personal projects.": "개인 프로젝트는 팀 인원을 비웁니다",
+  "Invalid icon slug.": "아이콘은 Simple Icons slug(영문 소문자·숫자)입니다",
+  "Unknown group.": "묶음을 고르세요",
+  "Option IDs must be unique.": "같은 ID가 두 번 있습니다",
+  "Option orders must be unique.": "순서가 겹칩니다",
+  "Group IDs must be unique.": "같은 묶음 ID가 두 번 있습니다",
+};
+export const translate = (message: string) => MESSAGES[message] ?? message;
 
 let csrf: string | null = null;
+let head: string | null = null;
 
-async function request<T>(method: string, path: string, init: { body?: BodyInit; ifMatch?: string } = {}): Promise<{ data: T; etag: string | null }> {
+async function request<T>(method: string, path: string, body?: BodyInit): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
-  if (method !== "GET" && csrf) headers["X-CSRF-Token"] = csrf;
-  if (init.ifMatch) headers["If-Match"] = init.ifMatch;
-  if (typeof init.body === "string") headers["Content-Type"] = "application/json";
-  const res = await fetch(`/api${path}`, { method, headers, body: init.body, credentials: "same-origin" });
-  if (!res.ok) {
-    const body = (await res.json().catch(() => null)) as { error?: { code: string; message: string; details: unknown } } | null;
-    throw new ApiFailure(res.status, body?.error?.code ?? "UNKNOWN", body?.error?.message ?? res.statusText, body?.error?.details ?? null);
+  if (method !== "GET") {
+    if (csrf) headers["X-CSRF-Token"] = csrf;
+    if (head) headers["If-Match"] = head;
   }
-  const data = (res.status === 204 ? null : ((await res.json()) as { data: T }).data) as T;
-  return { data, etag: res.headers.get("ETag") };
+  if (typeof body === "string") headers["Content-Type"] = "application/json";
+  const res = await fetch(`/api${path}`, { method, headers, body, credentials: "same-origin" });
+  head = res.headers.get("ETag") ?? head;
+  if (!res.ok) {
+    const error = (await res.json().catch(() => null)) as { error?: { code: string; message: string; details: unknown } } | null;
+    throw new ApiFailure(res.status, error?.error?.code ?? "UNKNOWN", error?.error?.message ?? res.statusText, error?.error?.details ?? null);
+  }
+  return (res.status === 204 ? null : ((await res.json()) as { data: T }).data) as T;
 }
 
+const json = (value: unknown) => JSON.stringify(value);
+
 export async function fetchMe(): Promise<Me> {
-  const { data } = await request<Me>("GET", "/auth/me");
-  csrf = data.csrfToken;
-  return data;
+  const me = await request<Me>("GET", "/auth/me");
+  csrf = me.csrfToken;
+  return me;
 }
 
 export async function logout(): Promise<void> {
@@ -51,3 +98,41 @@ export async function logout(): Promise<void> {
 
 /** 로그인은 같은 창에서 이동한다. 임시 쿠키가 이 브라우저에만 있기 때문 (SECURITY 4.4) */
 export const loginUrl = "/api/auth/login";
+
+export const listProjects = () => request<{ items: Project[] }>("GET", "/projects").then((data) => data.items);
+export const getProject = (id: string) => request<Project>("GET", `/projects/${encodeURIComponent(id)}`);
+export const createProject = (project: ProjectCreate) => request<Project>("POST", "/projects", json(project));
+export const updateProject = (project: ProjectCreate) => request<{ id: string }>("PUT", `/projects/${encodeURIComponent(project.id)}`, json(project));
+export const deleteProject = (id: string) => request<null>("DELETE", `/projects/${encodeURIComponent(id)}`);
+export const reorderProjects = (ids: string[]) =>
+  request<{ updatedCount: number }>("PUT", "/projects/reorder", json({ items: ids.map((id, index) => ({ id, order: index + 1 })) }));
+
+export interface Options {
+  categories: OptionList;
+  "tech-stack": TechStackList;
+}
+export type OptionType = keyof Options;
+
+/** 응답의 type 필드는 요청 본문에 넣지 않는다 (서버가 URL로만 종류를 정한다) */
+export const getOptions = <T extends OptionType>(type: T) =>
+  request<Options[T] & { type?: T }>("GET", `/options/${type}`).then(({ type: _type, ...data }) => data as Options[T]);
+export const putOptions = <T extends OptionType>(type: T, data: Options[T]) => request<{ updatedCount: number }>("PUT", `/options/${type}`, json(data));
+
+export function uploadImage(file: File, projectId: string): Promise<{ image: string }> {
+  const form = new FormData();
+  form.append("file", file);
+  form.append("projectId", projectId);
+  return request("POST", "/images", form);
+}
+
+/** 실패를 사람이 읽을 문장으로. 필드 오류는 화면이 따로 보인다 */
+export function describeFailure(error: unknown): string {
+  if (!(error instanceof ApiFailure)) return "서버에 연결하지 못했습니다. 입력은 그대로 있습니다.";
+  if (error.conflict) return "다른 곳에서 저장소가 바뀌어 저장하지 않았습니다. 입력은 그대로 있습니다.";
+  if (error.status === 401) return "로그인이 끝났습니다. 다른 탭에서 다시 로그인한 뒤 저장하세요. 입력은 그대로 있습니다.";
+  if (error.status === 413) return "파일이 너무 큽니다(최대 2MB).";
+  if (error.status === 415) return "JPEG, PNG, WebP만 올릴 수 있습니다.";
+  if (error.status === 422 && error.fields.length === 0) return `저장하지 않았습니다: ${error.message}`;
+  if (error.status === 422) return "입력을 확인하세요.";
+  return `저장하지 못했습니다 (${error.status} ${error.code}). 입력은 그대로 있습니다.`;
+}
