@@ -55,6 +55,9 @@ export const project = (id: string, order: number, extra: Record<string, unknown
   role: [],
   techStack: ["fastapi"],
   highlights: [],
+  decisions: [],
+  results: [],
+  retrospective: null,
   links: { notion: null, github: null, demo: null },
   image: null,
   diagram: null,
@@ -89,7 +92,7 @@ function seed() {
       items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1, summary: [] }],
     }),
   );
-  files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", introduction: "i", status: null, email: null, github: null, notion: null, resume: null }));
+  files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", introduction: "i", status: null, email: null, github: null, notion: null, resume: null, blog: null }));
   files.set(`${DIR}/experiences.json`, JSON.stringify({ items: [] }));
   files.set("apps/web/public/images/projects/shot.webp", "binary");
   repo = { files, head: "head-1", commits: [], calls: [], raceOnRefUpdate: false, blobs: new Map() };

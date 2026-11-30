@@ -128,3 +128,4 @@ export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
   if (p.type === "personal") return "개인";
   return p.teamSize ? `팀 ${p.teamSize}명` : "팀";
 }
+

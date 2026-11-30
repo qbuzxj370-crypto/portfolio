@@ -105,3 +105,19 @@ describe("계산 값", () => {
     expect(typeLabel({ type: "personal", teamSize: null })).toBe("개인");
   });
 });
+
+describe("상세 필드 (DD-018)", () => {
+  it("측정 결과는 조건이 없으면 거부한다", () => {
+    const base = projectData(fixtureContent(), 0);
+    const result = { metric: "응답 시간", before: "1.2s", after: "200ms", condition: "로컬, 동시 사용자 10명, k6 1분" };
+    expect(projectSchema.safeParse({ ...base, results: [result] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, results: [{ ...result, condition: "" }] }).success).toBe(false);
+  });
+
+  it("선택과 이유는 이유가 필수", () => {
+    const base = projectData(fixtureContent(), 0);
+    const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다" };
+    expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, decisions: [{ ...decision, reason: " " }] }).success).toBe(false);
+  });
+});

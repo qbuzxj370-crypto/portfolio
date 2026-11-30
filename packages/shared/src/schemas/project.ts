@@ -21,6 +21,28 @@ export const diagramSchema = z
   })
   .strict();
 
+/** 기술 선택과 이유: 무엇을 골랐고, 무엇과 비교했고, 왜 골랐는가 (DD-018) */
+const decisionSchema = z
+  .object({
+    choice: textSchema.max(80),
+    alternatives: z.array(textSchema.max(80)).max(5),
+    reason: textSchema.max(300),
+  })
+  .strict();
+
+/**
+ * 측정 결과. 측정 조건은 필수다: 조건 없는 숫자를 스키마가 막는다 (DD-018, "측정하지 않은 수치는 쓰지 않는다")
+ * before가 없으면 전후 비교가 아닌 단일 측정값이다.
+ */
+const resultSchema = z
+  .object({
+    metric: textSchema.max(60),
+    before: textSchema.max(40).nullable(),
+    after: textSchema.max(40),
+    condition: textSchema.max(200),
+  })
+  .strict();
+
 /** 프로젝트 객체 (refine 전). 생성 스키마가 order를 빼려면 refine 전 객체가 필요하다 */
 const projectObject = z
   .object({
@@ -35,6 +57,9 @@ const projectObject = z
     role: z.array(textSchema).refine(uniqueIds, "Duplicate role."),
     techStack: z.array(idSchema).refine(uniqueIds, "Duplicate tech."),
     highlights: z.array(textSchema),
+    decisions: z.array(decisionSchema).max(6),
+    results: z.array(resultSchema).max(6),
+    retrospective: textSchema.max(500).nullable(),
     links: z
       .object({
         notion: urlSchema.nullable(),
@@ -64,3 +89,5 @@ export const projectCreateSchema = projectObject.omit({ order: true }).refine(te
 export type Project = z.infer<typeof projectSchema>;
 export type ProjectCreate = z.infer<typeof projectCreateSchema>;
 export type DiagramNode = z.infer<typeof diagramNodeSchema>;
+export type Decision = z.infer<typeof decisionSchema>;
+export type Result = z.infer<typeof resultSchema>;
