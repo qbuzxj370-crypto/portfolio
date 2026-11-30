@@ -101,7 +101,10 @@ async function me(ctx: Context): Promise<Response> {
   if (!session || !auth.adminIds.has(session.sub)) {
     return Response.json({ data: { authenticated: false, user: null, csrfToken: null, expiresAt: null } }, { headers: noStore });
   }
-  const origin = ctx.request.headers.get("Origin");
+  // 같은 출처 GET에는 브라우저가 Origin을 붙이지 않는다(DD-017로 관리자 화면이 같은 출처).
+  // 그때는 브라우저가 정하는 Sec-Fetch-Site(스크립트가 바꿀 수 없음)로 같은 출처임을 확인하고 화면 출처로 토큰을 만든다
+  const sameOrigin = ctx.request.headers.get("Sec-Fetch-Site") === "same-origin";
+  const origin = ctx.request.headers.get("Origin") ?? (sameOrigin ? [...ctx.config.allowedOrigins][0] : null);
   const token = origin && ctx.config.allowedOrigins.has(origin) ? await csrfToken(auth.csrfKey, session, origin) : null;
   return Response.json(
     {

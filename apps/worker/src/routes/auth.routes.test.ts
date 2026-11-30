@@ -151,6 +151,16 @@ describe("세션, /me, CSRF, 로그아웃", () => {
     expect(data.csrfToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 
+  it("같은 출처 GET(Origin 없음, Sec-Fetch-Site: same-origin)에도 화면 출처로 CSRF 토큰을 준다", async () => {
+    const cookie = await sessionCookie();
+    const res = await call("/api/auth/me", { headers: { Cookie: `__Host-admin_session=${cookie}`, "Sec-Fetch-Site": "same-origin" } });
+    const { data } = (await res.json()) as { data: { csrfToken: string | null } };
+    const withOrigin = ((await (await me(cookie)).json()) as { data: { csrfToken: string } }).data.csrfToken;
+    expect(data.csrfToken).toBe(withOrigin);
+    // 출처를 알 수 없으면 주지 않는다
+    expect(((await (await me(cookie, null)).json()) as { data: { csrfToken: string | null } }).data.csrfToken).toBeNull();
+  });
+
   it("서명 위조·만료·allowlist 제외는 비인증", async () => {
     const cookie = await sessionCookie();
     const [payload] = cookie.split(".");
