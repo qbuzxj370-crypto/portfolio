@@ -5,9 +5,17 @@
   "compatibility_date": "2026-11-11",
   "workers_dev": true,
   "observability": { "enabled": true },
-  // 일반 설정. 비밀값은 Secrets(로컬은 .dev.vars). 운영 Origin은 Phase 11에서 환경별로 나눈다
+  // 관리자 화면(apps/admin 빌드 결과)을 같은 출처로 내보낸다 (DD-017).
+  // 모든 요청을 Worker가 먼저 받아 /api는 라우터로, 나머지는 에셋으로 보내며 보안 헤더를 붙인다
+  "assets": {
+    "directory": "../admin/dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  // 일반 설정. 비밀값은 Secrets(로컬은 .dev.vars). FRONTEND_ORIGIN은 관리자 화면의 출처:
+  // 로컬은 관리자 개발 서버(5174), 운영은 Worker 자신의 출처 (Phase 11에서 환경별로 나눈다)
   "vars": {
-    "FRONTEND_ORIGIN": "http://localhost:5173",
+    "FRONTEND_ORIGIN": "http://localhost:5174",
     "GITHUB_OWNER": "qbuzxj370-crypto",
     "GITHUB_REPOSITORY": "portfolio",
     "GITHUB_BRANCH": "main"

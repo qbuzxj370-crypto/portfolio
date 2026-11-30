@@ -128,7 +128,27 @@ describe("설정", () => {
   });
 });
 
-describe("보안 헤더", () => {
+describe("관리자 화면 에셋과 보안 헤더 (DD-017)", () => {
+  const assets = { fetch: async (req: Request) => new Response(`asset ${new URL(req.url).pathname}`, { headers: { "Content-Type": "text/html" } }) } as unknown as Fetcher;
+  const withAssets: Env = { ...env, ASSETS: assets };
+
+  it("/api가 아니면 에셋을 내보내고 관리자 CSP를 붙인다", async () => {
+    const res = await handle(new Request("https://api.example.com/admin/index.html"), withAssets);
+    expect(await res.text()).toBe("asset /admin/index.html");
+    expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+    expect(res.headers.get("X-Frame-Options")).toBe("DENY");
+    expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
+  });
+
+  it("루트와 /admin은 /admin/으로", async () => {
+    for (const path of ["/", "/admin"]) {
+      const res = await handle(new Request(`https://api.example.com${path}`), withAssets);
+      expect(res.status).toBe(302);
+      expect(res.headers.get("Location")).toBe("/admin/");
+    }
+  });
+
   it("API 응답에도 보안 헤더", async () => {
     const res = await call("/health");
     expect(res.headers.get("Content-Security-Policy")).toBe("default-src 'none'; frame-ancestors 'none'");

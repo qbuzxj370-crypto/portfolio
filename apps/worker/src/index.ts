@@ -20,7 +20,23 @@ const health = new Router().on("GET", "/api/health", () => {
 
 export const router = imageRoutes(optionRoutes(projectRoutes(authRoutes(health))));
 
+/**
+ * 관리자 화면 정적 에셋 (DD-017). /api가 아닌 요청은 apps/admin 빌드 결과를 내보낸다.
+ * 루트와 /admin은 /admin/으로 보낸다.
+ */
+async function serveAdmin(request: Request, env: Env): Promise<Response> {
+  const { pathname } = new URL(request.url);
+  if (pathname === "/" || pathname === "/admin") {
+    return new Response(null, { status: 302, headers: { Location: "/admin/" } });
+  }
+  if (!env.ASSETS) return new Response("Not found", { status: 404 });
+  return env.ASSETS.fetch(request);
+}
+
 export async function handle(request: Request, env: Env): Promise<Response> {
+  if (!new URL(request.url).pathname.startsWith("/api/")) {
+    return withSecurityHeaders(await serveAdmin(request, env), request, "admin");
+  }
   const requestId = newRequestId();
   const config = readConfig(env);
   if (request.method === "OPTIONS") return preflightResponse(request, config);

@@ -18,6 +18,9 @@ export interface Env {
   OAUTH_TX_ENCRYPTION_KEY?: string;
   CSRF_SECRET?: string;
 
+  /** 관리자 화면 정적 에셋 (wrangler assets binding, DD-017) */
+  ASSETS?: Fetcher;
+
   /** 콘텐츠 저장소 (vars) */
   GITHUB_OWNER?: string;
   GITHUB_REPOSITORY?: string;
