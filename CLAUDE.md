@@ -23,3 +23,4 @@
 - 스타일: Tailwind CSS 4. 디자인 토큰은 `@theme`, 공통 UI는 `@layer components`의 클래스로 정의한다. 화면 코드에는 공통 클래스와 토큰 기반 배치 유틸리티만 쓰고, 임의 값(`p-[13px]` 등)과 인라인 스타일은 쓰지 않는다 (DEVELOPMENT.md 6.3, 11장).
 - 같은 종류의 UI는 하나의 컴포넌트를 공유하고, 콘텐츠는 `apps/web/src/content/`의 JSON에서 읽는다. 계산할 수 있는 값은 저장하지 않는다 (DD-012).
 - 측정하지 않은 수치나 지어낸 내용은 콘텐츠에 넣지 않는다. 모르는 값은 `[…]` 자리 표시로 둔다.
+- 구조(구성요소·배치·인증·저장 흐름·데이터 모델)가 바뀌면 `docs/architecture/*.drawio.svg`와 관리자 구조 설명(`apps/admin/src/Architecture.tsx`)을 같은 PR에서 고친다. 원본 XML과 그림을 함께 고친다 (DD-019, `docs/architecture/README.md`). 로컬 생성 도구가 있으면 `.claude/tools/drawio/`(저장소에 올리지 않음)를 쓴다.
