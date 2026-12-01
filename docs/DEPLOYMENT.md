@@ -59,6 +59,15 @@
 
 ### 2.3 도메인 구성
 
+**실제 구성 (2026-12-01, Phase 11).** 도메인을 사지 않고 기본 주소를 쓴다. 관리자 화면과 API는 Worker 한 출처다(DD-017).
+
+| 용도 | 주소 |
+|---|---|
+| 공개 사이트 (GitHub Pages) | `https://qbuzxj370-crypto.github.io/portfolio/` |
+| 관리자 화면 + API (Cloudflare Workers, `portfolio-api`) | `https://portfolio-api.qbuzxj370.workers.dev` (`/admin/`, `/api/*`) |
+
+공개 사이트는 API를 부르지 않으므로 두 출처가 달라도 쿠키·CORS 제약이 없다. 아래는 처음 설계한 사용자 도메인 구성이다(채택하지 않음).
+
 권장 구성:
 
 ```text
@@ -448,6 +457,16 @@ Pull Request에서는 Pages 배포를 실행하지 않는다.
 
 ### 6.1 배포 방식
 
+**실제 구현 (2026-12-01, Phase 11)**
+
+- `wrangler.jsonc`의 최상위 설정은 로컬 개발용(`portfolio-api-local`), 운영은 `env.production`(`portfolio-api`)이다. 운영 vars는 `FRONTEND_ORIGIN`(= Worker 자신의 출처), 저장소, `GITHUB_BRANCH=main`.
+- Cloudflare 인증은 `wrangler login`을 쓰지 않는다. 권한을 좁힌 API 토큰(Workers Scripts 편집, Account Settings 읽기) 하나로 로컬과 Actions가 같게 인증한다. 토큰은 `.dev.vars`의 `CLOUDFLARE_API_TOKEN`, GitHub Secret `CLOUDFLARE_API_TOKEN`에 있고 만료일이 오면 새로 만들어 둘 다 바꾼다.
+- 평소 배포: main에 Worker·관리자 화면·shared·다이어그램이 바뀌면 `deploy-worker.yml`이 관리자 빌드 → 결과물 검사 → `wrangler deploy --env production --var COMMIT_SHA:<커밋>` → `scripts/smoke-worker.ts`(배포 커밋, 관리자 보안 헤더, 비인증 차단, CORS) 순서로 돈다.
+- 첫 배포·비상 배포: `node scripts/put-worker-secrets.ts deploy` (로컬, `.dev.vars`의 토큰 사용).
+- 되돌리기: Cloudflare 대시보드 Workers → `portfolio-api` → Deployments에서 이전 버전으로 롤백하거나, 이전 커밋을 main에 되돌리는 PR을 머지해 다시 배포한다.
+
+아래는 처음 설계한 예시다.
+
 Cloudflare Worker는 Wrangler CLI를 이용해 배포한다.
 
 배포 명령:
@@ -575,6 +594,18 @@ Worker API 계약이 호환되지 않는 변경이라면 두 배포를 별도로
 | CSRF_SECRET | Cloudflare Secrets | 비밀 |
 
 ### 7.2 Cloudflare Secrets 등록
+
+**실제 구현 (2026-12-01).** 비밀값은 `apps/worker/.dev.vars`에서 **변수명으로만** 읽어 표준 입력으로 넘긴다. 명령줄에 값을 쓰거나, 대화형 입력 창에 넣거나, 화면에 출력하지 않는다 (docs/dev-log/2026-12-01-private-key-exposed-in-session.md).
+
+```bash
+node scripts/put-worker-secrets.ts check    # 형식만 검사 (PKCS#8 키, 32바이트 키, 운영·로컬 값이 다름)
+node scripts/put-worker-secrets.ts worker   # wrangler secret bulk --env production (stdin)
+node scripts/put-worker-secrets.ts github   # GitHub Secret CLOUDFLARE_API_TOKEN, Variable CLOUDFLARE_ACCOUNT_ID (stdin)
+```
+
+서명·암호화 키(`SESSION_SECRET`, `OAUTH_TX_ENCRYPTION_KEY`, `CSRF_SECRET`)는 운영 전용 값(`.dev.vars`의 `PROD_*`)을 쓴다. 로컬 `.dev.vars`가 새어도 운영 세션은 위조할 수 없다. GitHub App 값(ID, Client Secret, 개인 키)은 같은 App이라 로컬과 같다. 변수명 목록은 `apps/worker/.dev.vars.example`.
+
+아래는 처음 설계한 예시다.
 
 ```bash
 pnpm --filter @portfolio/worker exec wrangler secret put GITHUB_CLIENT_SECRET
