@@ -1,0 +1,104 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page, test } from "@playwright/test";
+
+/**
+ * 공개 사이트 E2E (TESTING 2.4, DD-020). 인사 담당자가 보는 화면의 회귀만 본다.
+ * 실제 콘텐츠로 돌기 때문에 특정 프로젝트 이름에 기대지 않는다(프로젝트가 늘어도 그대로 통한다).
+ */
+
+/** 같은 사이트의 실패한 요청과 콘솔 오류를 모은다 (하위 경로 404 같은 것) */
+function watch(page: Page) {
+  const problems: string[] = [];
+  page.on("response", (res) => {
+    if (res.url().startsWith("http://localhost") && res.status() >= 400) problems.push(`${res.status()} ${res.url()}`);
+  });
+  page.on("console", (msg) => {
+    if (msg.type() === "error") problems.push(`console: ${msg.text()}`);
+  });
+  return problems;
+}
+
+const firstProjectPath = async (page: Page) => {
+  await page.goto("./");
+  const href = await page.locator("a.card, a.row").first().getAttribute("href");
+  expect(href, "프로젝트 카드가 하나도 없다").toBeTruthy();
+  return href as string;
+};
+
+test("홈: 하위 경로에서 에셋이 모두 오고 스타일이 적용된다", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("./");
+  await expect(page.locator("h1")).toBeVisible();
+  // CSS가 안 오면 .page의 모눈 배경이 없다 (지난 하위 경로 CSS 404)
+  await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient/);
+  for (const id of ["stack", "projects", "contact"]) await expect(page.locator(`section#${id}`)).toBeAttached();
+  expect(problems).toEqual([]);
+});
+
+test("필터·검색: 칩의 숫자만큼 결과가 나오고, 없으면 빈 상태, 초기화로 돌아온다", async ({ page }) => {
+  await page.goto("./");
+  const status = page.locator("#projects [aria-live=polite]");
+  const total = (await status.textContent())?.match(/전체 (\d+)건/)?.[1];
+  expect(total).toBeTruthy();
+
+  // 결과가 1건 이상인 첫 칩
+  const chips = page.locator("section[aria-label='프로젝트 찾기'] .filter-row button");
+  let chosen = -1;
+  for (let i = 0; i < (await chips.count()); i++) {
+    if (Number(await chips.nth(i).locator(".chip__count").textContent()) > 0) {
+      chosen = i;
+      break;
+    }
+  }
+  expect(chosen, "결과가 있는 필터 칩이 없다").toBeGreaterThanOrEqual(0);
+  const chip = chips.nth(chosen);
+  const count = Number(await chip.locator(".chip__count").textContent());
+  await chip.click();
+  await expect(chip).toHaveAttribute("aria-pressed", "true");
+  await expect(status).toContainText(`조건에 맞는 프로젝트 ${count}건`);
+
+  await page.getByLabel("프로젝트 검색").fill("결과가-없을-검색어-zzz");
+  await expect(page.getByText("조건에 맞는 프로젝트가 없습니다.")).toBeVisible();
+  await page.getByRole("button", { name: "조건 초기화" }).first().click();
+  await expect(status).toContainText(`전체 ${total}건`);
+});
+
+test("상세: 카드에서 들어가면 같은 프로젝트가 나오고, 홈으로 돌아간다", async ({ page }) => {
+  const problems = watch(page);
+  await page.goto("./");
+  const card = page.locator("a.card").first();
+  const title = (await card.locator(".card__title").textContent())?.trim() ?? "";
+  await card.click();
+  await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+\/$/);
+  await expect(page.locator("h1")).toHaveText(title);
+  await page.locator(".site-nav__brand").click();
+  await expect(page.locator("section#projects")).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test("없는 상세 주소는 404", async ({ request }) => {
+  const res = await request.get("projects/no-such-project/");
+  expect(res.status()).toBe(404);
+});
+
+test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  // 안에서 스크롤하는 요소는 문서 폭을 늘리지 않으므로, 문서 폭이 곧 "의도하지 않은 넘침"이다
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+  for (const path of ["./", await firstProjectPath(page)]) {
+    await page.goto(path);
+    expect(await overflow(), `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
+  }
+});
+
+test("접근성: 자동 판별 가능한 WCAG 2.1 AA 위반이 없다 (axe)", async ({ page }) => {
+  // axe 통과가 WCAG 준수를 뜻하지는 않는다. 키보드·화면 낭독기는 수동 점검 (DD-020)
+  for (const path of ["./", await firstProjectPath(page)]) {
+    await page.goto(path);
+    const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
+    expect(
+      violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.length}곳 ${v.nodes[0]?.target.join(" ")}`),
+      path,
+    ).toEqual([]);
+  }
+});

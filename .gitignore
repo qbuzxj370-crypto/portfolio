@@ -11,6 +11,8 @@ build/
 .DS_Store
 *.log
 coverage/
+test-results/
+playwright-report/
 docs/references/
 
 # 빌드 때 만드는 파생 이미지 (원본만 커밋한다)

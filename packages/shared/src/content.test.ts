@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { ContentError, validateContent } from "./content.ts";
 import { buildFacets, chipCount, displayOrder, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
+import { urlSchema } from "./schemas/common.ts";
 import { projectSchema } from "./schemas/project.ts";
 
 const issuesOf = (mutate: (raw: ReturnType<typeof fixtureContent>) => void) => {
@@ -127,5 +128,25 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
     const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다" };
     expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);
     expect(projectSchema.safeParse({ ...base, decisions: [{ ...decision, reason: " " }] }).success).toBe(false);
+  });
+});
+
+describe("위험한 링크 (TESTING 2.4)", () => {
+  // 링크는 화면에서 <a href>가 된다. https만 받아 스크립트 실행·평문 전송 링크를 저장 단계에서 막는다
+  it.each([
+    "javascript:alert(1)",
+    "JavaScript:alert(1)",
+    " javascript:alert(1)",
+    "data:text/html,<script>alert(1)</script>",
+    "vbscript:msgbox(1)",
+    "http://example.com",
+    "//example.com",
+    "/relative",
+  ])("%s 거부", (value) => {
+    expect(urlSchema.safeParse(value).success).toBe(false);
+  });
+
+  it("https는 통과", () => {
+    expect(urlSchema.safeParse("https://github.com/example").success).toBe(true);
   });
 });

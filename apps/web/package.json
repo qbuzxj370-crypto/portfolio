@@ -5,10 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "react-router dev",
-    "build": "node scripts/images.ts && react-router build && node scripts/flatten-base.ts",
+    "build": "node scripts/images.ts && react-router build && node scripts/flatten-base.ts && node scripts/write-version.ts",
     "typecheck": "react-router typegen && tsc -p tsconfig.json",
     "images": "node scripts/images.ts",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
     "@portfolio/shared": "workspace:*",
@@ -21,6 +22,8 @@
     "tailwindcss": "4.3.5"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
+    "@playwright/test": "1.65.1",
     "@react-router/dev": "8.5.1",
     "@types/node": "26.0.0",
     "@types/react": "19.3.0",

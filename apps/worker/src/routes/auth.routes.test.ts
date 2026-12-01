@@ -123,6 +123,35 @@ describe("GET /api/auth/callback", () => {
     expect(res.headers.get("Location")).toContain("error=oauth_failed");
   });
 
+  // 임시 쿠키는 이 로그인 시도의 state·verifier를 AES-GCM으로 묶는다. 어느 하나라도 안 맞으면 GitHub에 코드를 교환하러 가지 않는다
+  const tokenCalls = () => calls.filter((c) => c.url.endsWith("/access_token")).length;
+
+  it("state 불일치 → oauth_failed, 코드 교환 안 함", async () => {
+    const { res } = await loginFlow({ state: "attacker-state" });
+    expect(res.headers.get("Location")).toContain("error=oauth_failed");
+    expect(tokenCalls()).toBe(0);
+  });
+
+  it("다른 로그인 시도의 임시 쿠키 재사용 → oauth_failed", async () => {
+    const other = await call("/api/auth/login");
+    const otherTx = cookieValue(other, "__Host-oauth_tx") as string;
+    const { res } = await loginFlow({ tx: otherTx });
+    expect(res.headers.get("Location")).toContain("error=oauth_failed");
+    expect(tokenCalls()).toBe(0);
+  });
+
+  it("임시 쿠키 없음·변조 → oauth_failed, 세션 없음", async () => {
+    const start = await call("/api/auth/login");
+    const tx = cookieValue(start, "__Host-oauth_tx") as string;
+    const flipped = `${tx.slice(0, -2)}${tx.endsWith("AA") ? "BB" : "AA"}`;
+    for (const cookie of [null, flipped, "not-base64!"]) {
+      const { res } = await loginFlow({ tx: cookie });
+      expect(res.headers.get("Location")).toContain("error=oauth_failed");
+      expect(cookiesOf(res).some((c) => c.startsWith("__Host-admin_session=") && !c.includes("Max-Age=0"))).toBe(false);
+    }
+    expect(tokenCalls()).toBe(0);
+  });
+
   it("코드 교환 실패 → oauth_failed", async () => {
     tokenExchange = { error: "bad_verification_code" };
     const { res } = await loginFlow();

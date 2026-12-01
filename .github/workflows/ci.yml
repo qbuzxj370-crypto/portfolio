@@ -44,6 +44,31 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # 배포될 결과물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함)
+      # 배포될 결과물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함).
+      # Pages와 같은 하위 경로로 빌드해, 경로가 깨지는 문제를 PR에서 잡는다
       - name: Build Web
         run: pnpm build
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+
+      - name: Build Admin
+        run: pnpm build:admin
+
+      # 배포하지 않고 Worker 번들만 만든다 (Cloudflare 인증 불필요)
+      - name: Build Worker
+        run: pnpm build:worker
+
+      # 프로젝트 페이지·하위 경로 참조·비밀값 (TESTING 2.4, DD-020)
+      - name: Check Build Artifacts
+        run: pnpm check:artifacts
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+
+      # 공개 사이트 E2E + axe (DD-020). 위 빌드 결과물을 같은 하위 경로로 띄운다. Chromium 하나만 받는다
+      - name: Install Chromium
+        run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
+
+      - name: E2E (public site)
+        run: pnpm test:e2e
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
