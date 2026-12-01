@@ -25,6 +25,9 @@ export interface Env {
   GITHUB_OWNER?: string;
   GITHUB_REPOSITORY?: string;
   GITHUB_BRANCH?: string;
+
+  /** 배포한 커밋 SHA (배포 워크플로의 wrangler deploy --var). 비밀값이 아니다 */
+  COMMIT_SHA?: string;
 }
 
 export interface Config {

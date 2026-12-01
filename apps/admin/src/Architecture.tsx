@@ -41,7 +41,8 @@ const SECTIONS: Section[] = [
       "관리자 화면(admin/dist)과 API(worker)는 Cloudflare Workers 한 곳에서 같은 출처로 나간다 (DD-017).",
       "공개 사이트는 GitHub Pages에서 정적 파일로 나간다. 서버가 없다.",
       "콘텐츠의 원본은 저장소 main 브랜치의 JSON·이미지다. 데이터베이스는 없다.",
-      "main에 콘텐츠가 바뀌면 Actions(deploy-web.yml)가 빌드해 Pages에 배포한다.",
+      "main에 콘텐츠가 바뀌면 Actions(deploy-web.yml)가 빌드해 Pages에 배포한다. Worker·관리자 화면이 바뀌면 deploy-worker.yml이 Workers에 배포한다.",
+      "두 배포 모두 끝난 뒤 실제 주소에서 배포한 커밋과 응답을 확인한다 (DD-020).",
     ],
   },
   {
