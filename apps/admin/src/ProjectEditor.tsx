@@ -1,8 +1,8 @@
 import { type OptionList, projectCreateSchema, type TechStackList } from "@portfolio/shared";
-import { type ReactNode, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
 import { type DecisionDraft, type Draft, emptyDraft, fromDraft, type NodeDraft, type ResultDraft, sameDraft, toDraft } from "./draft";
-import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Status, useAction } from "./ui";
+import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, Repeat, Status, useAction } from "./ui";
 
 const LABELS: Record<string, string> = {
   id: "ID",
@@ -420,56 +420,6 @@ function Checks({
         </div>
       )}
       {error && <span className="field__error">{error}</span>}
-    </fieldset>
-  );
-}
-
-/** 반복 입력 묶음: 추가·삭제·위아래 이동 */
-function Repeat<T>({
-  legend,
-  hint,
-  items,
-  max,
-  blank,
-  onChange,
-  render,
-}: {
-  legend: string;
-  hint: string;
-  items: T[];
-  max: number;
-  blank: T;
-  onChange: (next: T[]) => void;
-  render: (item: T, index: number, update: (patch: Partial<T>) => void) => ReactNode;
-}) {
-  return (
-    <fieldset className="stack stack--md">
-      <legend className="field__label">{legend}</legend>
-      <span className="field__hint">{hint}</span>
-      {items.map((item, i) => (
-        // biome-ignore lint/suspicious/noArrayIndexKey: 항목에 고유 ID가 없고, 옮길 때는 내용이 같이 옮겨진다
-        <div key={i} className="subform">
-          <div className="spread">
-            <span className="t-small t-strong">
-              {legend} {i + 1}
-            </span>
-            <span className="cluster">
-              <MoveButtons label={`${legend} ${i + 1}`} index={i} length={items.length} onMove={(by) => onChange(move(items, i, by))} />
-              <button type="button" className="chip" onClick={() => onChange(items.filter((_, j) => j !== i))}>
-                삭제
-              </button>
-            </span>
-          </div>
-          {render(item, i, (patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it))))}
-        </div>
-      ))}
-      {items.length < max && (
-        <div className="cluster">
-          <button type="button" className="chip" onClick={() => onChange([...items, blank])}>
-            {legend} 추가
-          </button>
-        </div>
-      )}
     </fieldset>
   );
 }
