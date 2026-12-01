@@ -51,7 +51,7 @@ export function validateWith(snapshot: Snapshot, projects: { file: string; data:
       categories: parse(snapshot.categories),
       techStack: parse(snapshot.techStack),
       profile: parse(snapshot.profile),
-      experiences: parse(snapshot.experiences),
+      sections: parse(snapshot.sections),
     });
   } catch (error) {
     if (error instanceof ContentError) {

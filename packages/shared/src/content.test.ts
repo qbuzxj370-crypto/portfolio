@@ -156,6 +156,11 @@ describe("홈 구역 목록 (DD-021)", () => {
   const ok = (sections: unknown[]) => sectionListSchema.safeParse({ sections }).success;
   const tech = { id: "stack", type: "tech", title: "기술", visible: true };
 
+  it("fixture 콘텐츠는 통과하고, 배열 순서를 그대로 지킨다", () => {
+    const content = validateContent(fixtureContent());
+    expect(content.sections.sections.map((s) => s.id)).toEqual(["stack", "projects", "contact"]);
+  });
+
   it("하나만 둘 수 있는 종류는 두 번 넣을 수 없다", () => {
     expect(ok([tech])).toBe(true);
     expect(ok([tech, { ...tech, id: "stack-2" }])).toBe(false);

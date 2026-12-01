@@ -3,6 +3,7 @@ import { renderToString } from "react-dom/server";
 import { createRoutesStub, MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { ProjectCard } from "./components/ProjectCard";
+import Home from "./routes/home";
 import ProjectDetail from "./routes/project";
 
 /**
@@ -51,9 +52,25 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 
+  it("홈의 구역 종류 전부 (timeline·text·links와 메뉴)", () => {
+    const profile = { name: evil, headline: evil, introduction: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
+    const sections = {
+      sections: [
+        { id: "timeline", type: "timeline", title: "<script>t</script>", visible: true, items: [{ title: evil, organization: evil, label: "<b>x</b>", period: { start: "2026-01", end: null }, description: evil }] },
+        { id: "about", type: "text", title: "<img src=x>", visible: true, paragraphs: [evil] },
+        { id: "links", type: "links", title: "links", visible: true, items: [{ title: evil, url: "https://example.com/?q=<script>", description: evil }] },
+      ],
+    };
+    const loaderData = { profile, sections, menu: [{ id: "about", label: evil }], projects: [], categories: { items: [] }, techStack: { groups: [], items: [] }, icons: {}, images: {} };
+    const Stub = createRoutesStub([{ id: "home", path: "/", Component: Home as never, loader: () => loaderData }]);
+    const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { home: loaderData } }} />);
+    expect(html).not.toMatch(dangerous);
+    for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;"]) expect(html).toContain(text);
+  });
+
   it("프로젝트 상세 (모든 구역)", () => {
     const profile = { name: evil, headline: evil, introduction: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
-    const loaderData = { project, next: { ...project, id: "next" }, profile, techLine: evil, categoryLine: evil, imageInfo: undefined };
+    const loaderData = { project, next: { ...project, id: "next" }, profile, techLine: evil, categoryLine: evil, imageInfo: undefined, menu: [{ id: "projects", label: evil }], projectsSectionId: "projects" };
     // 프레임워크 모드의 라우트 컴포넌트는 데이터 라우터 안에서만 그려진다. 로더 결과를 미리 채운 스텁으로 그린다
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
