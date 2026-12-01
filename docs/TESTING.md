@@ -56,6 +56,38 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 - 테스트 코드도 운영 코드와 동일한 품질 기준을 적용한다.
 - 테스트 실패를 무시하거나 임의로 비활성화하지 않는다.
 
+### 2.4 위험 대응표 (DD-020)
+
+테스트는 개수가 아니라 막는 위험으로 관리한다. 새 위험이 생기면 이 표에 줄을 더하고, 가장 싸고 확정적으로 잡는 계층에 테스트를 둔다. 상태: ✅ 있음, ⏸ 보류.
+
+| 위험 | 막는 테스트 | 위치 | 상태 |
+|---|---|---|---|
+| 인증 없이·관리자 목록 밖 계정이 쓰기 | 세션 없음 401, allowlist 제외, 위조·만료 세션 | Worker `auth.routes.test.ts`, `projects.routes.test.ts` | ✅ |
+| OAuth 로그인 가로채기 | PKCE S256과 state 발급, 임시 쿠키 만료(10분) | Worker `auth.routes.test.ts` | ✅ |
+| 〃 | state 불일치(다른 시도의 임시 쿠키 재사용 포함), 임시 쿠키 없음, 임시 쿠키 변조 | 〃 | ✅ |
+| 쿠키 속성 약화 | `__Host-`, `Secure`, `HttpOnly`, `SameSite=Lax` | 〃 | ✅ |
+| CSRF·다른 출처의 쓰기 | 토큰 없음·다른 세션 토큰 거부, Origin 허용 목록, `null`, `cross-site`, Referer 대체 | Worker `index.test.ts`, `auth.routes.test.ts` | ✅ |
+| 경로 조작으로 다른 파일 접근 | 업로드 `projectId`의 `../` | Worker `options-images.routes.test.ts` | ✅ |
+| 〃 | URL 프로젝트 ID의 `..%2F`, `%2e%2e`, `..\` | Worker `projects.routes.test.ts` | ✅ |
+| 위험한 링크 저장 | `javascript:`·`data:`·`http:` 링크 거부 | shared `content.test.ts` | ✅ |
+| 저장된 문자열이 화면에서 실행 | 공개 컴포넌트 렌더링 결과의 이스케이프, `dangerouslySetInnerHTML` 금지(Biome) | web 렌더링 테스트(react-dom/server), lint | ✅ |
+| 다른 곳의 변경을 덮어씀 | If-Match 없음 428·다름 412, ref 경쟁 409, 커밋 없음 | Worker `projects.routes.test.ts` | ✅ |
+| 화면이 거부를 성공으로 오인 | 412·409·401·422를 실패로, 쓰기에 CSRF·If-Match 실림, 쓰기 응답 ETag를 다음 쓰기에 | 관리자 `api.test.ts` | ✅ |
+| 충돌 뒤 자동 덮어쓰기 | 412 뒤 다시 저장해도 예전 HEAD를 보냄(다시 412), 최신 조회 뒤에만 새 HEAD | 관리자 `api.test.ts` | ✅ |
+| 참조가 깨진 콘텐츠 저장·배포 | 스키마, 없는 성격·기술, 쓰이는 옵션 삭제, order 연속성 | shared `content.test.ts`, Worker 옵션 테스트, 빌드 | ✅ |
+| 악성·과대 이미지 | 시그니처, MIME 불일치 415, 2MB 초과 413, SVG 거부 | Worker 이미지 테스트, `images.test.ts` | ✅ |
+| GitHub 오류 원인 노출 | 502이고 응답에 원인 없음 | Worker `projects.routes.test.ts` | ✅ |
+| 다이어그램 원본과 그림 불일치 | 원본 라벨이 그림에 모두 있음 | 관리자 `architecture.test.ts` | ✅ |
+| 관리자·Worker가 빌드되지 않음 | CI에서 관리자 빌드, `wrangler deploy --dry-run` | `ci.yml` | ✅ |
+| 프로젝트 페이지 누락, 하위 경로의 깨진 참조 | 프로젝트마다 HTML, HTML·CSS가 참조하는 로컬 파일이 하위 경로에서 존재 | 빌드 결과물 검사 스크립트 | ✅ |
+| 번들 속 비밀값 | 공개·관리자·Worker 번들에서 키·토큰 형식 검색 (+ GitHub Secret Scanning) | 〃 | ✅ |
+| 배포 실패·예전 캐시·실제 주소 404 | `version.json` 커밋 = 배포 커밋(재시도), 첫 화면·에셋·상세 200 | `deploy-web.yml` 배포 후 확인 | ✅ |
+| 공개 화면 동작·모바일·접근성 회귀 | 홈, 필터, 상세, 없는 상세, 모바일 페이지 가로 넘침, axe | Playwright(Chromium) | ✅ |
+| 관리자 입력 유실·중복 저장 | 실패 시 입력 유지, 저장 중 재요청 막기 | React Testing Library | ⏸ 문제가 생기면 |
+| 느린 첫 화면 | LCP·CLS·TBT 기준선(측정 조건 함께) | Lighthouse 수동 1회 | ⏸ Phase 11 뒤 |
+
+자동 테스트가 보지 않는 것: 실제 GitHub OAuth·저장소 쓰기(샌드박스 브랜치에서 수동), 키보드·화면 낭독기 경험(수동 점검 후 dev-log).
+
 ## 3. 테스트 도구
 
 ### 3.1 기본 도구
@@ -91,8 +123,11 @@ pnpm test:integration
 # API 테스트
 pnpm test:api
 
-# E2E 테스트
+# E2E 테스트 (공개 사이트. 같은 BASE_PATH로 pnpm build 한 뒤)
 pnpm test:e2e
+
+# 빌드 결과물 검사 (웹·관리자·Worker 빌드 뒤)
+pnpm check:artifacts
 
 # 타입 검사
 pnpm typecheck
@@ -110,7 +145,7 @@ pnpm build
 pnpm test:coverage
 ```
 
-각 명령은 실제 Workspace 및 패키지 구조에 맞게 구현한다.
+각 명령은 실제 Workspace 및 패키지 구조에 맞게 구현한다. 현재 있는 명령: `test`, `test:e2e`, `typecheck`, `lint`, `build`, `build:admin`, `build:worker`, `check:artifacts`. 단위·통합·API 테스트는 패키지별 Vitest(`pnpm test`)로 함께 돈다.
 
 ## 4. 테스트 디렉터리 구조
 
@@ -854,5 +889,5 @@ Web과 Worker는 변경 경로에 따라 독립적으로 배포할 수 있다.
 - Worker API 테스트에서 쿠키 및 CSRF 처리 방식 확정
 - 테스트용 GitHub Repository 구성
 - 테스트용 GitHub App 설치 및 권한 제한
-- CI에서 E2E 테스트를 실행할 시점과 범위 결정
+- ~~CI에서 E2E 테스트를 실행할 시점과 범위 결정~~ → DD-020: 공개 사이트만, 기존 `check`에서 모든 PR
 - 커버리지 기준을 실제 구현 규모에 맞게 조정

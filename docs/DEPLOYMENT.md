@@ -255,8 +255,8 @@ https://api.example.com
 
 | 이벤트 | 워크플로 | 실행 작업 |
 |---|---|---|
-| Pull Request (모든 경로) | `ci.yml` | typecheck, lint, test, 빌드 |
-| main Push (웹·콘텐츠 경로) | `deploy-web.yml` | 빌드(콘텐츠·이미지 검증 포함) 후 Pages 배포 |
+| Pull Request (모든 경로) | `ci.yml` | typecheck, lint, test, 웹(하위 경로)·관리자·Worker 빌드, 빌드 결과물 검사, 공개 사이트 E2E·axe |
+| main Push (웹·콘텐츠 경로) | `deploy-web.yml` | 빌드(콘텐츠·이미지 검증 포함), 빌드 결과물 검사 후 Pages 배포, 배포 후 확인 |
 | 수동 실행 | 둘 다 가능 | 위와 같음 |
 
 CI(검증)와 CD(배포)를 나눈다 (2026-11-29). 배포 전에 typecheck·lint·test를 다시 돌리지 않는다.
@@ -417,6 +417,8 @@ jobs:
 - pnpm을 Node.js보다 먼저 설치해 `setup-node`의 pnpm 캐시를 쓴다.
 - Action은 전체 커밋 SHA로 고정했다(2026-11-29). 태그(`@v6`)는 저장소 주인이 다른 커밋으로 옮길 수 있어, Action 저장소가 침해되면 악성 코드가 그대로 실행된다. SHA 뒤에 `# v6.1.0`처럼 버전을 주석으로 단다.
 - 업데이트는 `.github/dependabot.yml`이 매주 확인해, 새 버전의 SHA와 버전 주석을 함께 바꾸는 PR을 연다. 그 PR도 CI를 통과해야 머지한다.
+- (2026-12-01, DD-020) 빌드 뒤 `pnpm check:artifacts web`이 하위 경로 참조와 비밀값을 검사하고, 실패하면 올리지 않는다.
+- 빌드가 `version.json`(`{"commit": GITHUB_SHA}`)을 쓴다. 배포 뒤 `scripts/smoke-pages.ts`가 실제 주소의 `version.json`이 이 배포의 커밋이 될 때까지(15초 간격, 최대 20번) 기다린 뒤, 첫 화면·CSS·JS·프로젝트 상세가 200인지 본다. Pages는 CDN 캐시(`max-age=600`)가 있어 한 번만 확인하면 예전 버전을 성공으로 볼 수 있다. 판정 기준은 커밋 비교이고 캐시를 피하는 쿼리는 보조다.
 
 산출물 경로 `apps/web/build/client`는 React Router Framework Mode의 기본 출력 위치이며, 첫 빌드에서 실제 경로를 확인한다.
 
