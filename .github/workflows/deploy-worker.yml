@@ -1,0 +1,72 @@
+name: Deploy Worker
+
+# 관리자 API와 관리자 화면(같은 출처, DD-017)을 Cloudflare Workers 운영 환경에 배포한다 (DEPLOYMENT 6).
+# 검증(typecheck·lint·test·빌드·E2E)은 PR의 ci.yml이 맡고 브랜치 보호로 강제한다. 여기서는 다시 돌리지 않는다.
+# 비밀값은 Cloudflare Secrets에 있고(scripts/put-worker-secrets.ts) 이 워크플로는 읽지 않는다.
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "apps/worker/**"
+      - "apps/admin/**"
+      - "packages/shared/**"
+      # 관리자 구조 화면이 다이어그램을 에셋으로 싣는다
+      - "docs/architecture/**"
+      - "pnpm-lock.yaml"
+      - "package.json"
+      - "pnpm-workspace.yaml"
+      - "scripts/smoke-worker.ts"
+      - ".github/workflows/deploy-worker.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# 배포는 중간에 끊지 않고 차례로 처리한다
+concurrency:
+  group: worker-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      # Action은 커밋 SHA로 고정한다 (DEPLOYMENT 5.3)
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # Worker가 내보낼 관리자 화면 (wrangler assets: apps/admin/dist)
+      - name: Build Admin
+        run: pnpm build:admin
+
+      - name: Check Build Artifacts
+        run: pnpm check:artifacts admin
+
+      # COMMIT_SHA는 비밀값이 아니다. /api/health가 돌려주고 배포 후 확인이 비교한다
+      - name: Deploy
+        working-directory: apps/worker
+        run: pnpm exec wrangler deploy --env production --var "COMMIT_SHA:${{ github.sha }}"
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+
+      # 운영 주소는 wrangler.jsonc env.production의 FRONTEND_ORIGIN(= Worker 자신의 출처)
+      - name: Smoke Test
+        run: |
+          url=$(grep -oE 'https://portfolio-api\.[a-z0-9-]+\.workers\.dev' apps/worker/wrangler.jsonc | head -1)
+          node scripts/smoke-worker.ts "$url" "${{ github.sha }}"
