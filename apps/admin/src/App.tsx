@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { fetchMe, loginUrl, logout, type Me } from "./api";
 import { Architecture } from "./Architecture";
 import { OptionManager } from "./OptionManager";
+import { Site } from "./Site";
 import { ProjectEditor } from "./ProjectEditor";
 import { ProjectList } from "./ProjectList";
 
@@ -55,6 +56,7 @@ function pageOf(path: string): { title: string; body: ReactNode } | null {
   const match = /^\/projects\/([a-z0-9-]+)$/.exec(path);
   if (match?.[1]) return { title: "프로젝트 수정", body: <ProjectEditor key={match[1]} id={match[1]} /> };
   if (path === "/options") return { title: "옵션", body: <OptionManager /> };
+  if (path === "/site") return { title: "사이트", body: <Site /> };
   if (path === "/architecture") return { title: "구조", body: <Architecture /> };
   return null;
 }
@@ -110,6 +112,9 @@ export function App() {
           </a>
           <a href="#/options" aria-current={route.path === "/options" ? "page" : undefined}>
             옵션
+          </a>
+          <a href="#/site" aria-current={route.path === "/site" ? "page" : undefined}>
+            사이트
           </a>
           <a href="#/architecture" aria-current={route.path === "/architecture" ? "page" : undefined}>
             구조
