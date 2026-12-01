@@ -1,18 +1,6 @@
 {
   "sections": [
     {
-      "id": "stack",
-      "type": "tech",
-      "title": "기술",
-      "visible": true
-    },
-    {
-      "id": "projects",
-      "type": "projects",
-      "title": "프로젝트",
-      "visible": true
-    },
-    {
       "id": "experience",
       "type": "timeline",
       "title": "경험",
@@ -27,14 +15,45 @@
             "end": null
           },
           "description": null
+        },
+        {
+          "title": "[시험] 수상",
+          "organization": null,
+          "label": "수상",
+          "period": {
+            "start": "2026-11",
+            "end": null
+          },
+          "description": null
         }
       ]
+    },
+    {
+      "id": "stack",
+      "type": "tech",
+      "title": "기술",
+      "visible": false
+    },
+    {
+      "id": "projects",
+      "type": "projects",
+      "title": "프로젝트",
+      "visible": true
     },
     {
       "id": "contact",
       "type": "contact",
       "title": "연락",
       "visible": true
+    },
+    {
+      "id": "text",
+      "type": "text",
+      "title": "글",
+      "visible": true,
+      "paragraphs": [
+        "[시험] 문단입니다."
+      ]
     }
   ]
 }
