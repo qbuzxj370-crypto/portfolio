@@ -13,8 +13,8 @@ import { projectRoutes } from "./routes/projects.routes.ts";
 /** 요청 추적용 ID. 오류 응답과 로그를 잇는다 (API_SPEC 3.2) */
 export const newRequestId = () => `req_${crypto.randomUUID().replaceAll("-", "")}`;
 
-const health = new Router().on("GET", "/api/health", () => {
-  const body: { data: HealthResponse } = { data: { status: "ok", service: "portfolio-api" } };
+const health = new Router().on("GET", "/api/health", (ctx) => {
+  const body: { data: HealthResponse } = { data: { status: "ok", service: "portfolio-api", commit: ctx.env.COMMIT_SHA ?? "local" } };
   return Response.json(body);
 });
 

@@ -10,4 +10,6 @@ export const SHARED_PACKAGE_NAME = "@portfolio/shared" as const;
 export interface HealthResponse {
   status: "ok";
   service: string;
+  /** 배포한 커밋 SHA. 배포 워크플로가 --var로 넣는다. 로컬은 "local" (배포 후 확인이 비교한다) */
+  commit: string;
 }

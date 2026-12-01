@@ -694,6 +694,12 @@ GitHub Pages와 Cloudflare Workers에 서비스를 배포하고 운영 환경을
 - 배포 후 Smoke Test
 - 복구 절차 검증
 
+### 진행 메모 (2026-12-01)
+
+- 사용자 도메인은 쓰지 않는다. 공개 사이트는 `qbuzxj370-crypto.github.io/portfolio/`, 관리자 화면과 API는 `portfolio-api.qbuzxj370.workers.dev`(DEPLOYMENT 2.3).
+- Worker 첫 배포, 운영 비밀값 등록, GitHub Secret·Variable 등록 완료. 운영 주소에서 배포 후 확인(보안 헤더·비인증 차단·CORS) 통과, 관리자 로그인과 main 읽기 확인.
+- 운영 쓰기(관리자 CRUD)는 실제 배포를 일으키므로 실제 콘텐츠를 넣을 때 확인한다. Lighthouse 기준선은 측정한 뒤 dev-log에 쓴다.
+
 ### 배포 순서
 
 1. Worker 운영 환경 배포
