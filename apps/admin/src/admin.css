@@ -1,0 +1,31 @@
+/*
+ * 관리자 화면 전용 공통 클래스. 토큰은 공개 사이트 app.css의 @theme 값을 쓴다 (DD-016).
+ * 같은 이름의 cascade layer라 app.css의 components 층에 합쳐진다.
+ */
+@layer components {
+  .field { display: flex; flex-direction: column; gap: var(--sp-1); }
+  .field__label { font-size: var(--fs-small); font-weight: 700; }
+  .field__hint { font-size: var(--fs-caption); color: var(--color-muted); }
+  .field__error { font-size: var(--fs-caption); font-weight: 700; color: var(--color-text); }
+  .field__error::before { content: "! "; }
+  .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; }
+  .input[aria-invalid="true"] { border-style: dashed; box-shadow: var(--shadow-hard-sm); }
+
+  .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); }
+  .fieldset { display: flex; flex-direction: column; gap: var(--sp-4); padding-top: var(--sp-5); border-top: var(--bw-strong) solid var(--color-text); }
+  .fieldset__legend { padding: 0; font-size: var(--fs-3); font-weight: 800; }
+  .subform { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); background: var(--color-surface); border: var(--bw) solid var(--color-text); }
+  .check { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-small); }
+
+  /* 저장 막대: 화면 아래에 붙어 긴 폼에서도 저장 버튼과 상태가 보인다 */
+  .savebar { position: sticky; bottom: 0; z-index: 5; padding: var(--sp-3) 0; background: var(--color-bg); border-top: var(--bw-strong) solid var(--color-text); }
+
+  /* 정렬 목록: 끌고 있는 행은 점선 */
+  .row[draggable="true"] { cursor: grab; }
+  .row--dragging { opacity: 0.5; outline: var(--bw-strong) dashed var(--color-text); }
+  .fieldset { scroll-margin-top: var(--header); }
+  /* 다이어그램은 원래 크기(글자 12px)로 보이고, 화면보다 넓으면 가로로 넘긴다 */
+  .diagram-figure { margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); overflow-x: auto; }
+  .diagram-figure img { max-width: none; border: var(--bw-strong) solid var(--color-text); background: var(--color-surface); }
+  .preview { width: 240px; aspect-ratio: 16 / 10; object-fit: cover; border: var(--bw-strong) solid var(--color-text); }
+}

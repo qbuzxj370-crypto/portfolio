@@ -81,7 +81,7 @@ const response = await fetch(
 - CSRF 토큰 검증
 - 허용된 HTTP Method인지 확인
 
-CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 결합 HMAC Synchronizer Token이다.
+CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 결합 HMAC Synchronizer Token이다. 같은 출처 요청처럼 `Origin` 헤더가 없으면 `Sec-Fetch-Site: same-origin`일 때만 발급한다 (SECURITY 6.2).
 
 관리자 프론트엔드는 변경 요청에 다음 헤더를 포함한다.
 
@@ -864,6 +864,22 @@ If-Match: "repository-head-sha"
 구현(Phase 8): 응답의 `meta`는 생략한다(6.2와 같은 이유). 요청 내용이 저장된 파일과 똑같으면 커밋하지 않고 422를 돌려준다. 기술 항목의 `icon` slug가 `simple-icons`에 있는지는 Worker가 확인하지 않고 배포 빌드에서 확인한다(Worker에 아이콘 패키지 전체를 넣지 않기 위해).
 
 옵션 ID는 변경할 수 없다. 프로젝트에서 참조 중인 옵션은 `active: false`로 비활성화할 수 있지만 삭제할 수 없다. `tech-stack`에서 기술 항목이 참조하는 묶음은 삭제할 수 없으며, 위반 시 `422`를 반환한다.
+
+### 8.3 프로필·홈 구역 (DD-021)
+
+<badge color="success">인증 필요</badge>
+
+| 요청 | 파일 | 스키마 |
+|---|---|---|
+| `GET /api/profile`, `PUT /api/profile` | `apps/web/src/content/profile.json` | `profileSchema` (DATA_MODEL 10.1) |
+| `GET /api/sections`, `PUT /api/sections` | `apps/web/src/content/sections.json` | `sectionListSchema` (DATA_MODEL 10.2) |
+
+- 조회는 `data`에 파일 내용 전체, `ETag`에 저장소 HEAD.
+- 수정은 파일 전체 교체. 옵션(8.2)과 같은 순서로 처리한다: 인증·Origin·CSRF → `If-Match` → 본문 Zod 검증(GitHub 호출 전) → HEAD 비교 → 바뀐 스냅샷으로 전체 콘텐츠 재검증 → 커밋 하나.
+- 저장 형식은 스키마 필드 순서, 2칸 들여쓰기, 끝 줄바꿈. 내용이 같으면(서식만 달라도) 커밋하지 않고 422.
+- 파일 경로는 서버가 정한다. 클라이언트는 경로를 보내지 않는다.
+
+상태 코드: 200, 401, 403, 409, 412, 422, 428, 502 (옵션과 같다)
 
 ## 9. Image API
 

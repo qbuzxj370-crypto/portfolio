@@ -139,6 +139,22 @@ describe("삭제와 정렬", () => {
   });
 });
 
+describe("경로 조작 (TESTING 2.4)", () => {
+  // URL 정규화(.. 제거)나 라우터의 디코딩을 거쳐도 프로젝트 파일 밖에 닿지 않고, GitHub에 쓰지 않는다
+  const tricks = ["..%2F..%2Fpackage.json", "..%2fsecret", "%2e%2e%2Fsecret", "..%5C..%5Csecret", "alpha%2F..%2F..%2Fsecret", "%2e%2e"];
+
+  it.each(tricks)("%s: 조회·수정·삭제 모두 거부, 쓰기 없음", async (trick) => {
+    const path = `/api/projects/${trick}`;
+    for (const method of ["GET", "PUT", "DELETE"]) {
+      const res = await authed(method, path, method === "PUT" ? { body: { ...project("alpha", 1), id: "alpha" } } : {});
+      expect(res.status, `${method} ${path}`).toBeGreaterThanOrEqual(400);
+      expect(res.status).toBeLessThan(500);
+      expect(await res.text()).not.toMatch(/apps\/web|content\/projects/);
+    }
+    expect(githubWrites()).toEqual([]);
+  });
+});
+
 describe("GitHub 오류", () => {
   it("GitHub가 실패하면 502이고 원인은 응답에 없다", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response("boom", { status: 500 })));

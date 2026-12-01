@@ -2,10 +2,10 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { type Content, ContentError, validateContent } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
-import experiences from "../../src/content/experiences.json";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
 import profile from "../../src/content/profile.json";
+import sections from "../../src/content/sections.json";
 
 /**
  * 콘텐츠 읽기는 빌드(프리렌더) 때만 일어난다. 검증에 실패하면 빌드가 실패한다.
@@ -72,8 +72,13 @@ export function loadContent(): SiteContent {
     categories,
     techStack,
     profile,
-    experiences,
+    sections,
   });
   cached = { ...content, icons: iconPaths(content), images: readImageManifest() };
   return cached;
+}
+
+/** 머리글 메뉴: 보이는 구역의 순서와 제목 (DD-021) */
+export function menuOf(content: Content): { id: string; label: string }[] {
+  return content.sections.sections.filter((s) => s.visible).map((s) => ({ id: s.id, label: s.title }));
 }

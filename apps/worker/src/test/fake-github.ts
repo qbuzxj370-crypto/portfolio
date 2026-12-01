@@ -93,7 +93,16 @@ function seed() {
     }),
   );
   files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", introduction: "i", status: null, email: null, github: null, notion: null, resume: null, blog: null }));
-  files.set(`${DIR}/experiences.json`, JSON.stringify({ items: [] }));
+  files.set(
+    `${DIR}/sections.json`,
+    JSON.stringify({
+      sections: [
+        { id: "stack", type: "tech", title: "기술", visible: true },
+        { id: "projects", type: "projects", title: "프로젝트", visible: true },
+        { id: "contact", type: "contact", title: "연락", visible: true },
+      ],
+    }),
+  );
   files.set("apps/web/public/images/projects/shot.webp", "binary");
   repo = { files, head: "head-1", commits: [], calls: [], raceOnRefUpdate: false, blobs: new Map() };
 }
@@ -122,7 +131,7 @@ function fakeGitHub(input: string, init?: RequestInit): Response {
           categories: text(v.categories),
           techStack: text(v.techStack),
           profile: text(v.profile),
-          experiences: text(v.experiences),
+          sections: text(v.sections),
           images: { entries: entries(strip(v.images)) },
         },
       },

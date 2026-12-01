@@ -9,7 +9,9 @@
   },
   "type": "personal",
   "teamSize": null,
-  "categories": [],
+  "categories": [
+    "course"
+  ],
   "role": [
     "백엔드 개발",
     "AI 기능 통합"

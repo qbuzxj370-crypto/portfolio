@@ -1,0 +1,83 @@
+import { type Project, projectSchema } from "@portfolio/shared";
+import { renderToString } from "react-dom/server";
+import { createRoutesStub, MemoryRouter } from "react-router";
+import { describe, expect, it } from "vitest";
+import { ProjectCard } from "./components/ProjectCard";
+import Home from "./routes/home";
+import ProjectDetail from "./routes/project";
+
+/**
+ * 관리자 입력이 Worker 검증(스키마)을 통과해도 공개 화면에서 HTML로 해석되지 않는지 (TESTING 2.4, DD-020).
+ * 스키마는 글자 내용을 막지 않는다. 막는 것은 React의 이스케이프이고, 그걸 렌더링 결과로 확인한다.
+ */
+const PAYLOADS = ["<script>alert(1)</script>", "<img src=x onerror=alert(1)>", '"><svg onload=alert(1)>'];
+const evil = PAYLOADS.join(" ");
+
+const project: Project = projectSchema.parse({
+  id: "evil",
+  title: evil,
+  description: evil,
+  context: evil,
+  period: { start: "2026-01", end: null },
+  type: "team",
+  teamSize: 3,
+  categories: ["side"],
+  role: [evil],
+  techStack: ["fastapi"],
+  highlights: [evil],
+  decisions: [{ choice: "<script>x</script>", alternatives: [evil.slice(0, 80)], reason: evil }],
+  results: [{ metric: "<img src=x onerror=1>", before: "<b>1</b>", after: "<i>2</i>", condition: evil }],
+  retrospective: evil,
+  links: { notion: null, github: "https://github.com/example/evil?q=<script>", demo: null },
+  image: null,
+  diagram: { nodes: [{ label: "<script>", sub: "<img src=x>", emphasis: true }, { label: "b", sub: null, emphasis: false }] },
+  featured: true,
+  order: 1,
+});
+
+/**
+ * 실제 태그나 속성 탈출로 해석될 조각. 이스케이프되면 &lt;·&quot; 로 바뀌어 나타나지 않는다
+ * (글자로 남은 "onerror=" 자체는 무해하다)
+ */
+const dangerous = /<script|<img src=x|<svg|href="javascript:/i;
+
+const render = (node: React.ReactNode) => renderToString(<MemoryRouter>{node}</MemoryRouter>);
+
+describe("저장된 문자열은 공개 화면에서 글자로만 나온다", () => {
+  it("프로젝트 카드", () => {
+    const html = render(
+      <ProjectCard project={project} techLabels={new Map([["fastapi", evil]])} categoryLabels={new Map([["side", evil]])} imageInfo={undefined} featured />,
+    );
+    expect(html).not.toMatch(dangerous);
+    expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
+  });
+
+  it("홈의 구역 종류 전부 (timeline·text·links와 메뉴)", () => {
+    const profile = { name: evil, headline: evil, introduction: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
+    const sections = {
+      sections: [
+        { id: "timeline", type: "timeline", title: "<script>t</script>", visible: true, items: [{ title: evil, organization: evil, label: "<b>x</b>", period: { start: "2026-01", end: null }, description: evil }] },
+        { id: "about", type: "text", title: "<img src=x>", visible: true, paragraphs: [evil] },
+        { id: "links", type: "links", title: "links", visible: true, items: [{ title: evil, url: "https://example.com/?q=<script>", description: evil }] },
+      ],
+    };
+    const loaderData = { profile, sections, menu: [{ id: "about", label: evil }], projects: [], categories: { items: [] }, techStack: { groups: [], items: [] }, icons: {}, images: {} };
+    const Stub = createRoutesStub([{ id: "home", path: "/", Component: Home as never, loader: () => loaderData }]);
+    const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { home: loaderData } }} />);
+    expect(html).not.toMatch(dangerous);
+    for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;"]) expect(html).toContain(text);
+  });
+
+  it("프로젝트 상세 (모든 구역)", () => {
+    const profile = { name: evil, headline: evil, introduction: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
+    const loaderData = { project, next: { ...project, id: "next" }, profile, techLine: evil, categoryLine: evil, imageInfo: undefined, menu: [{ id: "projects", label: evil }], projectsSectionId: "projects" };
+    // 프레임워크 모드의 라우트 컴포넌트는 데이터 라우터 안에서만 그려진다. 로더 결과를 미리 채운 스텁으로 그린다
+    const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
+    const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
+    expect(html).not.toMatch(dangerous);
+    // 선택과 이유·결과·회고 구역까지 그려졌는지
+    for (const text of ["선택과 이유", "결과", "회고", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
+      expect(html).toContain(text);
+    }
+  });
+});

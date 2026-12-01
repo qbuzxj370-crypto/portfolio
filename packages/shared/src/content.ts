@@ -1,8 +1,10 @@
 import type { z } from "zod";
 import { optionListSchema, techStackListSchema } from "./schemas/option.ts";
 import type { OptionList, TechStackList } from "./schemas/option.ts";
-import { experienceListSchema, profileSchema } from "./schemas/profile.ts";
-import type { ExperienceList, Profile } from "./schemas/profile.ts";
+import { profileSchema } from "./schemas/profile.ts";
+import type { Profile } from "./schemas/profile.ts";
+import { sectionListSchema } from "./schemas/section.ts";
+import type { SectionList } from "./schemas/section.ts";
 import { projectSchema } from "./schemas/project.ts";
 import type { Project } from "./schemas/project.ts";
 
@@ -12,7 +14,7 @@ export interface RawContent {
   categories: unknown;
   techStack: unknown;
   profile: unknown;
-  experiences: unknown;
+  sections: unknown;
 }
 
 export interface Content {
@@ -20,7 +22,7 @@ export interface Content {
   categories: OptionList;
   techStack: TechStackList;
   profile: Profile;
-  experiences: ExperienceList;
+  sections: SectionList;
 }
 
 /** 콘텐츠 오류는 모아서 한 번에 보여 준다. 빌드는 이 오류로 실패해야 한다 */
@@ -49,7 +51,7 @@ export function validateContent(raw: RawContent): Content {
   const categories = parse(optionListSchema, raw.categories, "options/categories.json", issues);
   const techStack = parse(techStackListSchema, raw.techStack, "options/tech-stack.json", issues);
   const profile = parse(profileSchema, raw.profile, "profile.json", issues);
-  const experiences = parse(experienceListSchema, raw.experiences, "experiences.json", issues);
+  const sections = parse(sectionListSchema, raw.sections, "sections.json", issues);
 
   const projects: Project[] = [];
   for (const { file, data } of raw.projects) {
@@ -86,12 +88,12 @@ export function validateContent(raw: RawContent): Content {
     }
   }
 
-  if (issues.length || !categories || !techStack || !profile || !experiences) throw new ContentError(issues);
+  if (issues.length || !categories || !techStack || !profile || !sections) throw new ContentError(issues);
   return {
     projects: projects.sort((a, b) => a.order - b.order),
     categories,
     techStack,
     profile,
-    experiences: { items: [...experiences.items].sort((a, b) => a.order - b.order) },
+    sections,
   };
 }

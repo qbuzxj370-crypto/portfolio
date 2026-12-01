@@ -28,7 +28,7 @@ export interface Snapshot {
   categories: string;
   techStack: string;
   profile: string;
-  experiences: string;
+  sections: string;
   /** public/images/projects 아래 파일 이름 */
   images: Set<string>;
 }
@@ -38,14 +38,14 @@ interface TreeEntry {
   object: { text?: string | null } | null;
 }
 
-const QUERY = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $categories: String!, $techStack: String!, $profile: String!, $experiences: String!, $images: String!) {
+const QUERY = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $categories: String!, $techStack: String!, $profile: String!, $sections: String!, $images: String!) {
   repository(owner: $owner, name: $name) {
     ref(qualifiedName: $ref) { target { oid } }
     projects: object(expression: $projects) { ... on Tree { entries { name object { ... on Blob { text } } } } }
     categories: object(expression: $categories) { ... on Blob { text } }
     techStack: object(expression: $techStack) { ... on Blob { text } }
     profile: object(expression: $profile) { ... on Blob { text } }
-    experiences: object(expression: $experiences) { ... on Blob { text } }
+    sections: object(expression: $sections) { ... on Blob { text } }
     images: object(expression: $images) { ... on Tree { entries { name } } }
   }
 }`;
@@ -82,7 +82,7 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
         categories: at(`${CONTENT_DIR}/options/categories.json`),
         techStack: at(`${CONTENT_DIR}/options/tech-stack.json`),
         profile: at(`${CONTENT_DIR}/profile.json`),
-        experiences: at(`${CONTENT_DIR}/experiences.json`),
+        sections: at(`${CONTENT_DIR}/sections.json`),
         images: at(IMAGES_DIR),
       },
     }),
@@ -95,7 +95,7 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
         categories: { text: string } | null;
         techStack: { text: string } | null;
         profile: { text: string } | null;
-        experiences: { text: string } | null;
+        sections: { text: string } | null;
         images: { entries: { name: string }[] } | null;
       } | null;
     };
@@ -116,7 +116,7 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
     categories: repo.categories?.text ?? "",
     techStack: repo.techStack?.text ?? "",
     profile: repo.profile?.text ?? "",
-    experiences: repo.experiences?.text ?? "",
+    sections: repo.sections?.text ?? "",
     images: new Set((repo.images?.entries ?? []).map((e) => e.name)),
   };
 }

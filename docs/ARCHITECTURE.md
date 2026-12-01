@@ -6,6 +6,8 @@
 
 개발 환경과 라이브러리 버전은 `DEVELOPMENT.md`를 기준으로 한다.
 
+구성요소·배치·로그인·저장·데이터 모델의 UML 다이어그램은 `docs/architecture/*.drawio.svg`에 있고, 관리자 화면 `#/architecture`에서 설명과 함께 본다 (DD-019). 이 문서의 구조가 바뀌면 다이어그램도 같은 PR에서 고친다.
+
 ### 설계 목표
 
 - 공개 포트폴리오와 관리자 기능의 실행 경계 분리
@@ -240,15 +242,17 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
 /admin/
 
-    ├── Dashboard
-
     ├── Login
 
     ├── Projects
 
     ├── Project Editor
 
-    └── Options
+    ├── Options
+
+    ├── Site (내 정보, 홈 구역)
+
+    └── Architecture (구조 설명)
 
 ```
 
@@ -260,15 +264,19 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
 /admin/#/login
 
-/admin/#/dashboard
-
 /admin/#/projects
 
 /admin/#/projects/plotter
 
 /admin/#/options
 
+/admin/#/site
+
+/admin/#/architecture
+
 ```
+
+따로 둔 대시보드는 없다. 로그인하면 프로젝트 목록(`#/projects`)이 첫 화면이다(Phase 9 구현).
 
 이 방식은 관리자 내부 경로를 GitHub Pages 서버에 요청하지 않으므로 하위 경로 직접 접근에 따른 404 문제를 피할 수 있다.
 

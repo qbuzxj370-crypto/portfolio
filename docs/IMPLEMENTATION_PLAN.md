@@ -540,10 +540,13 @@ Authenticated Admin
 | 경로 | 화면 | 기능 |
 |---|---|---|
 | `/admin/#/login` | Login | GitHub 로그인 |
-| `/admin/#/dashboard` | Dashboard | 관리 현황 |
-| `/admin/#/projects` | Project List | 프로젝트 목록 |
-| `/admin/#/projects/:id` | Project Editor | 프로젝트 편집 |
-| `/admin/#/options` | Option Manager | 분류 관리 |
+| `/admin/#/projects` | Project List | 프로젝트 목록, 정렬, 삭제 (로그인 뒤 첫 화면) |
+| `/admin/#/projects/new`, `/admin/#/projects/:id` | Project Editor | 프로젝트 생성·편집, 이미지 업로드 |
+| `/admin/#/options` | Option Manager | 성격·기술(묶음 포함) 관리 |
+| `/admin/#/site` | Site | 내 정보(프로필)와 홈 구역 목록 편집 (DD-021) |
+| `/admin/#/architecture` | Architecture | UML 다이어그램과 구조 설명 (DD-019) |
+
+대시보드는 두지 않았다. 보여 줄 현황(프로젝트 수, 대표 여부)이 목록에 이미 있어 화면 하나를 더 만들 이유가 없다.
 
 ### 작업 항목
 
@@ -552,7 +555,6 @@ Authenticated Admin
 - 로그인 화면
 - 세션 상태 확인
 - 인증되지 않은 사용자 리다이렉트
-- Dashboard 구현
 - 프로젝트 목록
 - 프로젝트 생성 폼
 - 프로젝트 수정 폼
@@ -572,6 +574,15 @@ Authenticated Admin
 - 충돌 발생 시 기존 입력을 자동으로 덮어쓰지 않음
 - 삭제 작업은 사용자 확인 후 실행
 - 비활성 Option과 활성 Option을 시각적으로 구분
+
+### 구현 메모
+
+- 조건부 쓰기의 기준인 저장소 HEAD는 응답마다 받은 `ETag`를 기억해 다음 쓰기의 `If-Match`로 보낸다. 쓰기 응답의 `ETag`가 새 커밋이라 이미지 업로드 직후 프로젝트 저장도 충돌 없이 된다.
+- 충돌(412·409)이면 입력을 그대로 두고 두 버튼을 보인다: "최신 내용 불러오기 (입력 버림)", "최신 기준으로 다시 저장 (덮어쓰기)". 어느 쪽이든 사용자가 눌러야 하고 자동으로 덮어쓰지 않는다.
+- 저장 전에 공유 Zod 스키마로 먼저 검사하고, 서버 422의 필드 오류도 같은 자리에 보인다.
+- 정렬은 끌어서 놓기와 ↑↓ 버튼(키보드·화면 낭독기용) 둘 다 되고, "순서 저장"으로 한 번에 커밋한다.
+- 이미지 미리보기는 방금 고른 파일만 보인다. 저장소에 있는 이미지는 공개 사이트 출처에 있어 관리자 CSP(`img-src 'self'`)로 불러오지 않는다. 경로만 보인다.
+- 저장하지 않은 입력이 있으면 창을 닫거나 새로 고칠 때 묻는다. 화면 안 링크 이동은 막지 않는다.
 
 ### 산출물
 
@@ -628,7 +639,7 @@ Web, Worker, GitHub API 간 통합을 검증하고 운영 환경에 적용할 �
 #### 관리자
 
 1. GitHub 로그인
-2. Dashboard 접근
+2. 프로젝트 목록 접근
 3. 프로젝트 생성
 4. 프로젝트 수정
 5. 프로젝트 삭제
