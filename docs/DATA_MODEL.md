@@ -38,7 +38,7 @@ apps/web/
         │   └── tech-stack.json
         │
         ├── profile.json
-        └── experiences.json
+        └── sections.json
 ```
 
 ### 2.2 데이터 종류
@@ -976,7 +976,7 @@ apps/web/public/images/projects/
 | resume | string \| null | X | 이력서 PDF URL. null이면 버튼을 숨긴다 |
 | blog | string \| null | X | 직접 쓴 기술 글 모음(블로그 등) URL. 연락 구역에 표시, null이면 숨긴다 |
 
-- `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `experiences.json`의 학력 종료일과 어긋나지 않게 한다.
+- `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `sections.json`의 학력 항목 종료일과 어긋나지 않게 한다.
 - `resume`의 PDF는 공개 사이트에서 누구나 받을 수 있다. 전화번호·주소를 지운 공개용 이력서를 연결한다.
 - 개발자 전체의 분야(예: "백엔드 · AI 통합")를 나타내는 필드는 두지 않는다. headline, 기술 스택 묶음과 내용이 겹쳐 함께 고쳐야 하는 곳만 늘어난다. 프로젝트별 역할은 프로젝트의 `role`(4장)에 쓴다.
 
@@ -996,34 +996,53 @@ export const profileSchema = z.object({
 
 기술 역량은 별도 파일 없이 `tech-stack.json`(5장)에서 관리한다. 숙련도를 별점이나 백분율로 표시하지 않는다.
 
-### 10.2 Experiences
+### 10.2 홈 구역 목록 (Sections)
 
-`experiences.json`
+`sections.json` (DD-021). 2026-12-01 `experiences.json`을 이 파일의 `timeline` 구역으로 옮겼다.
 
-교육, 프로젝트 외 경험 및 활동 이력을 관리한다.
+맨 위 첫 화면(Profile)은 구역이 아니라 고정이다. 그 아래 구역은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 구역으로 만든다(메뉴 이름 = 구역 제목).
+
+| 필드 | 타입 | 설명 |
+|---|---|---|
+| id | string | 화면 앵커(`#id`)와 메뉴 연결. 영문 소문자·숫자·하이픈, 중복 금지, `top` 금지 |
+| type | `tech` \| `projects` \| `contact` \| `timeline` \| `text` \| `links` | 구역 종류 |
+| title | string | 구역 제목이자 메뉴 이름. 20자 이하 |
+| visible | boolean | false면 화면과 메뉴에서 숨긴다 |
+
+종류별 내용:
+
+| 종류 | 개수 | 내용 |
+|---|---|---|
+| `tech` | 0..1 | 없음. 기술 스택(5장)에서 그린다 |
+| `projects` | 0..1 | 없음. 프로젝트(4장)에서 그린다 |
+| `contact` | 0..1 | 없음. 프로필(10.1)의 연락처에서 그린다 |
+| `timeline` | 여러 개 | `items`: `{title, organization \| null, label \| null, period, description \| null}` 0~50개. 경력·교육·활동·수상 |
+| `text` | 여러 개 | `paragraphs`: 문단 1~10개, 각 1000자 이하 |
+| `links` | 여러 개 | `items`: `{title, url(https), description \| null}` 0~50개. 기술 글·발표 |
+
+- 순서는 배열 위치로 정한다. 파일이 하나라 `order` 필드를 따로 두지 않는다(계산할 수 있는 값은 저장하지 않는다, DD-012).
+- 새 종류는 스키마(`packages/shared/src/schemas/section.ts`)와 화면 컴포넌트(`apps/web/app/routes/home.tsx`)에 함께 더한다. 자유 배치는 하지 않는다.
 
 예시:
 
 ```json
 {
-  "items": [
+  "sections": [
+    { "id": "stack", "type": "tech", "title": "기술", "visible": true },
+    { "id": "projects", "type": "projects", "title": "프로젝트", "visible": true },
     {
-      "id": "education-1",
-      "type": "education",
-      "title": "Computer Science",
-      "organization": null,
-      "period": {
-        "start": "2024-03",
-        "end": null
-      },
-      "description": null,
-      "order": 1
-    }
+      "id": "experience",
+      "type": "timeline",
+      "title": "경험",
+      "visible": true,
+      "items": [
+        { "title": "Computer Science", "organization": null, "label": "교육", "period": { "start": "2024-03", "end": null }, "description": null }
+      ]
+    },
+    { "id": "contact", "type": "contact", "title": "연락", "visible": true }
   ]
 }
 ```
-
-실제 항목은 필요에 따라 추가한다.
 
 ## 11. 데이터 변경 및 무결성
 

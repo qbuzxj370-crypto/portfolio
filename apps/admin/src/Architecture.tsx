@@ -74,10 +74,11 @@ const SECTIONS: Section[] = [
     title: "콘텐츠 데이터 모델",
     file: "class.drawio.svg",
     url: classUrl,
-    alt: "UML 클래스 다이어그램: Project가 Category와 TechItem을 id로 참조하고, TechItem은 TechGroup에 속한다. Period·Decision·Result·Links·Diagram은 데이터 타입이다",
+    alt: "UML 클래스 다이어그램: Project가 Category와 TechItem을 id로 참조하고, TechItem은 TechGroup에 속한다. Period·Decision·Result·Links·Diagram은 데이터 타입이다. 추상 클래스 Section 아래에 구역 종류 여섯 가지가 있다",
     points: [
       "Project는 Category·TechItem을 id로 참조한다. 참조 무결성은 shared의 validateContent가 검사한다.",
       "Period·Decision·Result·Links·Diagram은 식별자가 없는 데이터 타입이라 프로젝트 JSON 안에 들어 있다.",
+      "홈 구역(Section)은 종류별 하위 클래스다. 기술·프로젝트·연락은 하나씩, 기간 목록·글·링크 목록은 여러 개 둘 수 있다 (DD-021).",
       "계산할 수 있는 값(상태, 기술별 프로젝트 등)은 저장하지 않는다 (DD-012).",
     ],
   },

@@ -250,6 +250,8 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
     ├── Options
 
+    ├── Site (내 정보, 홈 구역)
+
     └── Architecture (구조 설명)
 
 ```
@@ -267,6 +269,8 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 /admin/#/projects/plotter
 
 /admin/#/options
+
+/admin/#/site
 
 /admin/#/architecture
 
