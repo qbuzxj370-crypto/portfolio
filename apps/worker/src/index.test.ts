@@ -24,7 +24,7 @@ describe("라우팅과 공통 응답", () => {
   it("인증이 필요 없는 경로", async () => {
     const res = await call("/health");
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ data: { status: "ok", service: "portfolio-api" } });
+    expect(await res.json()).toEqual({ data: { status: "ok", service: "portfolio-api", commit: "local" } });
   });
 
   it("모든 응답에 Request ID", async () => {
