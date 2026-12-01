@@ -1,6 +1,7 @@
 {
   "name": "portfolio",
   "private": true,
+  "type": "module",
   "version": "0.1.0",
   "packageManager": "pnpm@12.19.0",
   "engines": {
@@ -10,6 +11,9 @@
     "dev:web": "pnpm --filter @portfolio/web dev",
     "dev:worker": "pnpm --filter @portfolio/worker dev",
     "build": "pnpm --filter @portfolio/web build",
+    "build:admin": "pnpm --filter @portfolio/admin build",
+    "build:worker": "pnpm --filter @portfolio/worker build",
+    "check:artifacts": "node scripts/check-artifacts.ts",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome lint .",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
