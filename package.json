@@ -15,6 +15,7 @@
     "build:worker": "pnpm --filter @portfolio/worker build",
     "check:artifacts": "node scripts/check-artifacts.ts",
     "deploy:worker": "pnpm build:admin && pnpm --filter @portfolio/worker run deploy",
+    "secrets:worker": "node scripts/put-worker-secrets.ts",
     "test:e2e": "pnpm --filter @portfolio/web test:e2e",
     "typecheck": "pnpm -r typecheck",
     "lint": "biome lint .",
