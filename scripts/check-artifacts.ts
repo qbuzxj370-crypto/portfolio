@@ -39,7 +39,7 @@ function checkWeb() {
   const projectIds = readdirSync(join(ROOT, "apps/web/src/content/projects"))
     .filter((f) => f.endsWith(".json"))
     .map((f) => f.slice(0, -5));
-  for (const page of ["index.html", "version.json", ...projectIds.map((id) => `projects/${id}/index.html`)]) {
+  for (const page of ["index.html", "404.html", "version.json", ...projectIds.map((id) => `projects/${id}/index.html`)]) {
     if (!existsSync(join(WEB, page))) fail(`공개 사이트: ${page}가 없습니다`);
   }
 
