@@ -76,9 +76,22 @@ test("상세: 카드에서 들어가면 같은 프로젝트가 나오고, 홈으
   expect(problems).toEqual([]);
 });
 
-test("없는 상세 주소는 404", async ({ request }) => {
-  const res = await request.get("projects/no-such-project/");
-  expect(res.status()).toBe(404);
+test("없는 주소: 상태 404, 사이트 모양의 안내, 홈으로 돌아갈 수 있다", async ({ page }) => {
+  const problems = watch(page);
+  for (const path of ["projects/no-such-project/", "no/such/page"]) {
+    const res = await page.goto(path);
+    expect(res?.status(), path).toBe(404);
+    await expect(page.locator("h1")).toHaveText("페이지를 찾을 수 없습니다");
+    // 스타일이 하위 경로에서 온다 (모눈 배경)
+    await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient/);
+  }
+  // 스크립트 없이 동작하는 보통 링크
+  expect(await page.locator("script").count()).toBe(0);
+  await page.getByRole("link", { name: "홈으로" }).click();
+  await expect(page.locator("section#projects")).toBeVisible();
+  // 문서 자체의 404(와 그에 대한 브라우저 콘솔 기록) 말고는 실패한 요청이 없다. CSS가 없으면 "404 …css"로 잡힌다
+  const unexpected = problems.filter((p) => !(p.startsWith("404 ") && /no-such|no\/such/.test(p)) && !p.startsWith("console: Failed to load resource: the server responded with a status of 404"));
+  expect(unexpected).toEqual([]);
 });
 
 test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async ({ page }) => {
@@ -93,7 +106,7 @@ test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async (
 
 test("접근성: 자동 판별 가능한 WCAG 2.1 AA 위반이 없다 (axe)", async ({ page }) => {
   // axe 통과가 WCAG 준수를 뜻하지는 않는다. 키보드·화면 낭독기는 수동 점검 (DD-020)
-  for (const path of ["./", await firstProjectPath(page)]) {
+  for (const path of ["./", await firstProjectPath(page), "no-such-page"]) {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(

@@ -1,5 +1,6 @@
 /**
- * E2E용 정적 서버. GitHub Pages처럼 build/client를 하위 경로(BASE_PATH) 아래에 내보내고, 없는 경로는 404다.
+ * E2E용 정적 서버. GitHub Pages처럼 build/client를 하위 경로(BASE_PATH) 아래에 내보내고,
+ * 없는 경로는 상태 404와 함께 사이트의 404.html을 내보낸다.
  * 의존성 없음. playwright.config.ts의 webServer가 실행한다.
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
@@ -30,7 +31,9 @@ createServer((req, res) => {
   let file = path.startsWith(BASE) ? normalize(join(ROOT, path.slice(BASE.length))) : "";
   if (file && existsSync(file) && statSync(file).isDirectory()) file = join(file, "index.html");
   if (!file.startsWith(ROOT) || !existsSync(file)) {
-    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not Found");
+    const notFound = join(ROOT, "404.html");
+    if (existsSync(notFound)) res.writeHead(404, { "Content-Type": TYPES[".html"] }).end(readFileSync(notFound));
+    else res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not Found");
     return;
   }
   res.writeHead(200, { "Content-Type": TYPES[extname(file)] ?? "application/octet-stream" }).end(readFileSync(file));
