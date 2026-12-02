@@ -5,6 +5,7 @@
 | `ci.yml` | 모든 PR | `typecheck-lint-unit`(typecheck, lint, test)과 `build-e2e`(빌드, 산출물 검사, E2E)를 병렬로 돌리고 `check`가 둘의 결과를 모은다. `main` 브랜치 보호의 필수 상태 검사는 `check` |
 | `deploy-web.yml` | `main` 푸시 중 공개 사이트 관련 경로 변경 | 빌드(콘텐츠·이미지 검증), 산출물 검사, GitHub Pages 배포, 스모크 테스트(`version.json` 커밋 비교) |
 | `deploy-worker.yml` | `main` 푸시 중 Worker·관리자 화면 관련 경로 변경 | 관리자 화면 빌드, 산출물 검사, `wrangler deploy --env production`, 스모크 테스트(`/api/health` 커밋 비교) |
+| `update-pr-branches.yml` | `main` 푸시 | `main`보다 뒤처진 열린 PR 브랜치에 최신 `main`을 병합한다. 충돌하는 PR은 건너뛴다. Secret `PR_UPDATE_TOKEN` 필요 |
 | `../dependabot.yml` | 매주 | Action 업데이트 PR을 연다 |
 
 - 배포 워크플로는 테스트를 다시 돌리지 않는다. PR의 `check`를 통과해야 `main`에 들어오기 때문이다.

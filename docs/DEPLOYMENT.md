@@ -439,6 +439,14 @@ github-pages
 
 Pull Request에서는 Pages 배포를 실행하지 않는다.
 
+### 5.4 PR 브랜치 최신화
+
+`main` 보호 규칙이 최신 `main` 기준을 요구하므로 PR 하나가 병합되면 다른 PR은 뒤처진다. `update-pr-branches.yml`이 `main` 푸시마다 뒤처진 열린 PR에 최신 `main`을 병합한다(GitHub의 Update branch와 같은 동작). 충돌하는 PR은 건너뛰고 경고만 남긴다. PR 병합은 하지 않는다.
+
+- 갱신은 GitHub Secret `PR_UPDATE_TOKEN`(fine-grained PAT)으로 한다. `GITHUB_TOKEN`으로 갱신한 push는 워크플로를 실행하지 않아 필수 상태 검사 `check`가 채워지지 않는다.
+- 토큰 권한은 이 저장소 하나에 Contents·Pull requests·Workflows 쓰기만 준다. Workflows는 `main`에서 바뀐 워크플로 파일을 PR 브랜치에 병합할 때 필요하다. 토큰은 로컬(`.dev.vars`)에 두지 않고 GitHub 저장소 Settings → Secrets and variables → Actions에서 직접 등록·교체한다. 만료일이 오면 새로 만들어 같은 이름으로 바꾼다. 현재 토큰은 2027-12-03에 만료된다.
+- 워크플로는 저장소 코드를 내려받지 않고 GitHub API만 부른다. 수동 실행도 `main`에서 고른 실행만 돈다.
+
 ## 6. Cloudflare Workers 배포
 
 ### 6.1 배포 방식
@@ -568,6 +576,7 @@ Worker API 계약이 호환되지 않는 변경이라면 두 배포를 별도로
 |---|---|---|
 | CLOUDFLARE_API_TOKEN | GitHub Actions Secrets | 비밀 |
 | CLOUDFLARE_ACCOUNT_ID | GitHub Actions Variables | 공개 식별자 |
+| PR_UPDATE_TOKEN | GitHub Actions Secrets (GitHub 화면에서만 등록, 로컬에 두지 않음) | 비밀 (fine-grained PAT. 이 저장소의 Contents·Pull requests·Workflows 쓰기만) |
 | GITHUB_CLIENT_ID | Worker 설정 | 공개 식별자 |
 | GITHUB_CLIENT_SECRET | Cloudflare Secrets | 비밀 |
 | GITHUB_APP_ID | Worker 설정 | 공개 식별자 |
