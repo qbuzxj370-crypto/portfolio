@@ -13,11 +13,15 @@ interface Props {
   featured?: boolean;
 }
 
-/** 프로젝트 카드. 대표 시각 자료는 이미지 > 구조도 > 없음 (DATA_MODEL 9.6). 카드 전체가 상세로 가는 링크 */
+/**
+ * 프로젝트 카드. 대표 시각 자료는 이미지 > 구조도 > 없음 (DATA_MODEL 9.6).
+ * 링크는 제목에만 두고 cover-link로 카드 전체를 덮는다. 카드 전체를 링크로 감싸면 스크린 리더가
+ * 구조도·태그까지 링크 이름으로 읽는다
+ */
 export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo, featured = false }: Props) {
   const categories = p.categories.map((id) => categoryLabels.get(id) ?? id).join(", ");
   return (
-    <Link className={featured ? "card card--featured" : "card"} to={`/projects/${p.id}/`}>
+    <article className={featured ? "card card--featured" : "card"}>
       {p.image ? (
         <ProjectImage
           src={p.image}
@@ -36,7 +40,11 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo,
         <span>{[formatPeriod(p.period), categories].filter(Boolean).join(" · ")}</span>
       </p>
       <div className="card__body">
-        <h3 className="t-3 card__title">{p.title}</h3>
+        <h3 className="t-3 card__title">
+          <Link className="cover-link" to={`/projects/${p.id}/`}>
+            {p.title}
+          </Link>
+        </h3>
         <p className="t-body">{p.description}</p>
         {p.role.length > 0 && (
           <p className="t-small">
@@ -53,6 +61,6 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo,
           ))}
         </ul>
       )}
-    </Link>
+    </article>
   );
 }

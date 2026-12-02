@@ -155,11 +155,14 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
         <ul className="rows">
           {visible.map(({ project: p, featured }, index) => (
             <li key={p.id}>
-              <Link className="row" to={`/projects/${p.id}/`}>
+              <div className="row">
                 <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
                 <span className="row__main">
                   <span className="row__title">
-                    {p.title} {featured && <span className="tag">대표</span>}
+                    <Link className="cover-link" to={`/projects/${p.id}/`}>
+                      {p.title}
+                    </Link>{" "}
+                    {featured && <span className="tag">대표</span>}
                   </span>
                   <span className="t-body">{p.description}</span>
                   <span className="row__meta">
@@ -170,7 +173,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
                 <span className="row__meta">
                   {formatPeriod(p.period)} · {typeLabel(p)}
                 </span>
-              </Link>
+              </div>
             </li>
           ))}
         </ul>

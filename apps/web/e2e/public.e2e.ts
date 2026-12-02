@@ -20,7 +20,7 @@ function watch(page: Page) {
 
 const firstProjectPath = async (page: Page) => {
   await page.goto("./");
-  const href = await page.locator("a.card, a.row").first().getAttribute("href");
+  const href = await page.locator("a.cover-link").first().getAttribute("href");
   expect(href, "프로젝트 카드가 하나도 없다").toBeTruthy();
   return href as string;
 };
@@ -66,9 +66,12 @@ test("필터·검색: 칩의 숫자만큼 결과가 나오고, 없으면 빈 상
 test("상세: 카드에서 들어가면 같은 프로젝트가 나오고, 홈으로 돌아간다", async ({ page }) => {
   const problems = watch(page);
   await page.goto("./");
-  const card = page.locator("a.card").first();
+  const card = page.locator(".card").first();
   const title = (await card.locator(".card__title").textContent())?.trim() ?? "";
-  await card.click();
+  // 스크린 리더는 카드 전체가 아니라 제목만 링크 이름으로 읽는다
+  await expect(card.getByRole("link")).toHaveAccessibleName(title);
+  // 제목 밖(카드 본문)을 눌러도 상세로 간다
+  await card.click({ position: { x: 12, y: 12 } });
   await expect(page).toHaveURL(/\/projects\/[a-z0-9-]+\/$/);
   await expect(page.locator("h1")).toHaveText(title);
   await page.locator(".site-nav__brand").click();
