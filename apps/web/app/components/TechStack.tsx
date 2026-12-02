@@ -12,7 +12,7 @@ interface GroupProps {
   onPick: (id: string) => void;
 }
 
-/** 기술 묶음 한 행: 왼쪽 묶음 이름, 오른쪽 기술 칸. 기술이 늘면 칸이 줄바꿈된다 */
+/** 기술 그룹 한 행: 왼쪽 그룹 이름, 오른쪽 기술 칸. 기술이 늘면 칸이 줄바꿈된다 */
 function TechGroup({ label, items, usage, icons, selectedId, onPick }: GroupProps) {
   return (
     <section className="tech-group" aria-label={label}>
@@ -50,7 +50,7 @@ interface Props {
   icons: Record<string, string>;
 }
 
-/** 기술 구역: 묶음 행 목록 + 화면을 따라 내려오는 상세 패널 (DD-015) */
+/** 기술 섹션: 그룹 행 목록 + 화면을 따라 내려오는 상세 패널 (DD-015) */
 export function TechStack({ techStack, projects, icons }: Props) {
   const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
   const groups = [...techStack.groups]

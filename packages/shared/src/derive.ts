@@ -45,7 +45,7 @@ const facetTests: Record<FacetKey, (p: Project, value: string) => boolean> = {
 };
 
 /**
- * 필터 조건과 순서: 성격 → 유형 → 상태 → 기술 묶음별 행.
+ * 필터 조건과 순서: 카테고리 → 유형 → 상태 → 기술 그룹별 행.
  * 쓰인 적 없는 값과 비활성 옵션은 빼고, 값이 하나도 없는 조건은 뺀다.
  */
 export function buildFacets(projects: readonly Project[], categories: OptionList, techStack: TechStackList): Facet[] {
@@ -54,7 +54,7 @@ export function buildFacets(projects: readonly Project[], categories: OptionList
   const facets: Facet[] = [
     {
       key: "category",
-      label: "성격",
+      label: "카테고리",
       options: categories.items.filter((x) => x.active).sort(byOrder),
     },
     {
@@ -133,7 +133,7 @@ export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
 export const FEATURED_LIMIT = 3;
 
 /**
- * 프로젝트 구역의 표시 순서. 조건이 없을 때는 대표(featured) 프로젝트를 order 순으로 최대 3개 맨 앞에 두고
+ * 프로젝트 섹션의 표시 순서. 조건이 없을 때는 대표(featured) 프로젝트를 order 순으로 최대 3개 맨 앞에 두고
  * 나머지를 order 순으로 잇는다. 조건이 있으면 order 순 그대로(대표 표시 없음).
  * 목록·필터는 그대로 두고 앞자리만 바꾼다: 프로젝트 수를 줄이지 않는다.
  */

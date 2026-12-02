@@ -7,7 +7,7 @@ import type { Router } from "../router.ts";
 import type { Context } from "../router.ts";
 import { authorizeUrl, exchangeCode, fetchUser, GitHubAuthError, revokeToken } from "../services/github-auth.service.ts";
 
-/** OAuth 임시 쿠키 유효 시간 10분 (SECURITY 4.3) */
+/** OAuth 상태 쿠키 유효 시간 10분 (SECURITY 4.3) */
 const OAUTH_TTL_SECONDS = 600;
 
 interface OAuthTransaction {
@@ -45,7 +45,7 @@ async function login(ctx: Context): Promise<Response> {
 
 /**
  * GET /api/auth/callback (API_SPEC 5.3, SECURITY 4.4).
- * 성공이든 실패든 임시 쿠키를 지우고 관리자 화면으로 보낸다. 실패 원인은 응답에 넣지 않고 로그에만 남긴다.
+ * 성공이든 실패든 OAuth 상태 쿠키를 지우고 관리자 화면으로 보낸다. 실패 원인은 응답에 넣지 않고 로그에만 남긴다.
  */
 async function callback(ctx: Context): Promise<Response> {
   const auth = readAuthConfig(ctx.env);
@@ -101,8 +101,8 @@ async function me(ctx: Context): Promise<Response> {
   if (!session || !auth.adminIds.has(session.sub)) {
     return Response.json({ data: { authenticated: false, user: null, csrfToken: null, expiresAt: null } }, { headers: noStore });
   }
-  // 같은 출처 GET에는 브라우저가 Origin을 붙이지 않는다(DD-017로 관리자 화면이 같은 출처).
-  // 그때는 브라우저가 정하는 Sec-Fetch-Site(스크립트가 바꿀 수 없음)로 같은 출처임을 확인하고 화면 출처로 토큰을 만든다
+  // 동일 출처 GET에는 브라우저가 Origin을 붙이지 않는다(DD-017로 관리자 화면이 동일 출처).
+  // 그때는 브라우저가 정하는 Sec-Fetch-Site(스크립트가 바꿀 수 없음)로 동일 출처임을 확인하고 화면 출처로 토큰을 만든다
   const sameOrigin = ctx.request.headers.get("Sec-Fetch-Site") === "same-origin";
   const origin = ctx.request.headers.get("Origin") ?? (sameOrigin ? [...ctx.config.allowedOrigins][0] : null);
   const token = origin && ctx.config.allowedOrigins.has(origin) ? await csrfToken(auth.csrfKey, session, origin) : null;

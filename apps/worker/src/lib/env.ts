@@ -1,8 +1,8 @@
 import { decodeKey } from "./crypto.ts";
 
 /**
- * Worker 환경. 일반 설정은 wrangler.jsonc의 vars, 비밀값은 Secrets(로컬은 .dev.vars)에 둔다 (DEPLOYMENT 7장).
- * 비밀값은 Phase 6부터 쓰며, 그 전까지는 선택 값이다.
+ * Worker 환경. 일반 설정은 wrangler.jsonc의 vars, 시크릿은 Secrets(로컬은 .dev.vars)에 둔다 (DEPLOYMENT 7장).
+ * 시크릿은 Phase 6부터 쓰며, 그 전까지는 선택 값이다.
  */
 export interface Env {
   /** 허용 Origin (DEPLOYMENT 7.3). 여러 개면 쉼표로 구분. 예: "https://portfolio.example.com" */
@@ -26,7 +26,7 @@ export interface Env {
   GITHUB_REPOSITORY?: string;
   GITHUB_BRANCH?: string;
 
-  /** 배포한 커밋 SHA (배포 워크플로의 wrangler deploy --var). 비밀값이 아니다 */
+  /** 배포한 커밋 SHA (배포 워크플로의 wrangler deploy --var). 시크릿이 아니다 */
   COMMIT_SHA?: string;
 }
 
@@ -66,7 +66,7 @@ export interface AuthConfig {
   csrfKey: Uint8Array<ArrayBuffer>;
 }
 
-/** 인증용 설정. 비밀값이 없거나 형식이 틀리면 인증 경로만 500으로 실패한다 */
+/** 인증용 설정. 시크릿이 없거나 형식이 틀리면 인증 경로만 500으로 실패한다 */
 export function readAuthConfig(env: Env): AuthConfig {
   const missing = (["GITHUB_CLIENT_ID", "GITHUB_CLIENT_SECRET", "SESSION_SECRET", "OAUTH_TX_ENCRYPTION_KEY", "CSRF_SECRET"] as const).filter(
     (key) => !env[key],

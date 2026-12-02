@@ -1,5 +1,5 @@
 /**
- * 운영 비밀값 등록 (Phase 11, DEPLOYMENT 7.2). 값은 apps/worker/.dev.vars에서 변수명으로만 읽고,
+ * 운영 시크릿 등록 (Phase 11, DEPLOYMENT 7.2). 값은 apps/worker/.dev.vars에서 변수명으로만 읽고,
  * 명령줄 인자·화면·로그에 내지 않는다. 표준 입력으로 넘긴다 (docs/dev-log/2026-12-01-private-key-exposed-in-session.md).
  *
  *   node scripts/put-worker-secrets.ts worker   # Cloudflare 운영 Worker(env.production)의 Secrets
@@ -59,14 +59,14 @@ function pick(vars: Map<string, string>, names: string[]): void {
   }
 }
 
-/** 출력에 비밀값이 섞여 있으면 가린다 (자식 프로세스 오류 메시지용) */
+/** 출력에 시크릿이 섞여 있으면 가린다 (자식 프로세스 오류 메시지용) */
 function scrub(text: string, vars: Map<string, string>): string {
   let out = text;
   for (const value of vars.values()) if (value.length >= 6) out = out.split(value).join("[숨김]");
   return out;
 }
 
-/** stdin으로만 값을 넘긴다. 실패하면 비밀값을 가린 오류만 보인다 */
+/** stdin으로만 값을 넘긴다. 실패하면 시크릿을 가린 오류만 보인다 */
 function run(command: string, args: string[], input: string, cwd = ROOT, extraEnv: Record<string, string> = {}): boolean {
   const result = spawnSync(command, args, { cwd, input, encoding: "utf8", shell: process.platform === "win32", env: { ...process.env, ...extraEnv } });
   if (result.status !== 0) {

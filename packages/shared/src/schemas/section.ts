@@ -2,19 +2,19 @@ import { z } from "zod";
 import { idSchema, periodSchema, textSchema, urlSchema } from "./common.ts";
 
 /**
- * 홈 화면 구역 목록 sections.json (DD-021). 배열 순서가 화면 순서이고, 머리글 메뉴도 이 목록으로 만든다.
- * 첫 화면(이름·소개)은 구역이 아니라 맨 위에 고정이다(profile.json).
+ * 홈 화면 섹션 목록 sections.json (DD-021). 배열 순서가 화면 순서이고, 머리글 메뉴도 이 목록으로 만든다.
+ * 첫 화면(이름·소개)은 섹션이 아니라 맨 위에 고정이다(profile.json).
  *
  * - 하나만 둘 수 있는 종류: tech, projects, contact. 내용은 다른 데이터(옵션·프로젝트·프로필)에서 온다
- * - 여러 개 만들 수 있는 종류: timeline(기간 목록), text(글), links(링크 목록)
+ * - 여러 개 만들 수 있는 종류: timeline(타임라인), text(글), links(링크)
  * 새 종류는 코드(스키마 + 화면 컴포넌트)로 더한다. 자유 배치는 하지 않는다(디자인 일관성).
  */
-/** 모든 구역의 공통 필드. 필드 순서 = 저장 순서 (id, type, title, visible, 내용) */
+/** 모든 섹션의 공통 필드. 필드 순서 = 저장 순서 (id, type, title, visible, 내용) */
 const head = <T extends string>(type: T) => ({
   /** 화면 주소의 앵커(#id)이자 메뉴 연결. 저장 후 바꾸지 않는 것을 권장 */
   id: idSchema,
   type: z.literal(type),
-  /** 구역 제목이자 메뉴 이름 */
+  /** 섹션 제목이자 메뉴 이름 */
   title: textSchema.max(20),
   visible: z.boolean(),
 });

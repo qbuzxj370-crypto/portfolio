@@ -150,76 +150,53 @@ Cloudflare Workers 런타임에 Sharp를 포함하지 않는다.
 
 ## 5. 디렉터리 구조
 
+실제 구조 (2026-12-02). 처음 설계에 있던 `routes/projects.tsx`·`about.tsx`, `features/`, `services/`, `hooks/`, `experiences.json`, `scripts/validate-content.ts`는 만들지 않았거나 바뀌었다(한 화면 구조 DD-015, 관리자 화면 분리 DD-017, 홈 섹션 DD-021). 콘텐츠 검증은 별도 스크립트 없이 빌드(`loadContent`)가 한다.
+
 ```text
 portfolio/
 ├── apps/
-│   ├── web/
-│   │   ├── public/
-│   │   │   └── images/
+│   ├── web/                      공개 사이트 (GitHub Pages)
 │   │   ├── app/
-│   │   │   ├── components/
-│   │   │   │   ├── common/
-│   │   │   │   ├── layout/
-│   │   │   │   ├── project/
-│   │   │   │   └── ui/
-│   │   │   ├── routes/
-│   │   │   │   ├── home.tsx
-│   │   │   │   ├── projects.tsx
-│   │   │   │   └── about.tsx
-│   │   │   ├── features/
-│   │   │   │   ├── projects/
-│   │   │   │   └── admin/
-│   │   │   ├── services/
-│   │   │   ├── hooks/
-│   │   │   ├── styles/
+│   │   │   ├── components/       공통 화면 부품 (ProjectBrowser, ProjectCard, SiteHeader …)
+│   │   │   ├── lib/content.server.ts   콘텐츠 읽기·검증 (빌드 때만)
+│   │   │   ├── routes/           home.tsx, project.tsx, not-found.tsx
+│   │   │   ├── styles/app.css    토큰(@theme)과 공통 클래스(@layer components)
 │   │   │   ├── root.tsx
 │   │   │   └── routes.ts
-│   │   ├── src/
-│   │   │   └── content/
-│   │   │       ├── projects/
-│   │   │       ├── options/
-│   │   │       ├── profile.json
-│   │   │       └── experiences.json
+│   │   ├── src/content/          콘텐츠 원본 JSON
+│   │   │   ├── projects/*.json
+│   │   │   ├── options/          categories.json, tech-stack.json
+│   │   │   ├── profile.json
+│   │   │   └── sections.json
+│   │   ├── public/images/        이미지 원본 (파생 이미지는 빌드 때 generated/)
+│   │   ├── scripts/              images.ts, flatten-base.ts, not-found.ts, write-version.ts
+│   │   ├── e2e/                  Playwright E2E와 로컬 정적 서버
 │   │   ├── react-router.config.ts
-│   │   ├── vite.config.ts
-│   │   └── package.json
+│   │   └── playwright.config.ts
 │   │
-│   └── worker/
+│   ├── admin/                    관리자 화면 (React SPA, Worker가 /admin/으로 내보냄)
+│   │   └── src/                  App.tsx(해시 라우팅), ProjectList, ProjectEditor, OptionManager, Site, Architecture, api.ts
+│   │
+│   └── worker/                   관리자 API (Cloudflare Workers)
 │       ├── src/
-│       │   ├── routes/
-│       │   ├── middleware/
-│       │   ├── services/
-│       │   ├── lib/
+│       │   ├── routes/           auth, projects, options, images, site
+│       │   ├── services/         github-auth, github-app, repository, project, option, image, site
+│       │   ├── middleware/       cors, origin, authentication, security-headers
+│       │   ├── lib/              crypto, cookies, session, env, errors, validation
+│       │   ├── test/             모의 GitHub
 │       │   └── index.ts
-│       ├── wrangler.jsonc
-│       └── package.json
+│       ├── .dev.vars.example     로컬 변수 이름 (값은 .dev.vars, 커밋 안 함)
+│       └── wrangler.jsonc        최상위 = 로컬, env.production = 운영
 │
-├── packages/
-│   └── shared/
-│       ├── src/
-│       │   ├── schemas/
-│       │   └── types/
-│       └── package.json
-│
-├── scripts/
-│   ├── validate-content.ts
-│   └── generate-images.ts
-│
-├── docs/
-│   └── DEVELOPMENT.md
-│
+├── packages/shared/src/          schemas/(Zod), content.ts(파일 간 검증), derive.ts(계산 값)
+├── scripts/                      check-artifacts.ts, smoke-pages.ts, smoke-worker.ts, put-worker-secrets.ts
+├── docs/                         설계 문서, architecture/(다이어그램), dev-log/
 ├── .github/
-│   └── workflows/
-│       ├── deploy-web.yml
-│       └── deploy-worker.yml
-│
-├── package.json
-├── pnpm-workspace.yaml
-├── pnpm-lock.yaml
-├── tsconfig.base.json
-└── .gitignore
+│   ├── workflows/                ci.yml, deploy-web.yml, deploy-worker.yml
+│   └── dependabot.yml
+├── package.json, pnpm-workspace.yaml, pnpm-lock.yaml, tsconfig.base.json, biome.json
+└── .nvmrc
 ```
-
 ## 6. 코드 설계 원칙
 
 ### 6.1 책임 분리
@@ -242,15 +219,15 @@ portfolio/
 
 ### 6.3 컴포넌트 설계
 
-- 같은 종류의 UI(기술 스택 묶음, 프로젝트 카드 등)는 화면 개수와 관계없이 하나의 컴포넌트를 공유하고, 표시 내용은 props로 받는다.
+- 같은 종류의 UI(기술 스택 그룹, 프로젝트 카드 등)는 화면 개수와 관계없이 하나의 컴포넌트를 공유하고, 표시 내용은 props로 받는다.
 - 콘텐츠(문구, 목록, 이름표)는 콘텐츠 JSON에서 읽는다. 화면 코드에 콘텐츠를 직접 쓰지 않는다. 디자인 프로토타입에도 같은 원칙을 적용한다.
 - 개수, 사용 프로젝트 목록, 필터 항목처럼 콘텐츠에서 계산할 수 있는 값은 JSON에 저장하지 않고 빌드 시 계산한다.
 - 프로젝트 수가 늘어나는 것을 전제로 설계한다. 현재 개수가 적다는 이유로 목록·필터 기능을 생략하지 않는다.
 - 스타일은 한 곳에서 관리한다. 색·글자 크기·간격·모서리는 디자인 토큰(CSS 변수)으로 정의하고, 화면 코드에는 공통 클래스만 쓴다. 화면마다 개별 스타일(인라인 스타일, 임의 값)을 쓰지 않는다.
 - 선택됨·현재 위치는 클래스가 아니라 `aria-pressed`, `aria-current` 상태로 표시하고, 스타일시트가 그 상태에 강조색을 입힌다. 접근성 상태와 화면 표시가 어긋나지 않는다.
 - 머리글, 바닥글처럼 모든 화면에 반복되는 UI도 공유 컴포넌트로 둔다.
-- 같은 정보는 한 구역에만 둔다(DD-015). 새 구역을 더할 때 이미 다른 구역에 있는 정보인지 먼저 확인한다.
-- 정렬은 `.container` 하나의 왼쪽 선과 정해진 간격 토큰(구역 사이 72px, 구역 머리와 내용 32px, 그 안 24·16·8px)만 쓴다.
+- 같은 정보는 한 섹션에만 둔다(DD-015). 새 섹션을 더할 때 이미 다른 섹션에 있는 정보인지 먼저 확인한다.
+- 정렬은 `.container` 하나의 왼쪽 선과 정해진 간격 토큰(섹션 사이 72px, 섹션 머리와 내용 32px, 그 안 24·16·8px)만 쓴다.
 - 버튼 스포트라이트처럼 포인터를 따라가는 효과는 컴포넌트마다 처리하지 않고, 문서에 `pointermove` 리스너 하나를 두어 가장 가까운 `.btn`, `.chip`에 위치(CSS 변수 `--mx`, `--my`)를 넘긴다.
 - 단일 화면에서만 사용하는 컴포넌트는 해당 기능 내부에 배치한다.
 - UI 표현과 데이터 처리 로직을 분리한다.
@@ -338,7 +315,7 @@ pnpm build
 ### 9.1 공개 사이트
 
 - GitHub Actions를 통해 빌드한다.
-- 빌드 결과물을 GitHub Pages에 배포한다.
+- 빌드 산출물을 GitHub Pages에 배포한다.
 - 콘텐츠 변경 시 자동으로 재빌드한다.
 
 ### 9.2 Worker
@@ -361,13 +338,13 @@ GitHub Pages는 서버 측 라우팅을 제공하지 않는다.
 - 모든 관리자 API에서 서버 측 인증 및 권한 검증을 수행한다.
 - OAuth State 및 PKCE 임시 데이터는 AES-GCM 암호화된 단기 HttpOnly 쿠키로 관리한다.
 - 세션 쿠키는 Secure, HttpOnly, SameSite=Lax 속성을 적용한다.
-- 상태 변경 요청은 세션 결합 HMAC CSRF Token과 Origin 검증을 수행한다.
+- 상태 변경 요청은 세션 바인딩 HMAC CSRF Token과 Origin 검증을 수행한다.
 - 모든 저장소 변경은 Git Data API 기반 Commit으로 처리한다.
 - 쓰기 요청은 `If-Match`로 Repository HEAD를 검증하고 Reference는 `force=false`로 갱신한다.
 - OAuth state 검증 및 CSRF 방어를 적용한다.
 - 입력 데이터와 파일 경로를 검증한다.
 - GitHub API 호출 실패와 SHA 충돌을 처리한다.
-- 비밀값 및 인증 토큰을 로그에 기록하지 않는다.
+- 시크릿 및 인증 토큰을 로그에 기록하지 않는다.
 
 ## 11. 성능 및 접근성 기준
 

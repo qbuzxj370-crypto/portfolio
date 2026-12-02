@@ -12,7 +12,7 @@ export const profileSchema = z
     github: urlSchema.nullable(),
     notion: urlSchema.nullable(),
     resume: urlSchema.nullable(),
-    /** 직접 쓴 기술 글 모음(블로그 등). 없으면 연락 구역에서 숨긴다 */
+    /** 직접 쓴 기술 글 모음(블로그 등). 없으면 연락 섹션에서 숨긴다 */
     blog: urlSchema.nullable(),
   })
   .strict();

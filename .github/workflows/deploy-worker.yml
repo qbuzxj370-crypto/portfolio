@@ -1,8 +1,8 @@
 name: Deploy Worker
 
-# 관리자 API와 관리자 화면(같은 출처, DD-017)을 Cloudflare Workers 운영 환경에 배포한다 (DEPLOYMENT 6).
+# 관리자 API와 관리자 화면(동일 출처, DD-017)을 Cloudflare Workers 운영 환경에 배포한다 (DEPLOYMENT 6).
 # 검증(typecheck·lint·test·빌드·E2E)은 PR의 ci.yml이 맡고 브랜치 보호로 강제한다. 여기서는 다시 돌리지 않는다.
-# 비밀값은 Cloudflare Secrets에 있고(scripts/put-worker-secrets.ts) 이 워크플로는 읽지 않는다.
+# 시크릿은 Cloudflare Secrets에 있고(scripts/put-worker-secrets.ts) 이 워크플로는 읽지 않는다.
 on:
   push:
     branches:
@@ -57,7 +57,7 @@ jobs:
       - name: Check Build Artifacts
         run: pnpm check:artifacts admin
 
-      # COMMIT_SHA는 비밀값이 아니다. /api/health가 돌려주고 배포 후 확인이 비교한다
+      # COMMIT_SHA는 시크릿이 아니다. /api/health가 돌려주고 스모크 테스트가 비교한다
       - name: Deploy
         working-directory: apps/worker
         run: pnpm exec wrangler deploy --env production --var "COMMIT_SHA:${{ github.sha }}"

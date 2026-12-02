@@ -1,5 +1,5 @@
 /**
- * 옵션(성격, 기술 스택) 전체 교체 규칙 (API_SPEC 8장, DATA_MODEL 5.3~5.4).
+ * 옵션(카테고리, 기술 스택) 전체 교체 규칙 (API_SPEC 8장, DATA_MODEL 5.3~5.4).
  * 저장소 호출 없이 스냅샷과 요청만으로 바뀔 파일을 계산한다.
  */
 import { type OptionList, optionListSchema, type TechStackList, techStackListSchema } from "@portfolio/shared";
@@ -33,7 +33,7 @@ export function currentOptions(snapshot: Snapshot, type: OptionType): OptionList
 }
 
 /**
- * 전체 교체. 프로젝트가 참조하는 옵션은 삭제할 수 없고(비활성화는 가능), 기술 항목이 쓰는 묶음도 삭제할 수 없다.
+ * 전체 교체. 프로젝트가 참조하는 옵션은 삭제할 수 없고(비활성화는 가능), 기술 항목이 쓰는 그룹도 삭제할 수 없다.
  * 옵션 ID를 바꾸는 것은 "삭제 + 추가"라 참조 중이면 같은 이유로 거부된다.
  */
 export function planOptions(
@@ -44,7 +44,7 @@ export function planOptions(
   const projects = currentProjects(snapshot);
   const text = serializeOptions(data);
 
-  // 바뀐 스냅샷으로 전체 콘텐츠를 다시 검증한다: 프로젝트의 참조, 묶음 참조, ID·order 규칙
+  // 바뀐 스냅샷으로 전체 콘텐츠를 다시 검증한다: 프로젝트의 참조, 그룹 참조, ID·order 규칙
   const next: Snapshot = { ...snapshot, [type === "categories" ? "categories" : "techStack"]: text };
   try {
     validateWith(next, projects.map((p) => ({ file: p.id, data: p })));

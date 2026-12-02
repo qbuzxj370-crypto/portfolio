@@ -1,8 +1,8 @@
 /**
- * 관리자 API 호출. 화면과 API가 같은 출처라(DD-017) 쿠키는 자동으로 실린다.
+ * 관리자 API 호출. 화면과 API가 동일 출처라(DD-017) 쿠키는 자동으로 실린다.
  * CSRF 토큰은 /auth/me에서 받아 메모리에만 둔다 (SECURITY 6.2). 저장소에 쓰지 않는다.
  *
- * 조건부 쓰기의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
+ * 조건부 요청의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
  * 다음 쓰기의 If-Match로 보낸다. 쓰기 응답의 ETag는 새 커밋이라, 이미지 업로드 직후 프로젝트 저장도 바로 된다.
  */
 import type { OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
@@ -50,22 +50,22 @@ const MESSAGES: Record<string, string> = {
   "Invalid month.": "월을 고르세요",
   "End month must not precede start month.": "종료 월이 시작 월보다 앞섭니다",
   "URL must use HTTPS.": "https://로 시작해야 합니다",
-  "Duplicate category.": "같은 성격이 두 번 있습니다",
+  "Duplicate category.": "같은 카테고리가 두 번 있습니다",
   "Duplicate role.": "같은 역할이 두 번 있습니다",
   "Duplicate tech.": "같은 기술이 두 번 있습니다",
   "Invalid image path.": "이미지 경로가 올바르지 않습니다",
   "At most one node can be emphasized.": "강조는 하나만 할 수 있습니다",
   "teamSize must be null for personal projects.": "개인 프로젝트는 팀 인원을 비웁니다",
   "Invalid icon slug.": "아이콘은 Simple Icons slug(영문 소문자·숫자)입니다",
-  "Unknown group.": "묶음을 고르세요",
+  "Unknown group.": "그룹을 고르세요",
   "Option IDs must be unique.": "같은 ID가 두 번 있습니다",
   "Option orders must be unique.": "순서가 겹칩니다",
-  "Group IDs must be unique.": "같은 묶음 ID가 두 번 있습니다",
-  "Duplicate section ID.": "같은 구역 ID가 두 번 있습니다",
+  "Group IDs must be unique.": "같은 그룹 ID가 두 번 있습니다",
+  "Duplicate section ID.": "같은 섹션 ID가 두 번 있습니다",
   "Reserved section ID.": "쓸 수 없는 ID입니다(top)",
-  "Only one tech section is allowed.": "기술 구역은 하나만 둘 수 있습니다",
-  "Only one projects section is allowed.": "프로젝트 구역은 하나만 둘 수 있습니다",
-  "Only one contact section is allowed.": "연락 구역은 하나만 둘 수 있습니다",
+  "Only one tech section is allowed.": "기술 섹션은 하나만 둘 수 있습니다",
+  "Only one projects section is allowed.": "프로젝트 섹션은 하나만 둘 수 있습니다",
+  "Only one contact section is allowed.": "연락 섹션은 하나만 둘 수 있습니다",
 };
 export const translate = (message: string) => MESSAGES[message] ?? message;
 
@@ -101,7 +101,7 @@ export async function logout(): Promise<void> {
   csrf = null;
 }
 
-/** 로그인은 같은 창에서 이동한다. 임시 쿠키가 이 브라우저에만 있기 때문 (SECURITY 4.4) */
+/** 로그인은 같은 창에서 이동한다. OAuth 상태 쿠키가 이 브라우저에만 있기 때문 (SECURITY 4.4) */
 export const loginUrl = "/api/auth/login";
 
 export const listProjects = () => request<{ items: Project[] }>("GET", "/projects").then((data) => data.items);
@@ -123,7 +123,7 @@ export const getOptions = <T extends OptionType>(type: T) =>
   request<Options[T] & { type?: T }>("GET", `/options/${type}`).then(({ type: _type, ...data }) => data as Options[T]);
 export const putOptions = <T extends OptionType>(type: T, data: Options[T]) => request<{ updatedCount: number }>("PUT", `/options/${type}`, json(data));
 
-/** 프로필·홈 구역: 파일 전체 교체 (DD-021) */
+/** 프로필·홈 섹션: 파일 전체 교체 (DD-021) */
 export const getProfile = () => request<Profile>("GET", "/profile");
 export const putProfile = (profile: Profile) => request<unknown>("PUT", "/profile", json(profile));
 export const getSections = () => request<SectionList>("GET", "/sections");

@@ -10,7 +10,7 @@ export const optionItemSchema = z
   })
   .strict();
 
-/** categories.json: 프로젝트 "성격" (기술과 무관한 구분, DATA_MODEL 4.3) */
+/** categories.json: 프로젝트 "카테고리" (기술과 무관한 구분, DATA_MODEL 4.3) */
 export const optionListSchema = z
   .object({ items: z.array(optionItemSchema) })
   .strict()

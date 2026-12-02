@@ -22,8 +22,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 }
 
 /**
- * 한 화면: 맨 위 첫 화면(고정) → sections.json의 보이는 구역을 배열 순서대로 (DD-015, DD-021).
- * 구역 종류마다 화면 컴포넌트가 하나다. 새 종류는 스키마와 이 switch에 같이 더한다.
+ * 한 화면: 맨 위 첫 화면(고정) → sections.json의 보이는 섹션을 배열 순서대로 (DD-015, DD-021).
+ * 섹션 종류마다 화면 컴포넌트가 하나다. 새 종류는 스키마와 이 switch에 같이 더한다.
  */
 export default function Home({ loaderData }: Route.ComponentProps) {
   const { profile, sections, menu } = loaderData;
@@ -80,7 +80,7 @@ function Hero({ profile }: { profile: Profile }) {
   );
 }
 
-/** 구역 틀: id(메뉴 앵커)와 제목. 프로젝트 구역은 제목을 ProjectBrowser가 그린다 */
+/** 섹션 틀: id(메뉴 앵커)와 제목. 프로젝트 섹션은 제목을 ProjectBrowser가 그린다 */
 function Frame({ section, aside, children }: { section: Section; aside?: ReactNode; children: ReactNode }) {
   return (
     <section className="section" id={section.id} aria-labelledby={`${section.id}-title`}>

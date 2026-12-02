@@ -1,5 +1,5 @@
 /**
- * 사이트 단일 파일(프로필, 홈 구역 목록) 전체 교체 규칙 (DD-021, API_SPEC 8.3).
+ * 사이트 단일 파일(프로필, 홈 섹션 목록) 전체 교체 규칙 (DD-021, API_SPEC 8.3).
  * 옵션과 같은 방식: 바뀐 스냅샷으로 전체 콘텐츠를 다시 검증한 뒤 파일 하나를 바꾼다.
  */
 import { type Profile, profileSchema, type SectionList, sectionListSchema } from "@portfolio/shared";

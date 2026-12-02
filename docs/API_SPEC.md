@@ -24,16 +24,17 @@ API 구현은 `apps/worker`에서 담당하며, 프론트엔드는 정의된 요
 개발 환경:
 
 ```text
-http://localhost:8787/api
+http://localhost:8787/api          Worker 직접
+http://localhost:5174/api          관리자 개발 서버가 Worker로 전달 (관리자 화면은 이쪽을 쓴다)
 ```
 
-운영 환경:
+운영 환경 (DD-017, 관리자 화면과 동일 출처):
 
 ```text
-https://api.example.com/api
+https://portfolio-api.qbuzxj370.workers.dev/api
 ```
 
-`example.com`은 실제 사용자 지정 도메인으로 대체한다.
+사용자 도메인은 쓰지 않는다(DEPLOYMENT 2.3).
 
 ### 2.2 HTTP 규칙
 
@@ -59,15 +60,13 @@ Accept: application/json
 
 인증이 필요한 API는 세션 쿠키를 사용한다.
 
-프론트엔드 요청 예시:
+관리자 화면 요청 예시 (동일 출처라 상대 경로, 쿠키는 기본으로 실린다):
 
 ```ts
-const response = await fetch(
-  `${API_BASE_URL}/projects`,
-  {
-    credentials: "include"
-  }
-);
+const response = await fetch("/api/projects", {
+  credentials: "same-origin",
+  headers: { Accept: "application/json" },
+});
 ```
 
 세션 쿠키는 브라우저 JavaScript에서 접근할 수 없도록 HttpOnly 속성을 적용한다.
@@ -81,7 +80,7 @@ const response = await fetch(
 - CSRF 토큰 검증
 - 허용된 HTTP Method인지 확인
 
-CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 결합 HMAC Synchronizer Token이다. 같은 출처 요청처럼 `Origin` 헤더가 없으면 `Sec-Fetch-Site: same-origin`일 때만 발급한다 (SECURITY 6.2).
+CSRF 토큰은 `GET /auth/me` 응답으로 발급하는 세션 바인딩 HMAC Synchronizer Token이다. 동일 출처 요청처럼 `Origin` 헤더가 없으면 `Sec-Fetch-Site: same-origin`일 때만 발급한다 (SECURITY 6.2).
 
 관리자 프론트엔드는 변경 요청에 다음 헤더를 포함한다.
 
@@ -286,7 +285,7 @@ Location: https://github.com/login/oauth/authorize?...
 
 로그인 요청은 브라우저의 최상위 페이지 이동으로 수행한다.
 
-OAuth 임시 쿠키는 10분 후 만료되며 Callback 성공 또는 실패 후 만료 처리한다.
+OAuth 상태 쿠키는 10분 후 만료되며 Callback 성공 또는 실패 후 만료 처리한다.
 
 ### 5.3 GET `/auth/callback`
 
@@ -302,20 +301,20 @@ GET /api/auth/callback?code={authorization_code}&state={state}
 
 처리:
 
-1. 암호화된 OAuth 임시 쿠키 복호화
+1. 암호화된 OAuth 상태 쿠키 복호화
 2. State 및 만료 시각 검증
 3. Authorization Code와 PKCE Code Verifier 교환
 4. GitHub User 정보 조회
 5. GitHub User ID 기반 관리자 allowlist 검증
 6. 세션 생성
-7. 세션 쿠키 설정 및 OAuth 임시 쿠키 만료
+7. 세션 쿠키 설정 및 OAuth 상태 쿠키 만료
 8. 관리자 화면으로 Redirect
 
 성공 응답:
 
 ```http
 302 Found
-Location: https://portfolio.example.com/admin/
+Location: https://portfolio-api.qbuzxj370.workers.dev/admin/
 Set-Cookie: __Host-admin_session=...
 ```
 
@@ -330,15 +329,15 @@ Set-Cookie: __Host-admin_session=...
 
 ```http
 302 Found
-Location: https://portfolio.example.com/admin/#/login?error={code}
+Location: https://portfolio-api.qbuzxj370.workers.dev/admin/#/login?error={code}
 ```
 
 | `error` 값 | 상황 |
 |---|---|
-| `oauth_failed` | state 불일치, 임시 쿠키 만료·변조, Code 교환 실패, 사용자 정보 조회 실패 |
+| `oauth_failed` | state 불일치, OAuth 상태 쿠키 만료·변조, Code 교환 실패, 사용자 정보 조회 실패 |
 | `not_allowed` | allowlist 불일치 |
 
-Callback은 브라우저의 최상위 이동이므로 JSON 오류 대신 관리자 로그인 화면으로 Redirect한다. 세션 쿠키는 설정하지 않고 OAuth 임시 쿠키는 만료시킨다. 상세 원인은 응답에 노출하지 않고 `requestId`와 함께 로그에만 남긴다.
+Callback은 브라우저의 최상위 이동이므로 JSON 오류 대신 관리자 로그인 화면으로 Redirect한다. 세션 쿠키는 설정하지 않고 OAuth 상태 쿠키는 만료시킨다. 상세 원인은 응답에 노출하지 않고 `requestId`와 함께 로그에만 남긴다.
 
 allowlist에 없는 사용자는 관리자 세션을 발급받을 수 없다.
 
@@ -445,7 +444,7 @@ ETag: "repository-head-sha"
 
 정렬 순서는 `order` 오름차순이다.
 
-`ETag` 응답 Header의 Repository HEAD를 후속 변경 요청의 `If-Match`에 전달한다. Repository HEAD를 조건부 쓰기의 단일 기준으로 사용한다.
+`ETag` 응답 Header의 Repository HEAD를 후속 변경 요청의 `If-Match`에 전달한다. Repository HEAD를 조건부 요청의 단일 기준으로 사용한다.
 
 상태 코드:
 
@@ -516,9 +515,9 @@ ETag: "repository-head-sha"
 }
 ```
 
-구현(Phase 7)은 `meta`를 생략한다. GraphQL 한 번으로 전체 콘텐츠를 읽어 파일 SHA가 필요 없고, 조건부 쓰기는 `ETag`(Repository HEAD)만 쓰기 때문이다.
+구현(Phase 7)은 `meta`를 생략한다. GraphQL 한 번으로 전체 콘텐츠를 읽어 파일 SHA가 필요 없고, 조건부 요청은 `ETag`(Repository HEAD)만 쓰기 때문이다.
 
-`fileSha`는 서버 내부 진단 및 대상 파일 식별을 위한 메타데이터다. 조건부 쓰기에는 응답 Header의 `ETag`에 포함된 Repository HEAD만 사용한다. `headSha` 본문 필드는 `ETag`와 중복되므로 구현에서는 생략할 수 있다.
+`fileSha`는 서버 내부 진단 및 대상 파일 식별을 위한 메타데이터다. 조건부 요청에는 응답 Header의 `ETag`에 포함된 Repository HEAD만 사용한다. `headSha` 본문 필드는 `ETag`와 중복되므로 구현에서는 생략할 수 있다.
 
 상태 코드:
 
@@ -863,9 +862,9 @@ If-Match: "repository-head-sha"
 
 구현(Phase 8): 응답의 `meta`는 생략한다(6.2와 같은 이유). 요청 내용이 저장된 파일과 똑같으면 커밋하지 않고 422를 돌려준다. 기술 항목의 `icon` slug가 `simple-icons`에 있는지는 Worker가 확인하지 않고 배포 빌드에서 확인한다(Worker에 아이콘 패키지 전체를 넣지 않기 위해).
 
-옵션 ID는 변경할 수 없다. 프로젝트에서 참조 중인 옵션은 `active: false`로 비활성화할 수 있지만 삭제할 수 없다. `tech-stack`에서 기술 항목이 참조하는 묶음은 삭제할 수 없으며, 위반 시 `422`를 반환한다.
+옵션 ID는 변경할 수 없다. 프로젝트에서 참조 중인 옵션은 `active: false`로 비활성화할 수 있지만 삭제할 수 없다. `tech-stack`에서 기술 항목이 참조하는 그룹은 삭제할 수 없으며, 위반 시 `422`를 반환한다.
 
-### 8.3 프로필·홈 구역 (DD-021)
+### 8.3 프로필·홈 섹션 (DD-021)
 
 <badge color="success">인증 필요</badge>
 
@@ -971,7 +970,7 @@ Worker는 GitHub App JWT로 Installation Access Token을 발급받아 필요한 
 
 ## 11. 동시 수정 및 충돌 처리
 
-### 11.1 Repository HEAD 기반 조건부 쓰기
+### 11.1 Repository HEAD 기반 조건부 요청
 
 모든 쓰기 요청은 `If-Match` 헤더에 조회 시점의 Repository HEAD SHA를 ETag 형식으로 전달한다.
 
@@ -1006,7 +1005,7 @@ GET `/projects`, GET `/projects/:id`, GET `/options/:type` 응답은 현재 Repo
 5. 기준 Commit을 Parent로 하는 새 Commit 생성
 6. Branch Reference 갱신 (`force=false`)
 
-파일 SHA는 서버 내부에서 대상 파일의 존재와 변경 내용을 확인하는 데 사용할 수 있지만, API의 조건부 쓰기 기준은 Repository HEAD로 통일한다.
+파일 SHA는 서버 내부에서 대상 파일의 존재와 변경 내용을 확인하는 데 사용할 수 있지만, API의 조건부 요청 기준은 Repository HEAD로 통일한다.
 
 ### 11.3 경쟁 상태 및 충돌
 
@@ -1094,7 +1093,7 @@ GitHub 파일 경로는 Worker에서 결정한다.
 - 임의 저장소 경로
 - 허용되지 않은 파일 확장자
 
-### 13.3 비밀값 보호
+### 13.3 시크릿 보호
 
 다음 정보는 응답 및 로그에 기록하지 않는다.
 

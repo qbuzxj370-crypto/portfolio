@@ -4,7 +4,7 @@ import { decodeKey } from "../lib/crypto.ts";
 import { issueSession } from "../lib/session.ts";
 import { ADMIN, API, authed, env, fileOf, githubWrites, orderOf, project, repo, SITE, useFakeGitHub } from "../test/fake-github.ts";
 
-/** 프로젝트 API 테스트. GitHub는 test/fake-github.ts의 가짜 저장소 */
+/** 프로젝트 API 테스트. GitHub는 test/fake-github.ts의 모의 저장소 */
 useFakeGitHub();
 
 describe("조회", () => {

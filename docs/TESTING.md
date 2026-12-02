@@ -56,15 +56,15 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 - 테스트 코드도 운영 코드와 동일한 품질 기준을 적용한다.
 - 테스트 실패를 무시하거나 임의로 비활성화하지 않는다.
 
-### 2.4 위험 대응표 (DD-020)
+### 2.4 위험-테스트 추적성 매트릭스 (DD-020)
 
-테스트는 개수가 아니라 막는 위험으로 관리한다. 새 위험이 생기면 이 표에 줄을 더하고, 가장 싸고 확정적으로 잡는 계층에 테스트를 둔다. 상태: ✅ 있음, ⏸ 보류.
+테스트는 개수가 아니라 막는 위험으로 관리한다. 새 위험이 생기면 이 표에 줄을 더하고, 비용이 가장 낮고 결과가 확정적인 계층에 테스트를 둔다. 상태: ✅ 있음, ⏸ 보류.
 
 | 위험 | 막는 테스트 | 위치 | 상태 |
 |---|---|---|---|
-| 인증 없이·관리자 목록 밖 계정이 쓰기 | 세션 없음 401, allowlist 제외, 위조·만료 세션 | Worker `auth.routes.test.ts`, `projects.routes.test.ts` | ✅ |
-| OAuth 로그인 가로채기 | PKCE S256과 state 발급, 임시 쿠키 만료(10분) | Worker `auth.routes.test.ts` | ✅ |
-| 〃 | state 불일치(다른 시도의 임시 쿠키 재사용 포함), 임시 쿠키 없음, 임시 쿠키 변조 | 〃 | ✅ |
+| 인증 없이·허용 목록 밖 계정이 쓰기 | 세션 없음 401, allowlist 제외, 위조·만료 세션 | Worker `auth.routes.test.ts`, `projects.routes.test.ts` | ✅ |
+| OAuth 로그인 가로채기 | PKCE S256과 state 발급, OAuth 상태 쿠키 만료(10분) | Worker `auth.routes.test.ts` | ✅ |
+| 〃 | state 불일치(다른 시도의 OAuth 상태 쿠키 재사용 포함), OAuth 상태 쿠키 없음, OAuth 상태 쿠키 변조 | 〃 | ✅ |
 | 쿠키 속성 약화 | `__Host-`, `Secure`, `HttpOnly`, `SameSite=Lax` | 〃 | ✅ |
 | CSRF·다른 출처의 쓰기 | 토큰 없음·다른 세션 토큰 거부, Origin 허용 목록, `null`, `cross-site`, Referer 대체 | Worker `index.test.ts`, `auth.routes.test.ts` | ✅ |
 | 경로 조작으로 다른 파일 접근 | 업로드 `projectId`의 `../` | Worker `options-images.routes.test.ts` | ✅ |
@@ -74,22 +74,22 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | 다른 곳의 변경을 덮어씀 | If-Match 없음 428·다름 412, ref 경쟁 409, 커밋 없음 | Worker `projects.routes.test.ts` | ✅ |
 | 화면이 거부를 성공으로 오인 | 412·409·401·422를 실패로, 쓰기에 CSRF·If-Match 실림, 쓰기 응답 ETag를 다음 쓰기에 | 관리자 `api.test.ts` | ✅ |
 | 충돌 뒤 자동 덮어쓰기 | 412 뒤 다시 저장해도 예전 HEAD를 보냄(다시 412), 최신 조회 뒤에만 새 HEAD | 관리자 `api.test.ts` | ✅ |
-| 참조가 깨진 콘텐츠 저장·배포 | 스키마, 없는 성격·기술, 쓰이는 옵션 삭제, order 연속성 | shared `content.test.ts`, Worker 옵션 테스트, 빌드 | ✅ |
+| 참조가 깨진 콘텐츠 저장·배포 | 스키마, 없는 카테고리·기술, 쓰이는 옵션 삭제, order 연속성 | shared `content.test.ts`, Worker 옵션 테스트, 빌드 | ✅ |
 | 악성·과대 이미지 | 시그니처, MIME 불일치 415, 2MB 초과 413, SVG 거부 | Worker 이미지 테스트, `images.test.ts` | ✅ |
 | GitHub 오류 원인 노출 | 502이고 응답에 원인 없음 | Worker `projects.routes.test.ts` | ✅ |
-| 잘못된 홈 구역 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 구역 스키마, 프로필·구역 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
-| 구역 내용이 화면에서 실행 | 홈의 모든 구역 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
+| 잘못된 홈 섹션 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 섹션 스키마, 프로필·섹션 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
+| 섹션 내용이 화면에서 실행 | 홈의 모든 섹션 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
 | 다이어그램 원본과 그림 불일치 | 원본 라벨이 그림에 모두 있음 | 관리자 `architecture.test.ts` | ✅ |
 | 관리자·Worker가 빌드되지 않음 | CI에서 관리자 빌드, `wrangler deploy --dry-run` | `ci.yml` | ✅ |
-| 프로젝트 페이지 누락, 하위 경로의 깨진 참조 | 프로젝트마다 HTML, HTML·CSS가 참조하는 로컬 파일이 하위 경로에서 존재 | 빌드 결과물 검사 스크립트 | ✅ |
-| 번들 속 비밀값 | 공개·관리자·Worker 번들에서 키·토큰 형식 검색 (+ GitHub Secret Scanning) | 〃 | ✅ |
-| 배포 실패·예전 캐시·실제 주소 404 | `version.json` 커밋 = 배포 커밋(재시도), 첫 화면·에셋·상세 200 | `deploy-web.yml` 배포 후 확인 | ✅ |
+| 프로젝트 페이지 누락, 기본 경로의 깨진 참조 | 프로젝트마다 HTML, HTML·CSS가 참조하는 로컬 파일이 기본 경로에서 존재 | 빌드 산출물 검사 스크립트 | ✅ |
+| 번들 속 시크릿 | 공개·관리자·Worker 번들에서 키·토큰 형식 검색 (+ GitHub Secret Scanning) | 〃 | ✅ |
+| 배포 실패·예전 캐시·실제 주소 404 | `version.json` 커밋 = 배포 커밋(재시도), 첫 화면·에셋·상세 200 | `deploy-web.yml` 스모크 테스트 | ✅ |
 | 공개 화면 동작·모바일·접근성 회귀 | 홈, 필터, 상세, 모바일 페이지 가로 넘침, axe(홈·상세·404) | Playwright(Chromium) | ✅ |
-| 깨진 링크로 온 방문자가 막힘 | 없는 주소는 상태 404 + 사이트 모양의 안내(스타일, 스크립트 없음), 홈으로 이동. `404.html` 존재는 결과물 검사 | Playwright, `check-artifacts.ts` | ✅ |
+| 깨진 링크로 온 방문자가 막힘 | 없는 주소는 상태 404 + 사이트 모양의 안내(스타일, 스크립트 없음), 홈으로 이동. `404.html` 존재는 산출물 검사 | Playwright, `check-artifacts.ts` | ✅ |
 | 관리자 입력 유실·중복 저장 | 실패 시 입력 유지, 저장 중 재요청 막기 | React Testing Library | ⏸ 문제가 생기면 |
 | 느린 첫 화면 | LCP·CLS·TBT 기준선(측정 조건 함께) | Lighthouse 수동 1회 | ⏸ Phase 11 뒤 |
 
-자동 테스트가 보지 않는 것: 실제 GitHub OAuth·저장소 쓰기(샌드박스 브랜치에서 수동), 키보드·화면 낭독기 경험(수동 점검 후 dev-log).
+자동 테스트가 보지 않는 것: 실제 GitHub OAuth·저장소 쓰기(샌드박스 브랜치에서 수동), 키보드·스크린 리더 경험(수동 점검 후 dev-log).
 
 ## 3. 테스트 도구
 
@@ -105,92 +105,46 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | Build Test | Vite | 정적 빌드 검증 |
 | Worker Test | Cloudflare Vitest Integration | Worker 런타임 검증 |
 
-현재(Phase 5) Worker 테스트는 Vitest만 쓴다. 요청 처리 함수가 `Request → Response` 순수 함수이고 Cloudflare 바인딩(KV 등)을 쓰지 않아 Node의 fetch API로 충분하다. 바인딩이나 Workers 전용 API를 쓰게 되면 Cloudflare Vitest Integration으로 옮긴다.
+Worker 테스트는 Vitest만 쓴다(2026-12-02 기준). 요청 처리 함수가 `Request → Response` 순수 함수이고 Cloudflare 바인딩(KV 등)을 쓰지 않아 Node의 fetch API로 충분하다. 바인딩이나 Workers 전용 API를 쓰게 되면 Cloudflare Vitest Integration으로 옮긴다.
 
 실제 설치 시 각 도구의 최신 GA 버전과 React, Vite, Cloudflare Workers 간 호환성을 확인한다.
 
 ### 3.2 테스트 명령
 
-프로젝트 루트에서 다음 명령을 제공한다.
+프로젝트 루트에서 쓰는 명령 (2026-12-02 실제):
 
 ```bash
-# 전체 테스트
-pnpm test
-
-# 단위 테스트
-pnpm test:unit
-
-# 통합 테스트
-pnpm test:integration
-
-# API 테스트
-pnpm test:api
-
-# E2E 테스트 (공개 사이트. 같은 BASE_PATH로 pnpm build 한 뒤)
-pnpm test:e2e
-
-# 빌드 결과물 검사 (웹·관리자·Worker 빌드 뒤)
-pnpm check:artifacts
-
-# 타입 검사
+pnpm check            # 타입 검사 + 린트 + 테스트. 모든 PR의 필수 상태 검사 (CI check)
+pnpm test             # 패키지별 Vitest: 단위·통합·API 테스트를 함께 (shared, worker, admin, web)
 pnpm typecheck
+pnpm lint             # Biome
 
-# 정적 분석
-pnpm lint
+pnpm build            # 공개 사이트 빌드. 콘텐츠·이미지 검증 포함 (실패하면 빌드 중단)
+pnpm build:admin
+pnpm build:worker     # wrangler deploy --dry-run (운영 설정)
 
-# 콘텐츠 검증
-pnpm validate:content
-
-# 빌드
-pnpm build
-
-# 테스트 커버리지
-pnpm test:coverage
+pnpm check:artifacts  # 빌드 산출물 검사 (위 세 빌드 뒤)
+pnpm test:e2e         # 공개 사이트 E2E + axe (같은 BASE_PATH로 pnpm build 한 뒤)
 ```
 
-각 명령은 실제 Workspace 및 패키지 구조에 맞게 구현한다. 현재 있는 명령: `test`, `test:e2e`, `typecheck`, `lint`, `build`, `build:admin`, `build:worker`, `check:artifacts`. 단위·통합·API 테스트는 패키지별 Vitest(`pnpm test`)로 함께 돈다.
+처음 계획한 `test:unit`·`test:integration`·`test:api`·`validate:content`·`test:coverage`는 따로 두지 않았다. 계층별 테스트는 `pnpm test` 하나로 돌고(TESTING 2.4의 추적성 매트릭스가 계층을 나눈다), 콘텐츠 검증은 빌드가 한다. 커버리지 지표는 아직 쓰지 않는다(14장).
 
 ## 4. 테스트 디렉터리 구조
 
-```text
-portfolio/
-├── apps/
-│   ├── web/
-│   │   ├── src/
-│   │   └── tests/
-│   │       ├── unit/
-│   │       ├── components/
-│   │       └── e2e/
-│   │
-│   └── worker/
-│       ├── src/
-│       └── tests/
-│           ├── unit/
-│           ├── integration/
-│           └── api/
-│
-├── packages/
-│   └── shared/
-│       ├── src/
-│       └── tests/
-│
-└── scripts/
-    └── tests/
-        ├── content/
-        ├── build/
-        └── deployment/
-```
-
-테스트 파일은 대상 모듈과 가까운 위치에 배치하거나 각 패키지의 `tests/` 디렉터리에 배치한다.
-
-테스트 파일 이름은 다음 규칙을 사용한다.
+테스트는 대상 모듈 옆에 둔다(별도 `tests/` 디렉터리 없음). 2026-12-02 실제 위치:
 
 ```text
-*.test.ts
-*.test.tsx
-*.spec.ts
-*.spec.tsx
+packages/shared/src/content.test.ts          스키마·파일 간 검증·계산 값·섹션 규칙
+apps/worker/src/index.test.ts                라우팅·CORS·Origin·입력 검증·보안 헤더
+apps/worker/src/routes/*.routes.test.ts      인증·프로젝트·옵션·이미지·사이트 API (모의 GitHub: src/test/fake-github.ts)
+apps/admin/src/*.test.ts                     API 경계(모의 fetch), 폼 상태 변환, 다이어그램 원본·그림 일치
+apps/web/app/render-safety.test.tsx          저장된 문자열의 렌더링 이스케이프
+apps/web/scripts/images.test.ts              이미지 검증·변환
+apps/web/e2e/*.e2e.ts                        공개 사이트 E2E (Playwright)
+scripts/check-artifacts.ts, smoke-*.ts       빌드 산출물 검사, 스모크 테스트 (CI·배포 워크플로가 실행)
 ```
+
+이름 규칙: Vitest는 `*.test.ts(x)`, Playwright는 `*.e2e.ts`(Vitest가 잡지 않게).
 
 ## 5. Unit Test
 
@@ -243,7 +197,7 @@ portfolio/
 - Order 정수 여부
 - ID 중복 여부
 - Order 중복 여부
-- 기술 스택 항목의 묶음(`group`) 참조 존재 여부, 묶음 ID 중복 여부
+- 기술 스택 항목의 그룹(`group`) 참조 존재 여부, 그룹 ID 중복 여부
 - 기술 스택 `icon` slug의 형식과 `simple-icons` 패키지 내 존재 여부, null일 때 이니셜 표시
 - 프로젝트 `diagram`의 노드 수(2~6), 강조 노드 1개 이하
 
@@ -389,7 +343,7 @@ Commit 요청 Timeout은 실제 Commit이 생성되었는지 먼저 확인한다
 - 비인증 상태
 - 잘못된 OAuth State
 - 만료된 OAuth 요청
-- 위조 또는 변조된 OAuth 임시 쿠키
+- 위조 또는 변조된 OAuth 상태 쿠키
 - AES-GCM 인증 태그 검증 실패
 - 잘못된 PKCE
 - allowlist 미등록 계정
@@ -553,10 +507,10 @@ javascript:alert(1)
 
 ### 8.5 Secrets
 
-- 브라우저 번들에 비밀값 미포함
+- 브라우저 번들에 시크릿 미포함
 - API 응답에 토큰 미포함
 - Worker 로그에 토큰 미포함
-- GitHub Actions 로그에 비밀값 미노출
+- GitHub Actions 로그에 시크릿 미노출
 - `.dev.vars` Git 추적 제외
 - 운영 Secrets와 Preview Secrets 분리
 
@@ -666,9 +620,9 @@ javascript:alert(1)
 
 ### 10.4 Build Artifact 검증
 
-빌드 결과물에서 다음을 확인한다.
+빌드 산출물에서 다음을 확인한다.
 
-- 비밀값 미포함
+- 시크릿 미포함
 - `.env` 파일 미포함
 - `.dev.vars` 미포함
 - 테스트 코드 미포함
@@ -773,7 +727,7 @@ Pull Request에서 다음 작업을 수행한다.
 8. Web Build
 9. Worker Build
 
-모든 필수 검사가 성공해야 Merge를 허용한다.
+모든 필수 상태 검사가 성공해야 Merge를 허용한다.
 
 ### 13.2 Main Branch
 
@@ -845,7 +799,7 @@ Web과 Worker는 변경 경로에 따라 독립적으로 배포할 수 있다.
 
 - 인증 및 인가 테스트 통과
 - CSRF 및 CORS 테스트 통과
-- 비밀값 노출 테스트 통과
+- 시크릿 노출 테스트 통과
 - 입력값 검증 테스트 통과
 - Path Traversal 및 XSS 테스트 통과
 
@@ -877,7 +831,7 @@ Web과 Worker는 변경 경로에 따라 독립적으로 배포할 수 있다.
 - 인증·인가·CSRF·CORS는 독립적인 보안 테스트 수행
 - 콘텐츠 JSON 및 이미지 검증을 빌드 필수 단계로 지정
 - Pull Request에서 테스트 및 빌드 검증
-- 필수 검사 실패 시 배포 금지
+- 필수 상태 검사 실패 시 배포 금지
 - 커버리지는 품질 지표 중 하나로 사용
 
 ## 17. 구현 전 검증 사항

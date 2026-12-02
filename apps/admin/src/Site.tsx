@@ -16,8 +16,8 @@ import {
 import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction } from "./ui";
 
 /**
- * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락)와 홈 구역 목록 (DD-021).
- * 둘 다 파일 전체를 한 번에 저장한다. 구역 순서는 화면 위치로 정한다.
+ * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락)와 홈 섹션 목록 (DD-021).
+ * 둘 다 파일 전체를 한 번에 저장한다. 섹션 순서는 화면 위치로 정한다.
  */
 export function Site() {
   return (
@@ -88,7 +88,7 @@ function ProfileEditor() {
       <h2 className="fieldset__legend" id="profile-title">
         내 정보
       </h2>
-      <p className="field__hint">맨 위 첫 화면과 연락 구역에 보입니다.</p>
+      <p className="field__hint">맨 위 첫 화면과 연락 섹션에 보입니다.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
       <div className="form-grid">
         {PROFILE_FIELDS.filter((f) => !f.area).map((f) => (
@@ -160,7 +160,7 @@ function SectionsEditor() {
   }, []);
   useEffect(load, [load]);
 
-  if (loadError) return <p className="t-small">홈 구역을 불러오지 못했습니다.</p>;
+  if (loadError) return <p className="t-small">홈 섹션을 불러오지 못했습니다.</p>;
   if (!drafts) return <p className="t-muted">불러오는 중…</p>;
 
   const body = fromSectionsDraft(drafts);
@@ -170,7 +170,7 @@ function SectionsEditor() {
   const labelOf = (path: string) => {
     const [, index, ...rest] = path.split(".");
     const d = index === undefined ? undefined : drafts[Number(index)];
-    return d ? `${d.title || SECTION_TYPE_LABELS[d.type]} 구역${rest.length ? ` ${rest.join(".")}` : ""}` : path;
+    return d ? `${d.title || SECTION_TYPE_LABELS[d.type]} 섹션${rest.length ? ` ${rest.join(".")}` : ""}` : path;
   };
 
   const submit = () => {
@@ -181,7 +181,7 @@ function SectionsEditor() {
       await putSections(parsed.data).catch(keepFields(setFields));
       setSaved(JSON.stringify(body));
       setDrafts(drafts.map((d) => ({ ...d, saved: true })));
-    }, "홈 구역을 저장했습니다.");
+    }, "홈 섹션을 저장했습니다.");
   };
 
   const add = (type: SectionDraft["type"]) => {
@@ -193,9 +193,9 @@ function SectionsEditor() {
   return (
     <section className="fieldset" aria-labelledby="sections-title">
       <h2 className="fieldset__legend" id="sections-title">
-        홈 구역
+        홈 섹션
       </h2>
-      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 끌어서 놓거나 ↑↓로 옮기세요.</p>
+      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 드래그 앤 드롭하거나 ↑↓로 옮기세요.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
 
       <ol className="rows">
@@ -217,10 +217,10 @@ function SectionsEditor() {
             <span className="stack row__main">
               <span className="cluster">
                 <span className="tag">{SECTION_TYPE_LABELS[d.type]}</span>
-                <input className="input" aria-label={`${SECTION_TYPE_LABELS[d.type]} 구역 제목`} value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
+                <input className="input" aria-label={`${SECTION_TYPE_LABELS[d.type]} 섹션 제목`} value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
                 <label className="check">
                   <input type="checkbox" checked={d.visible} onChange={(e) => update(i, { visible: e.target.checked })} />
-                  보이기
+                  표시
                 </label>
               </span>
               <span className="cluster">
@@ -242,7 +242,7 @@ function SectionsEditor() {
                 type="button"
                 className="chip"
                 onClick={() => {
-                  if (window.confirm(`"${d.title}" 구역을 목록에서 뺄까요? 저장해야 반영됩니다.`)) setDrafts(drafts.filter((_, j) => j !== i));
+                  if (window.confirm(`"${d.title}" 섹션을 목록에서 뺄까요? 저장해야 반영됩니다.`)) setDrafts(drafts.filter((_, j) => j !== i));
                 }}
               >
                 빼기
@@ -253,7 +253,7 @@ function SectionsEditor() {
       </ol>
 
       <div className="stack">
-        <span className="field__label">구역 추가</span>
+        <span className="field__label">섹션 추가</span>
         <div className="cluster">
           {REPEATABLE_SECTION_TYPES.map((type) => (
             <button key={type} type="button" className="chip" onClick={() => add(type)}>
@@ -271,7 +271,7 @@ function SectionsEditor() {
 
       <div className="savebar cluster">
         <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
-          홈 구역 저장
+          홈 섹션 저장
         </button>
         {dirty && (
           <button type="button" className="btn" disabled={action.busy} onClick={load}>

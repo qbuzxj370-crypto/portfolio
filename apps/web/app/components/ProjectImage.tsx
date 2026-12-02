@@ -1,6 +1,6 @@
 import type { ImageInfo } from "../lib/content.server";
 
-/** 콘텐츠의 이미지 경로(/images/...)는 사이트 루트 기준이다. 하위 경로 배포에서는 앞에 기준 경로를 붙인다 */
+/** 콘텐츠의 이미지 경로(/images/...)는 사이트 루트 기준이다. 기본 경로 배포에서는 앞에 기준 경로를 붙인다 */
 const withBase = (path: string) => `${import.meta.env.BASE_URL}${path.replace(/^\//, "")}`;
 
 /** 파생 이미지 경로: /images/projects/a.png → /images/projects/generated/a-480.webp */

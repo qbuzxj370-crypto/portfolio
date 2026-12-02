@@ -1,13 +1,13 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 
-/** 메뉴 항목. 보이는 구역마다 하나, 이름 = 구역 제목 (DD-015, DD-021) */
+/** 메뉴 항목. 보이는 섹션마다 하나, 이름 = 섹션 제목 (DD-015, DD-021) */
 export interface MenuItem {
   id: string;
   label: string;
 }
 
-/** 화면 세로 가운데를 지나는 구역을 현재 구역으로 본다 */
+/** 화면 세로 가운데를 지나는 섹션을 현재 섹션으로 본다 */
 function useCurrentSection(enabled: boolean, ids: string): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
@@ -32,9 +32,9 @@ function useCurrentSection(enabled: boolean, ids: string): string | null {
 interface Props {
   name: string;
   menu: MenuItem[];
-  /** Home이면 같은 화면 안 이동, 아니면 Home의 구역으로 이동 */
+  /** Home이면 같은 화면 안 이동, 아니면 Home의 섹션으로 이동 */
   onHome: boolean;
-  /** Home이 아닐 때 표시할 현재 구역 (예: 프로젝트 상세 → projects) */
+  /** Home이 아닐 때 표시할 현재 섹션 (예: 프로젝트 상세 → projects) */
   current?: string;
 }
 

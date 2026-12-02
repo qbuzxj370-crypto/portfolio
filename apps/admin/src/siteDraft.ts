@@ -39,7 +39,7 @@ export interface LinkItemDraft {
   description: string;
 }
 
-/** 구역 하나의 입력 상태. 종류와 상관없이 같은 모양이고, 저장할 때 종류에 맞는 필드만 쓴다 */
+/** 섹션 하나의 입력 상태. 종류와 상관없이 같은 모양이고, 저장할 때 종류에 맞는 필드만 쓴다 */
 export interface SectionDraft {
   id: string;
   type: SectionType;
@@ -48,7 +48,7 @@ export interface SectionDraft {
   items: TimelineItemDraft[];
   paragraphs: string[];
   links: LinkItemDraft[];
-  /** 저장소에 이미 있던 구역 (ID를 바꾸지 못하게) */
+  /** 저장소에 이미 있던 섹션 (ID를 바꾸지 못하게) */
   saved: boolean;
 }
 
@@ -56,9 +56,9 @@ export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
   tech: "기술",
   projects: "프로젝트",
   contact: "연락",
-  timeline: "기간 목록",
-  text: "글",
-  links: "링크 목록",
+  timeline: "타임라인",
+  text: "텍스트",
+  links: "링크",
 };
 
 export function toSectionDraft(s: Section): SectionDraft {

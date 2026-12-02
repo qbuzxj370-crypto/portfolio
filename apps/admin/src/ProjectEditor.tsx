@@ -12,7 +12,7 @@ const LABELS: Record<string, string> = {
   period: "기간",
   type: "유형",
   teamSize: "팀 인원",
-  categories: "성격",
+  categories: "카테고리",
   role: "역할",
   techStack: "기술",
   highlights: "핵심 구현",
@@ -28,7 +28,7 @@ const LABELS: Record<string, string> = {
   "links.notion": "Notion 링크",
   "period.end": "종료 월",
 };
-/** 반복 묶음 안의 칸 이름 */
+/** 반복 그룹 안의 칸 이름 */
 const SUB_LABELS: Record<string, string> = {
   choice: "고른 것",
   alternatives: "검토한 대안",
@@ -204,7 +204,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
 
       <fieldset className="fieldset">
         <legend className="fieldset__legend">분류</legend>
-        <Checks legend="성격" options={loaded.categories} picked={draft.categories} error={errorAt(errors, "categories")} onChange={(v) => set("categories", v)} />
+        <Checks legend="카테고리" options={loaded.categories} picked={draft.categories} error={errorAt(errors, "categories")} onChange={(v) => set("categories", v)} />
         {[...loaded.tech.groups]
           .sort((a, b) => a.order - b.order)
           .map((group) => (
@@ -384,7 +384,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
   );
 }
 
-/** 체크박스 묶음. 비활성 옵션은 이미 고른 경우에만 보인다 */
+/** 체크박스 그룹. 비활성 옵션은 이미 고른 경우에만 보인다 */
 function Checks({
   legend,
   options,

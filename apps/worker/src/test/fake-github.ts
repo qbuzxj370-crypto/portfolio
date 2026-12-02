@@ -6,8 +6,8 @@ import { csrfToken, issueSession } from "../lib/session.ts";
 import { clearTokenCache } from "../services/github-app.service.ts";
 
 /**
- * 관리자 API 테스트 공용: GitHub를 메모리 속 가짜 저장소로 흉내 낸다.
- * GraphQL 읽기, Git Data API(blob·commit·tree·ref), 설치 토큰 발급.
+ * 관리자 API 테스트 공용: GitHub를 메모리 속 모의 저장소로 흉내 낸다.
+ * GraphQL 읽기, Git Data API(blob·commit·tree·ref), 설치 액세스 토큰 발급.
  * 테스트 파일에서 useFakeGitHub()를 한 번 부르면 beforeAll/beforeEach가 등록된다.
  */
 export const SITE = "http://localhost:5173";
@@ -66,7 +66,7 @@ export const project = (id: string, order: number, extra: Record<string, unknown
   ...extra,
 });
 
-/** 가짜 저장소: 경로 → 내용, HEAD, 커밋 기록 */
+/** 모의 저장소: 경로 → 내용, HEAD, 커밋 기록 */
 export interface FakeRepo {
   files: Map<string, string>;
   head: string;

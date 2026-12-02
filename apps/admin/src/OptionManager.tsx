@@ -10,7 +10,7 @@ import { ErrorSummary, issuesToFields, MoveButtons, move, Status, useAction } fr
 export function OptionManager() {
   return (
     <div className="stack stack--lg">
-      <Section type="categories" title="성격" />
+      <Section type="categories" title="카테고리" />
       <Section type="tech-stack" title="기술" />
     </div>
   );
@@ -60,7 +60,7 @@ const toBody = (type: OptionType, state: State) => {
 };
 
 /** "items.4.id" → "항목 5번 ID" */
-const OPTION_LABELS: Record<string, string> = { items: "항목", groups: "묶음", id: "ID", label: "이름", group: "묶음", icon: "아이콘", summary: "한 일" };
+const OPTION_LABELS: Record<string, string> = { items: "항목", groups: "그룹", id: "ID", label: "이름", group: "그룹", icon: "아이콘", summary: "한 일" };
 function optionLabel(path: string): string {
   const [list = "", index, field] = path.split(".");
   if (index === undefined) return OPTION_LABELS[list] ?? path;
@@ -125,15 +125,15 @@ function Section({ type, title }: { type: OptionType; title: string }) {
 
       {tech && (
         <div className="stack">
-          <span className="field__label">묶음</span>
-          <span className="field__hint">기술 구역의 줄. 항목이 쓰는 묶음은 지울 수 없습니다</span>
+          <span className="field__label">그룹</span>
+          <span className="field__hint">기술 섹션의 줄. 항목이 쓰는 그룹은 지울 수 없습니다</span>
           <ul className="rows">
             {state.groups.map((g, i) => (
               <li key={g.saved ? g.id : `new-${i}`} className="row">
-                <input className="input" aria-label="묶음 ID" value={g.id} readOnly={g.saved} onChange={(e) => setGroup(i, { id: e.target.value })} />
-                <input className="input" aria-label="묶음 이름" value={g.label} onChange={(e) => setGroup(i, { label: e.target.value })} />
+                <input className="input" aria-label="그룹 ID" value={g.id} readOnly={g.saved} onChange={(e) => setGroup(i, { id: e.target.value })} />
+                <input className="input" aria-label="그룹 이름" value={g.label} onChange={(e) => setGroup(i, { label: e.target.value })} />
                 <span className="cluster">
-                  <MoveButtons label={g.label || "새 묶음"} index={i} length={state.groups.length} onMove={(by) => setState({ ...state, groups: move(state.groups, i, by) })} />
+                  <MoveButtons label={g.label || "새 그룹"} index={i} length={state.groups.length} onMove={(by) => setState({ ...state, groups: move(state.groups, i, by) })} />
                   <button
                     type="button"
                     className="chip"
@@ -148,7 +148,7 @@ function Section({ type, title }: { type: OptionType; title: string }) {
           </ul>
           <div className="cluster">
             <button type="button" className="chip" onClick={() => setState({ ...state, groups: [...state.groups, { id: "", label: "", order: 0, saved: false }] })}>
-              묶음 추가
+              그룹 추가
             </button>
           </div>
         </div>
@@ -172,8 +172,8 @@ function Section({ type, title }: { type: OptionType; title: string }) {
                 {tech && (
                   <>
                     <span className="cluster">
-                      <select className="input" aria-label="묶음" value={r.group} onChange={(e) => setRow(i, { group: e.target.value })}>
-                        <option value="">묶음 선택</option>
+                      <select className="input" aria-label="그룹" value={r.group} onChange={(e) => setRow(i, { group: e.target.value })}>
+                        <option value="">그룹 선택</option>
                         {state.groups.map((g) => (
                           <option key={g.id} value={g.id}>
                             {g.label || g.id}

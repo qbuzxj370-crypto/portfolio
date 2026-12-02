@@ -9,7 +9,7 @@
 - 관리자만 콘텐츠를 변경할 수 있도록 제한
 - GitHub 저장소 접근 권한 최소화
 - 사용자 인증과 저장소 접근 인증 분리
-- 브라우저에 비밀값이 노출되지 않도록 방지
+- 브라우저에 시크릿이 노출되지 않도록 방지
 - 위조 요청 및 비인가 API 호출 차단
 - 잘못된 입력으로 인한 데이터 손상 방지
 - GitHub Actions 및 배포 환경의 권한 최소화
@@ -24,7 +24,7 @@
 | Defense in Depth | 하나의 보안 장치에 의존하지 않고 여러 방어 계층 적용 |
 | Separation of Duties | 사용자 인증과 저장소 접근 인증 분리 |
 | Server-side Validation | 클라이언트 검증과 별개로 서버에서 재검증 |
-| Secret Isolation | 비밀값은 서버 환경에만 보관 |
+| Secret Isolation | 시크릿은 서버 환경에만 보관 |
 | Fail Closed | 인증 및 권한 검증 실패 시 요청 거부 |
 | Auditability | 주요 변경 작업의 수행 주체와 결과 추적 |
 
@@ -93,7 +93,7 @@
 | Path Traversal | 파일 경로 조작 | 서버 측 ID 및 경로 검증 |
 | Unauthorized Write | 비관리자의 저장소 변경 | API 인증 및 권한 검사 |
 | Data Tampering | JSON 데이터 변조 | Zod 검증 및 Git History |
-| Secret Leakage | 비밀값 노출 | Cloudflare Secrets 및 로그 필터링 |
+| Secret Leakage | 시크릿 노출 | Cloudflare Secrets 및 로그 필터링 |
 | Supply Chain Attack | 악성 패키지 또는 Action 사용 | Lockfile 및 SHA 고정 |
 
 ### 3.3 보안 우선순위
@@ -227,9 +227,9 @@ callback에서 다음 순서로 검증한다.
 
 구현(Phase 6): 사용자 조회가 끝나면 성공·실패와 관계없이 `DELETE /applications/{client_id}/token`으로 User Access Token을 폐기한다. 실패 원인은 `requestId`와 함께 Worker 로그에만 남기고, 토큰·코드·쿠키 값은 로그에 쓰지 않는다.
 
-로그인은 시작한 브라우저에서 끝나야 한다. 임시 쿠키는 `/auth/login`을 연 브라우저에만 있으므로, 다른 브라우저에서 GitHub 승인을 마치면 `oauth_failed`가 된다.
+로그인은 시작한 브라우저에서 끝나야 한다. OAuth 상태 쿠키는 `/auth/login`을 연 브라우저에만 있으므로, 다른 브라우저에서 GitHub 승인을 마치면 `oauth_failed`가 된다.
 
-OAuth `state`는 인증 시도에 결합해 검증한다. Callback 처리 후 성공·실패와 관계없이 임시 쿠키를 만료 처리한다. Authorization Code 자체도 GitHub에서 일회성으로 교환한다.
+OAuth `state`는 인증 시도에 결합해 검증한다. Callback 처리 후 성공·실패와 관계없이 OAuth 상태 쿠키를 만료 처리한다. Authorization Code 자체도 GitHub에서 일회성으로 교환한다.
 
 ### 4.5 관리자 allowlist
 
@@ -277,7 +277,7 @@ OAuth 인증과 관리자 권한 검증이 완료된 후 세션을 발급한다.
 - `exp`: 만료 시각
 - `jti`: 세션 식별용 난수
 
-세션 쿠키는 서명으로 무결성을 보장한다. payload에는 비밀값을 포함하지 않는다.
+세션 쿠키는 서명으로 무결성을 보장한다. payload에는 시크릿을 포함하지 않는다.
 
 세션 서명에 사용하는 키는 Cloudflare Secrets에 저장한다.
 
@@ -368,14 +368,14 @@ GET 요청은 상태를 변경하지 않아야 한다.
 MVP에서는 세션에 결합된 HMAC 기반 Synchronizer Token 방식을 사용한다.
 
 - `GET /auth/me` 응답에서 인증된 세션에 대한 CSRF Token을 반환한다.
-- Token에 묶는 Origin은 요청의 `Origin` 헤더다. 같은 출처 GET에는 브라우저가 `Origin`을 붙이지 않으므로(DD-017로 관리자 화면이 같은 출처), `Sec-Fetch-Site: same-origin`이면 화면 출처(`FRONTEND_ORIGIN`)를 쓴다. 이 헤더는 브라우저가 정하고 스크립트가 바꿀 수 없다. 둘 다 없으면 Token을 주지 않는다.
+- Token에 묶는 Origin은 요청의 `Origin` 헤더다. 동일 출처 GET에는 브라우저가 `Origin`을 붙이지 않으므로(DD-017로 관리자 화면이 동일 출처), `Sec-Fetch-Site: same-origin`이면 화면 출처(`FRONTEND_ORIGIN`)를 쓴다. 이 헤더는 브라우저가 정하고 스크립트가 바꿀 수 없다. 둘 다 없으면 Token을 주지 않는다.
 - 관리자 프론트엔드는 Token을 메모리에 보관한다.
 - 상태 변경 요청에 `X-CSRF-Token` 헤더로 전달한다.
 - Worker는 SHA-256 HMAC을 사용해 현재 세션의 `jti` 및 허용 Origin을 입력으로 Token을 계산·검증한다.
 - 비교는 timing-safe 방식으로 수행한다.
 - 로그아웃 및 세션 만료 시 클라이언트 메모리의 Token도 폐기한다.
 
-이 구조에서는 API 호스트의 쿠키를 다른 Origin인 포트폴리오 프론트엔드 JavaScript가 직접 읽어야 하는 Double Submit Cookie 방식의 제약을 피한다. CSRF Token은 인증 세션 없이는 유효하지 않다.
+처음 설계는 관리자 화면이 API와 다른 출처(Pages)에 있어 Double Submit Cookie 방식을 쓸 수 없었다. 동일 출처로 바꾼 뒤(DD-017)에도 세션 바인딩 토큰을 유지한다: 쿠키를 스크립트가 읽을 필요가 없고, CSRF Token은 인증 세션 없이는 유효하지 않다.
 
 ### 6.3 Origin 검증
 
@@ -420,20 +420,21 @@ Fetch Metadata는 보조 방어 계층으로 사용한다.
 
 ### 7.1 허용 Origin
 
-허용 Origin:
+관리자 화면과 API가 Worker 한 출처라(DD-017) 운영에서 교차 출처 요청은 없다. 허용 Origin(`FRONTEND_ORIGIN`)은 Origin 검증·CSRF 토큰 계산·CORS에 함께 쓰인다.
 
 ```text
-https://portfolio.example.com
+운영: https://portfolio-api.qbuzxj370.workers.dev   (Worker 자신)
+로컬: http://localhost:5174                         (관리자 개발 서버)
 ```
 
 와일드카드 `*`는 사용하지 않는다.
 
 ### 7.2 허용 설정
 
-예시:
+허용 Origin에서 온 교차 출처 요청에만 붙는 헤더 (예: 로컬에서 출처가 다른 도구로 API를 부를 때). 동일 출처 요청에는 쓰이지 않는다.
 
 ```http
-Access-Control-Allow-Origin: https://portfolio.example.com
+Access-Control-Allow-Origin: http://localhost:5174
 Access-Control-Allow-Credentials: true
 Access-Control-Allow-Methods: GET, POST, PUT, DELETE, OPTIONS
 Access-Control-Allow-Headers: Content-Type, X-CSRF-Token, If-Match
@@ -723,7 +724,7 @@ If-Match: "repository-head-sha"
 - GitHub Reference 갱신은 `force=false`
 - 충돌 시 기존 Commit을 덮어쓰지 않음
 
-파일 SHA는 서버 내부의 대상 파일 검증 및 진단용 메타데이터로 사용할 수 있지만 API의 조건부 쓰기 기준으로 중복 전달하지 않는다.
+파일 SHA는 서버 내부의 대상 파일 검증 및 진단용 메타데이터로 사용할 수 있지만 API의 조건부 요청 기준으로 중복 전달하지 않는다.
 
 ### 11.2 Reorder 검증
 
@@ -851,7 +852,7 @@ HSTS는 Worker API 호스트에만 적용할 수 있다. Web은 GitHub Pages의 
 
 ### 13.1 저장 위치
 
-| 비밀값 | 저장 위치 |
+| 시크릿 | 저장 위치 |
 |---|---|
 | GitHub Client Secret | Cloudflare Secrets |
 | GitHub App Private Key | Cloudflare Secrets |
@@ -859,9 +860,9 @@ HSTS는 Worker API 호스트에만 적용할 수 있다. Web은 GitHub Pages의 
 | OAuth Transaction Encryption Key | Cloudflare Secrets |
 | CSRF Secret | Cloudflare Secrets |
 | Cloudflare API Token | GitHub Actions Secrets |
-| Local 개발용 비밀값 | `.dev.vars` |
+| Local 개발용 시크릿 | `.dev.vars` |
 
-운영 비밀값 관리 규칙:
+운영 시크릿 관리 규칙:
 
 - 운영 GitHub App Private Key는 `wrangler secret put`으로 등록한 뒤 로컬 사본을 삭제한다. Cloudflare Secrets는 등록 후 다시 읽을 수 없다.
 - 로컬 `.dev.vars`에는 테스트 저장소에만 설치한 별도 GitHub App의 키를 사용한다. 운영 키를 로컬에 두지 않는다.
@@ -871,28 +872,28 @@ HSTS는 Worker API 호스트에만 적용할 수 있다. Web은 GitHub Pages의 
 
 다음 행위를 금지한다.
 
-- 비밀값을 Git Repository에 Commit
-- 비밀값을 프론트엔드 환경 변수에 저장
-- 비밀값을 빌드 산출물에 포함
+- 시크릿을 Git Repository에 Commit
+- 시크릿을 프론트엔드 환경 변수에 저장
+- 시크릿을 빌드 산출물에 포함
 - API 응답으로 토큰 반환
 - 로그에 Authorization Header 기록
 - 오류 메시지에 Private Key 포함
-- 테스트 코드에 운영 비밀값 사용
+- 테스트 코드에 운영 시크릿 사용
 
-### 13.3 비밀값 유출 대응
+### 13.3 시크릿 유출 대응
 
-비밀값이 노출되면 다음 절차를 수행한다.
+시크릿이 노출되면 다음 절차를 수행한다.
 
 1. 해당 토큰 또는 키 폐기
-2. 새 비밀값 발급
+2. 새 시크릿 발급
 3. Cloudflare 또는 GitHub Secrets 갱신
 4. 관련 세션 및 토큰 무효화
 5. GitHub Actions 및 Worker 로그 확인
 6. 유출 경로 확인 및 수정
 
-Git History에서 비밀값을 삭제하는 것만으로 유출 대응이 완료되지 않는다.
+Git History에서 시크릿을 삭제하는 것만으로 유출 대응이 완료되지 않는다.
 
-노출된 비밀값은 반드시 폐기하거나 교체한다.
+노출된 시크릿은 반드시 폐기하거나 교체한다.
 
 ## 14. GitHub Actions 보안
 
@@ -995,7 +996,7 @@ Action 업데이트 시 공식 저장소의 릴리스 및 Commit을 확인한다
 }
 ```
 
-Stack Trace, GitHub API 응답 원문, 내부 경로, 비밀값을 반환하지 않는다.
+Stack Trace, GitHub API 응답 원문, 내부 경로, 시크릿을 반환하지 않는다.
 
 내부 로그에는 Request ID를 기준으로 오류를 추적할 수 있도록 한다.
 
@@ -1144,21 +1145,21 @@ Commit 요청이 타임아웃된 경우 실제 Commit 생성 여부를 먼저 �
 - 세션 쿠키는 HttpOnly, Secure, SameSite=Lax 적용
 - 세션 쿠키에 `__Host-` 접두사 사용
 - 세션 유효 시간은 MVP 기준 8시간
-- 세션 결합 HMAC CSRF Token 및 Origin 검증 병행
+- 세션 바인딩 HMAC CSRF Token 및 Origin 검증 병행
 - CORS 허용 Origin은 운영 포트폴리오 도메인으로 제한
 - 모든 입력은 서버에서 Zod로 검증
 - 프로젝트 ID와 파일 경로를 서버에서 검증
 - `If-Match`의 Repository HEAD 기반 동시 수정 방지
 - Git Data API 및 `force=false` Reference 갱신
 - GitHub Actions 권한 최소화 및 Action SHA 고정
-- 비밀값 로그 기록 금지
+- 시크릿 로그 기록 금지
 - 오류 응답에서 내부 구현 정보 제거
 
 ## 20. 구현 전 검증 사항
 
 - GitHub App 사용자 인증 설정 및 callback URL 확정
-- OAuth PKCE 및 AES-GCM 임시 쿠키 구현 검증
-- HMAC Synchronizer Token의 세션 결합 및 timing-safe 검증 구현
+- OAuth PKCE 및 AES-GCM OAuth 상태 쿠키 구현 검증
+- HMAC Synchronizer Token의 세션 바인딩 및 timing-safe 검증 구현
 - `<meta>` CSP와 React Router 사전 렌더링 인라인 스크립트(hash)의 호환 확인
 - iframe 내 관리자 UI에서 세션 쿠키가 전송되지 않는지 확인
 - Cloudflare Workers Rate Limiting 적용 방식 검토
