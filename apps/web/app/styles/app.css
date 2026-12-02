@@ -5,10 +5,11 @@
  * - 공통 UI는 @layer components의 클래스. 화면 코드에는 이 클래스만 쓰고 임의 값과 인라인 스타일은 쓰지 않는다
  */
 @import "tailwindcss";
-@import "pretendard/dist/web/static/pretendard-dynamic-subset.css";
+/* 가변 글꼴 하나로 굵기 400~800을 모두 쓴다. 고정 굵기 9개짜리보다 @font-face가 9분의 1 (dev-log 2026-12-02 Lighthouse) */
+@import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 
 @theme {
-  --font-sans: "Pretendard", system-ui, sans-serif;
+  --font-sans: "Pretendard Variable", "Pretendard", system-ui, sans-serif;
 
   --color-bg: #f3f3ef;          /* 모눈 바탕 */
   --color-grid: #e2e2dc;        /* 모눈 선 */
