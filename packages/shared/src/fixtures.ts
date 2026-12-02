@@ -68,6 +68,12 @@ export function fixtureContent(): RawContent {
       resume: null,
       blog: null,
     },
-    experiences: { items: [] },
+    sections: {
+      sections: [
+        { id: "stack", type: "tech", title: "기술", visible: true },
+        { id: "projects", type: "projects", title: "프로젝트", visible: true },
+        { id: "contact", type: "contact", title: "연락", visible: true },
+      ],
+    },
   };
 }

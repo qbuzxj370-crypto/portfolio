@@ -139,3 +139,53 @@ export function MoveButtons({ label, index, length, onMove }: { label: string; i
     </span>
   );
 }
+
+/** 반복 입력 묶음: 추가·삭제·위아래 이동 */
+export function Repeat<T>({
+  legend,
+  hint,
+  items,
+  max,
+  blank,
+  onChange,
+  render,
+}: {
+  legend: string;
+  hint: string;
+  items: T[];
+  max: number;
+  blank: T;
+  onChange: (next: T[]) => void;
+  render: (item: T, index: number, update: (patch: Partial<T>) => void) => ReactNode;
+}) {
+  return (
+    <fieldset className="stack stack--md">
+      <legend className="field__label">{legend}</legend>
+      <span className="field__hint">{hint}</span>
+      {items.map((item, i) => (
+        // biome-ignore lint/suspicious/noArrayIndexKey: 항목에 고유 ID가 없고, 옮길 때는 내용이 같이 옮겨진다
+        <div key={i} className="subform">
+          <div className="spread">
+            <span className="t-small t-strong">
+              {legend} {i + 1}
+            </span>
+            <span className="cluster">
+              <MoveButtons label={`${legend} ${i + 1}`} index={i} length={items.length} onMove={(by) => onChange(move(items, i, by))} />
+              <button type="button" className="chip" onClick={() => onChange(items.filter((_, j) => j !== i))}>
+                삭제
+              </button>
+            </span>
+          </div>
+          {render(item, i, (patch) => onChange(items.map((it, j) => (j === i ? { ...it, ...patch } : it))))}
+        </div>
+      ))}
+      {items.length < max && (
+        <div className="cluster">
+          <button type="button" className="chip" onClick={() => onChange([...items, blank])}>
+            {legend} 추가
+          </button>
+        </div>
+      )}
+    </fieldset>
+  );
+}

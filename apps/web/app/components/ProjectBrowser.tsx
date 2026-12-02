@@ -19,6 +19,9 @@ import type { ImageInfo } from "../lib/content.server";
 import { ProjectCard } from "./ProjectCard";
 
 interface Props {
+  /** 구역 제목과 제목 요소 id (sections.json, DD-021) */
+  title: string;
+  headingId: string;
   projects: Project[];
   categories: OptionList;
   techStack: TechStackList;
@@ -29,7 +32,7 @@ interface Props {
  * 프로젝트 구역: 검색, 조건 필터(성격 → 유형 → 상태 → 기술 묶음별), 격자·목록, 더 보기 (DD-015).
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
  */
-export function ProjectBrowser({ projects, categories, techStack, images }: Props) {
+export function ProjectBrowser({ title, headingId, projects, categories, techStack, images }: Props) {
   const [picked, setPicked] = useState<Picked>({});
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -58,8 +61,8 @@ export function ProjectBrowser({ projects, categories, techStack, images }: Prop
   return (
     <div className="stack stack--lg">
       <div className="spread section__head">
-        <h2 className="t-2" id="projects-title">
-          프로젝트
+        <h2 className="t-2" id={headingId}>
+          {title}
         </h2>
         <p className="t-small" aria-live="polite">
           {filtered ? (

@@ -77,6 +77,8 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | 참조가 깨진 콘텐츠 저장·배포 | 스키마, 없는 성격·기술, 쓰이는 옵션 삭제, order 연속성 | shared `content.test.ts`, Worker 옵션 테스트, 빌드 | ✅ |
 | 악성·과대 이미지 | 시그니처, MIME 불일치 415, 2MB 초과 413, SVG 거부 | Worker 이미지 테스트, `images.test.ts` | ✅ |
 | GitHub 오류 원인 노출 | 502이고 응답에 원인 없음 | Worker `projects.routes.test.ts` | ✅ |
+| 잘못된 홈 구역 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 구역 스키마, 프로필·구역 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
+| 구역 내용이 화면에서 실행 | 홈의 모든 구역 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
 | 다이어그램 원본과 그림 불일치 | 원본 라벨이 그림에 모두 있음 | 관리자 `architecture.test.ts` | ✅ |
 | 관리자·Worker가 빌드되지 않음 | CI에서 관리자 빌드, `wrangler deploy --dry-run` | `ci.yml` | ✅ |
 | 프로젝트 페이지 누락, 하위 경로의 깨진 참조 | 프로젝트마다 HTML, HTML·CSS가 참조하는 로컬 파일이 하위 경로에서 존재 | 빌드 결과물 검사 스크립트 | ✅ |

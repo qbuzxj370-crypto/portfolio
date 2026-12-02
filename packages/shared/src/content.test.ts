@@ -3,6 +3,7 @@ import { ContentError, validateContent } from "./content.ts";
 import { buildFacets, chipCount, displayOrder, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
+import { sectionListSchema } from "./schemas/section.ts";
 import { projectSchema } from "./schemas/project.ts";
 
 const issuesOf = (mutate: (raw: ReturnType<typeof fixtureContent>) => void) => {
@@ -148,5 +149,42 @@ describe("위험한 링크 (TESTING 2.4)", () => {
 
   it("https는 통과", () => {
     expect(urlSchema.safeParse("https://github.com/example").success).toBe(true);
+  });
+});
+
+describe("홈 구역 목록 (DD-021)", () => {
+  const ok = (sections: unknown[]) => sectionListSchema.safeParse({ sections }).success;
+  const tech = { id: "stack", type: "tech", title: "기술", visible: true };
+
+  it("fixture 콘텐츠는 통과하고, 배열 순서를 그대로 지킨다", () => {
+    const content = validateContent(fixtureContent());
+    expect(content.sections.sections.map((s) => s.id)).toEqual(["stack", "projects", "contact"]);
+  });
+
+  it("하나만 둘 수 있는 종류는 두 번 넣을 수 없다", () => {
+    expect(ok([tech])).toBe(true);
+    expect(ok([tech, { ...tech, id: "stack-2" }])).toBe(false);
+  });
+
+  it("ID 중복과 예약된 ID(top)는 거부", () => {
+    expect(ok([tech, { id: "stack", type: "text", title: "글", visible: true, paragraphs: ["a"] }])).toBe(false);
+    expect(ok([{ ...tech, id: "top" }])).toBe(false);
+  });
+
+  it("여러 개 만들 수 있는 종류는 여러 번 넣을 수 있다", () => {
+    const timeline = (id: string) => ({ id, type: "timeline", title: id, visible: true, items: [] });
+    expect(ok([timeline("awards"), timeline("activities")])).toBe(true);
+  });
+
+  it("글 구역은 문단이 하나 이상, 링크 구역은 https만", () => {
+    expect(ok([{ id: "about", type: "text", title: "소개", visible: true, paragraphs: [] }])).toBe(false);
+    const links = (url: string) => [{ id: "talks", type: "links", title: "발표", visible: true, items: [{ title: "a", url, description: null }] }];
+    expect(ok(links("https://example.com"))).toBe(true);
+    expect(ok(links("javascript:alert(1)"))).toBe(false);
+  });
+
+  it("모르는 종류와 종류에 없는 필드는 거부", () => {
+    expect(ok([{ ...tech, type: "gallery" }])).toBe(false);
+    expect(ok([{ ...tech, items: [] }])).toBe(false);
   });
 });

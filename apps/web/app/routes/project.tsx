@@ -4,11 +4,12 @@ import { Diagram } from "../components/Diagram";
 import { ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
-import { loadContent } from "../lib/content.server";
+import { loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
 
 export function loader({ params }: Route.LoaderArgs) {
-  const { projects, profile, techStack, categories, images } = loadContent();
+  const content = loadContent();
+  const { projects, profile, techStack, categories, images } = content;
   const index = projects.findIndex((p) => p.id === params.id);
   const project = projects[index];
   if (!project) throw data("프로젝트를 찾을 수 없습니다.", { status: 404 });
@@ -21,6 +22,9 @@ export function loader({ params }: Route.LoaderArgs) {
     profile,
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
+    menu: menuOf(content),
+    // 메뉴에서 현재 위치로 표시할 구역: 프로젝트 구역 (숨겼으면 없음)
+    projectsSectionId: content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
   };
 }
 
@@ -35,7 +39,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
 
 /** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
-  const { project: p, next, profile, techLine, categoryLine, imageInfo } = loaderData;
+  const { project: p, next, profile, techLine, categoryLine, imageInfo, menu, projectsSectionId } = loaderData;
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },
@@ -46,12 +50,12 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="page">
-      <SiteHeader name={profile.name} onHome={false} current="projects" />
+      <SiteHeader name={profile.name} menu={menu} onHome={false} current={projectsSectionId} />
       <div className="wrap">
         <main>
           <div className="page-head">
             <div className="cluster">
-              <Link className="link" to="/#projects">
+              <Link className="link" to={projectsSectionId ? `/#${projectsSectionId}` : "/"}>
                 ← 프로젝트 목록
               </Link>
             </div>

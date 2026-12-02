@@ -5,7 +5,7 @@
  * 조건부 쓰기의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
  * 다음 쓰기의 If-Match로 보낸다. 쓰기 응답의 ETag는 새 커밋이라, 이미지 업로드 직후 프로젝트 저장도 바로 된다.
  */
-import type { OptionList, Project, ProjectCreate, TechStackList } from "@portfolio/shared";
+import type { OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
 
 export interface Me {
   authenticated: boolean;
@@ -61,6 +61,11 @@ const MESSAGES: Record<string, string> = {
   "Option IDs must be unique.": "같은 ID가 두 번 있습니다",
   "Option orders must be unique.": "순서가 겹칩니다",
   "Group IDs must be unique.": "같은 묶음 ID가 두 번 있습니다",
+  "Duplicate section ID.": "같은 구역 ID가 두 번 있습니다",
+  "Reserved section ID.": "쓸 수 없는 ID입니다(top)",
+  "Only one tech section is allowed.": "기술 구역은 하나만 둘 수 있습니다",
+  "Only one projects section is allowed.": "프로젝트 구역은 하나만 둘 수 있습니다",
+  "Only one contact section is allowed.": "연락 구역은 하나만 둘 수 있습니다",
 };
 export const translate = (message: string) => MESSAGES[message] ?? message;
 
@@ -117,6 +122,12 @@ export type OptionType = keyof Options;
 export const getOptions = <T extends OptionType>(type: T) =>
   request<Options[T] & { type?: T }>("GET", `/options/${type}`).then(({ type: _type, ...data }) => data as Options[T]);
 export const putOptions = <T extends OptionType>(type: T, data: Options[T]) => request<{ updatedCount: number }>("PUT", `/options/${type}`, json(data));
+
+/** 프로필·홈 구역: 파일 전체 교체 (DD-021) */
+export const getProfile = () => request<Profile>("GET", "/profile");
+export const putProfile = (profile: Profile) => request<unknown>("PUT", "/profile", json(profile));
+export const getSections = () => request<SectionList>("GET", "/sections");
+export const putSections = (sections: SectionList) => request<unknown>("PUT", "/sections", json(sections));
 
 export function uploadImage(file: File, projectId: string): Promise<{ image: string }> {
   const form = new FormData();
