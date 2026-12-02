@@ -250,7 +250,7 @@ https://portfolio-api.qbuzxj370.workers.dev/admin/       관리자 화면 (/api/
 
 | 이벤트 | 워크플로 | 실행 작업 |
 |---|---|---|
-| Pull Request (모든 경로) | `ci.yml` | typecheck, lint, test, 웹(기본 경로)·관리자·Worker 빌드, 빌드 산출물 검사, 공개 사이트 E2E·axe |
+| Pull Request (모든 경로) | `ci.yml` | 병렬 잡 `typecheck-lint-unit`(typecheck, lint, test)과 `build-e2e`(웹(기본 경로)·관리자·Worker 빌드, 빌드 산출물 검사, 공개 사이트 E2E·axe; Playwright 이미지). `check`가 둘을 모은다 |
 | main Push (웹·콘텐츠 경로) | `deploy-web.yml` | 빌드(콘텐츠·이미지 검증 포함), 빌드 산출물 검사 후 Pages 배포, 스모크 테스트 |
 | 수동 실행 | 둘 다 가능 | 위와 같음 |
 

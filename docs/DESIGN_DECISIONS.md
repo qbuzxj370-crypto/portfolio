@@ -455,7 +455,8 @@ typescript-eslint가 TypeScript 7을 지원하고 타입 기반 린트 규칙이
 **채택하지 않은 것**
 
 - 관리자 전체 E2E(모의 API): 위와 같은 이유.
-- CI를 Web·Worker·배포·전체로 나누기: 혼자 운영하기에 과하고, 경로 조건으로 건너뛴 필수 상태 검사는 PR을 대기 상태로 남긴다. E2E는 기존 `check`에 붙인다.
+- CI를 Web·Worker·배포·전체로 나누기: 혼자 운영하기에 과하고, 경로 조건으로 건너뛴 필수 상태 검사는 PR을 대기 상태로 남긴다.
+  - 2026-12-03 변경: 경로 조건 없이 `typecheck-lint-unit`(타입 검사·린트·단위 테스트)과 `build-e2e`(빌드·산출물 검사·E2E)를 병렬 잡으로 나누고, 둘을 기다리는 `check`를 필수 상태 검사로 둔다. `playwright install --with-deps`의 apt 설치가 몇 분씩 멈추는 일이 있어 `build-e2e`는 Playwright 공식 이미지에서 돌린다. 이미지 태그는 `@playwright/test` 버전과 함께 올린다.
 - 배포 후 Pages 응답의 보안 헤더 검사: Pages는 헤더를 설정할 수 없다. 보안 헤더는 Worker 테스트와 Phase 11의 Worker 스모크 테스트에서 본다.
 - Secret Scanning 도입: 이미 켜져 있다(push protection 포함).
 - Lighthouse INP: 실험실 측정으로는 잴 수 없다. TBT로 대신한다.
