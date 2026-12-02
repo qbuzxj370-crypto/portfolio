@@ -9,7 +9,7 @@ describe("사이트 화면 입력 상태", () => {
     expect(fromProfileDraft({ ...toProfileDraft(profile), blog: "  " }).blog).toBeNull();
   });
 
-  it("구역: 종류마다 저장 형식으로 되돌리면 같고, 순서는 배열 순서", () => {
+  it("섹션: 종류마다 저장 형식으로 되돌리면 같고, 순서는 배열 순서", () => {
     const list = sectionListSchema.parse({
       sections: [
         { id: "projects", type: "projects", title: "프로젝트", visible: true },
@@ -21,7 +21,7 @@ describe("사이트 화면 입력 상태", () => {
     expect(fromSectionsDraft(list.sections.map(toSectionDraft))).toEqual(list);
   });
 
-  it("새 구역은 겹치지 않는 ID를 받고, 빈 문단은 저장하지 않는다", () => {
+  it("새 섹션은 겹치지 않는 ID를 받고, 빈 문단은 저장하지 않는다", () => {
     expect(newSection("timeline", ["timeline", "timeline-2"]).id).toBe("timeline-3");
     const text = { ...newSection("text", []), paragraphs: ["  ", "본문"] };
     expect(fromSectionsDraft([text]).sections[0]).toMatchObject({ type: "text", paragraphs: ["본문"] });

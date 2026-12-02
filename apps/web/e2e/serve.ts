@@ -1,5 +1,5 @@
 /**
- * E2E용 정적 서버. GitHub Pages처럼 build/client를 하위 경로(BASE_PATH) 아래에 내보내고,
+ * E2E용 정적 서버. GitHub Pages처럼 build/client를 기본 경로(BASE_PATH) 아래에 내보내고,
  * 없는 경로는 상태 404와 함께 사이트의 404.html을 내보낸다.
  * 의존성 없음. playwright.config.ts의 webServer가 실행한다.
  */

@@ -19,7 +19,7 @@ import type { ImageInfo } from "../lib/content.server";
 import { ProjectCard } from "./ProjectCard";
 
 interface Props {
-  /** 구역 제목과 제목 요소 id (sections.json, DD-021) */
+  /** 섹션 제목과 제목 요소 id (sections.json, DD-021) */
   title: string;
   headingId: string;
   projects: Project[];
@@ -29,7 +29,7 @@ interface Props {
 }
 
 /**
- * 프로젝트 구역: 검색, 조건 필터(성격 → 유형 → 상태 → 기술 묶음별), 격자·목록, 더 보기 (DD-015).
+ * 프로젝트 섹션: 검색, 조건 필터(카테고리 → 유형 → 상태 → 기술 그룹별), 격자·목록, 더 보기 (DD-015).
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
  */
 export function ProjectBrowser({ title, headingId, projects, categories, techStack, images }: Props) {

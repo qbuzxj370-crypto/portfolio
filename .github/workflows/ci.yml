@@ -1,7 +1,7 @@
 name: CI
 
 # 모든 PR의 검증 (DEPLOYMENT.md 5.2). 경로 조건을 두지 않는다: Worker·문서만 바꾼 PR도 검사한다.
-# main 브랜치 보호 규칙의 필수 검사로 "check"를 지정한다.
+# main 브랜치 보호 규칙의 필수 상태 검사로 "check"를 지정한다.
 on:
   pull_request:
   workflow_dispatch:
@@ -44,8 +44,8 @@ jobs:
       - name: Test
         run: pnpm test
 
-      # 배포될 결과물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함).
-      # Pages와 같은 하위 경로로 빌드해, 경로가 깨지는 문제를 PR에서 잡는다
+      # 배포될 산출물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함).
+      # Pages와 같은 기본 경로로 빌드해, 경로가 깨지는 문제를 PR에서 잡는다
       - name: Build Web
         run: pnpm build
         env:
@@ -58,13 +58,13 @@ jobs:
       - name: Build Worker
         run: pnpm build:worker
 
-      # 프로젝트 페이지·하위 경로 참조·비밀값 (TESTING 2.4, DD-020)
+      # 프로젝트 페이지·기본 경로 참조·시크릿 (TESTING 2.4, DD-020)
       - name: Check Build Artifacts
         run: pnpm check:artifacts
         env:
           BASE_PATH: /${{ github.event.repository.name }}
 
-      # 공개 사이트 E2E + axe (DD-020). 위 빌드 결과물을 같은 하위 경로로 띄운다. Chromium 하나만 받는다
+      # 공개 사이트 E2E + axe (DD-020). 위 빌드 산출물을 같은 기본 경로로 띄운다. Chromium 하나만 받는다
       - name: Install Chromium
         run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
 

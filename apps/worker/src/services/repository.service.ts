@@ -21,7 +21,7 @@ export interface RepoFile {
 }
 
 export interface Snapshot {
-  /** 현재 HEAD 커밋 SHA. 조건부 쓰기의 기준 (ETag) */
+  /** 현재 HEAD 커밋 SHA. 조건부 요청의 기준 (ETag) */
   head: string;
   /** 파일명(확장자 포함) → 내용 */
   projects: Map<string, string>;

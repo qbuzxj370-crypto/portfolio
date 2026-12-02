@@ -1,5 +1,5 @@
 /**
- * Worker 배포 후 확인 (TESTING 2.4, DD-020). 의존성 없음. deploy-worker.yml이 배포 직후 실행한다.
+ * Worker 스모크 테스트 (TESTING 2.4, DD-020). 의존성 없음. deploy-worker.yml이 배포 직후 실행한다.
  *
  *   node scripts/smoke-worker.ts <Worker 주소> <기대 커밋 SHA>
  *
@@ -31,7 +31,7 @@ for (let attempt = 1; attempt <= ATTEMPTS; attempt++) {
   if (attempt < ATTEMPTS) await sleep(WAIT_MS);
 }
 if (seen !== expected) {
-  console.error(`배포 후 확인 실패: ${base}의 커밋이 ${seen}이다. 기대값 ${expected}`);
+  console.error(`스모크 테스트 실패: ${base}의 커밋이 ${seen}이다. 기대값 ${expected}`);
   process.exit(1);
 }
 
@@ -67,7 +67,7 @@ const preflight = await fetch(`${base}/api/projects`, {
 expect(!header(preflight, "Access-Control-Allow-Origin"), "다른 출처의 preflight를 허용함");
 
 if (problems.length) {
-  console.error(`배포 후 확인 실패\n- ${problems.join("\n- ")}`);
+  console.error(`스모크 테스트 실패\n- ${problems.join("\n- ")}`);
   process.exit(1);
 }
-console.log(`Worker 배포 후 확인 통과: 커밋 ${expected}, 관리자 화면 보안 헤더, 비인증 차단, CORS`);
+console.log(`Worker 스모크 테스트 통과: 커밋 ${expected}, 관리자 화면 보안 헤더, 비인증 차단, CORS`);

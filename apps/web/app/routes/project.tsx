@@ -23,7 +23,7 @@ export function loader({ params }: Route.LoaderArgs) {
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
     menu: menuOf(content),
-    // 메뉴에서 현재 위치로 표시할 구역: 프로젝트 구역 (숨겼으면 없음)
+    // 메뉴에서 현재 위치로 표시할 섹션: 프로젝트 섹션 (숨겼으면 없음)
     projectsSectionId: content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
   };
 }
@@ -92,7 +92,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               <dd>{typeLine}</dd>
               {categoryLine && (
                 <>
-                  <dt>성격</dt>
+                  <dt>카테고리</dt>
                   <dd>{categoryLine}</dd>
                 </>
               )}

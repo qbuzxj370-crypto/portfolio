@@ -60,7 +60,7 @@ jobs:
         env:
           BASE_PATH: ${{ steps.pages.outputs.base_path }}
 
-      # 하위 경로 참조·비밀값. 실패하면 올리지 않는다 (DD-020)
+      # 기본 경로 참조·시크릿. 실패하면 올리지 않는다 (DD-020)
       - name: Check Build Artifacts
         run: pnpm check:artifacts web
         env:
@@ -86,7 +86,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
 
-      # 배포 후 확인: 실제 주소가 이 커밋을 내보내는지(캐시 재시도 포함), 첫 화면·에셋·상세가 200인지 (DD-020)
+      # 스모크 테스트: 실제 주소가 이 커밋을 내보내는지(캐시 재시도 포함), 첫 화면·에셋·상세가 200인지 (DD-020)
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

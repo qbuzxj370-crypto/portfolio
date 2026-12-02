@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { handle } from "../index.ts";
 import { API, authed, DIR, env, githubWrites, repo, useFakeGitHub } from "../test/fake-github.ts";
 
-/** 프로필·홈 구역 API (DD-021). GitHub는 test/fake-github.ts의 가짜 저장소 */
+/** 프로필·홈 섹션 API (DD-021). GitHub는 test/fake-github.ts의 모의 저장소 */
 useFakeGitHub();
 
 const profile = { name: "이름", headline: "한 줄", introduction: "소개", status: null, email: "me@example.com", github: null, notion: null, resume: null, blog: null };
@@ -44,7 +44,7 @@ describe("프로필", () => {
   });
 });
 
-describe("홈 구역", () => {
+describe("홈 섹션", () => {
   it("순서 바꾸기·숨기기·여러 종류 추가가 한 커밋", async () => {
     const body = {
       sections: [

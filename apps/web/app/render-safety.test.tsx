@@ -52,7 +52,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 
-  it("홈의 구역 종류 전부 (timeline·text·links와 메뉴)", () => {
+  it("홈의 섹션 종류 전부 (timeline·text·links와 메뉴)", () => {
     const profile = { name: evil, headline: evil, introduction: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
     const sections = {
       sections: [
@@ -68,14 +68,14 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;"]) expect(html).toContain(text);
   });
 
-  it("프로젝트 상세 (모든 구역)", () => {
+  it("프로젝트 상세 (모든 섹션)", () => {
     const profile = { name: evil, headline: evil, introduction: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
     const loaderData = { project, next: { ...project, id: "next" }, profile, techLine: evil, categoryLine: evil, imageInfo: undefined, menu: [{ id: "projects", label: evil }], projectsSectionId: "projects" };
     // 프레임워크 모드의 라우트 컴포넌트는 데이터 라우터 안에서만 그려진다. 로더 결과를 미리 채운 스텁으로 그린다
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
     expect(html).not.toMatch(dangerous);
-    // 선택과 이유·결과·회고 구역까지 그려졌는지
+    // 선택과 이유·결과·회고 섹션까지 그려졌는지
     for (const text of ["선택과 이유", "결과", "회고", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
       expect(html).toContain(text);
     }

@@ -78,7 +78,7 @@ export function loadContent(): SiteContent {
   return cached;
 }
 
-/** 머리글 메뉴: 보이는 구역의 순서와 제목 (DD-021) */
+/** 머리글 메뉴: 보이는 섹션의 순서와 제목 (DD-021) */
 export function menuOf(content: Content): { id: string; label: string }[] {
   return content.sections.sections.filter((s) => s.visible).map((s) => ({ id: s.id, label: s.title }));
 }

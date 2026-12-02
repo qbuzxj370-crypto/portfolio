@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { deleteProject, listProjects, reorderProjects } from "./api";
 import { MoveButtons, move, Status, useAction } from "./ui";
 
-/** 프로젝트 목록 (#/projects). 끌어서 놓기나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다 */
+/** 프로젝트 목록 (#/projects). 드래그 앤 드롭이나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다 */
 export function ProjectList() {
   const [saved, setSaved] = useState<Project[] | null>(null);
   const [items, setItems] = useState<Project[]>([]);
@@ -58,7 +58,7 @@ export function ProjectList() {
     <div className="stack stack--lg">
       <div className="spread">
         <p className="t-small t-muted">
-          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 끌어서 놓거나 ↑↓로 옮긴 뒤 순서를 저장하세요.
+          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 드래그 앤 드롭하거나 ↑↓로 옮긴 뒤 순서를 저장하세요.
         </p>
         <a className="btn btn--primary" href="#/projects/new">
           새 프로젝트

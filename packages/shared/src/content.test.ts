@@ -36,8 +36,8 @@ describe("validateContent", () => {
     expect(issuesOf((raw) => Object.assign(projectData(raw, 2), { order: 1 }))).toMatch(/빈틈없이/);
   });
 
-  it("없는 성격·기술 참조를 거부한다", () => {
-    expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { categories: ["nope"] }))).toMatch(/없는 성격/);
+  it("없는 카테고리·기술 참조를 거부한다", () => {
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { categories: ["nope"] }))).toMatch(/없는 카테고리/);
     expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { techStack: ["nope"] }))).toMatch(/없는 기술/);
   });
 
@@ -84,9 +84,9 @@ describe("계산 값", () => {
     expect(projectsByTech(content.projects).get("fastapi")?.map((p) => p.id)).toEqual(["alpha", "beta"]);
   });
 
-  it("필터 순서는 성격 → 유형 → 상태 → 기술 묶음, 쓰인 값만", () => {
+  it("필터 순서는 카테고리 → 유형 → 상태 → 기술 그룹, 쓰인 값만", () => {
     const facets = buildFacets(content.projects, content.categories, content.techStack);
-    expect(facets.map((f) => f.label)).toEqual(["성격", "유형", "상태", "백엔드", "데이터"]);
+    expect(facets.map((f) => f.label)).toEqual(["카테고리", "유형", "상태", "백엔드", "데이터"]);
     expect(facets[0]?.options.map((o) => o.id)).toEqual(["side", "contest"]);
     expect(facets[3]?.options.map((o) => o.id)).toEqual(["fastapi"]);
   });
@@ -152,7 +152,7 @@ describe("위험한 링크 (TESTING 2.4)", () => {
   });
 });
 
-describe("홈 구역 목록 (DD-021)", () => {
+describe("홈 섹션 목록 (DD-021)", () => {
   const ok = (sections: unknown[]) => sectionListSchema.safeParse({ sections }).success;
   const tech = { id: "stack", type: "tech", title: "기술", visible: true };
 
@@ -176,7 +176,7 @@ describe("홈 구역 목록 (DD-021)", () => {
     expect(ok([timeline("awards"), timeline("activities")])).toBe(true);
   });
 
-  it("글 구역은 문단이 하나 이상, 링크 구역은 https만", () => {
+  it("텍스트 섹션은 문단이 하나 이상, 링크 섹션은 https만", () => {
     expect(ok([{ id: "about", type: "text", title: "소개", visible: true, paragraphs: [] }])).toBe(false);
     const links = (url: string) => [{ id: "talks", type: "links", title: "발표", visible: true, items: [{ title: "a", url, description: null }] }];
     expect(ok(links("https://example.com"))).toBe(true);

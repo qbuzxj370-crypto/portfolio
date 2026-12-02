@@ -4,7 +4,7 @@ import { decodeKey } from "../lib/crypto.ts";
 import { csrfToken, issueSession } from "../lib/session.ts";
 import { ADMIN, API, authed, DIR, env, repo, SITE, useFakeGitHub } from "../test/fake-github.ts";
 
-/** 옵션·이미지 API 테스트. GitHub는 test/fake-github.ts의 가짜 저장소 */
+/** 옵션·이미지 API 테스트. GitHub는 test/fake-github.ts의 모의 저장소 */
 useFakeGitHub();
 
 const categories = (items: { id: string; active?: boolean; order: number }[]) => ({
@@ -50,7 +50,7 @@ describe("옵션 API", () => {
     expect(deactivate.status).toBe(200);
   });
 
-  it("기술 항목이 쓰는 묶음은 지울 수 없다", async () => {
+  it("기술 항목이 쓰는 그룹은 지울 수 없다", async () => {
     const res = await authed("PUT", "/api/options/tech-stack", {
       body: {
         groups: [{ id: "data", label: "데이터", order: 1 }],

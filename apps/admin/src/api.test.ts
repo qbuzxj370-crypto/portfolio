@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 /**
  * 관리자 화면과 Worker 사이의 경계 (TESTING 2.4, DD-020).
  * Worker 테스트는 서버가 거부하는지만 증명한다. 여기서는 화면이 요청을 제대로 싣고, 거부를 성공으로 오인하지 않고,
- * 충돌 뒤 예전 HEAD로 덮어쓰지 않는지를 가짜 fetch로 확인한다.
+ * 충돌 뒤 예전 HEAD로 덮어쓰지 않는지를 모의 fetch로 확인한다.
  */
 
 interface Call {

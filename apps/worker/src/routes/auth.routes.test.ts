@@ -5,7 +5,7 @@ import type { Env } from "../lib/env.ts";
 import { decodeKey } from "../lib/crypto.ts";
 import { issueSession, SESSION_TTL_SECONDS } from "../lib/session.ts";
 
-/** 테스트 전용 가짜 비밀값 (실제 값 아님) */
+/** 테스트 전용 테스트용 시크릿 (실제 값 아님) */
 const key = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(32))));
 const SITE = "http://localhost:5173";
 const API = "http://localhost:8787";
@@ -67,7 +67,7 @@ async function loginFlow(overrides: { state?: string; tx?: string | null } = {})
 }
 
 describe("GET /api/auth/login", () => {
-  it("GitHub로 보내고 PKCE S256, state, 암호화된 임시 쿠키를 준다", async () => {
+  it("GitHub로 보내고 PKCE S256, state, 암호화된 OAuth 상태 쿠키를 준다", async () => {
     const { start, location } = await loginFlow();
     expect(start.status).toBe(302);
     expect(location.origin + location.pathname).toBe("https://github.com/login/oauth/authorize");
@@ -82,7 +82,7 @@ describe("GET /api/auth/login", () => {
 });
 
 describe("GET /api/auth/callback", () => {
-  it("관리자: 세션 쿠키 발급, 임시 쿠키 만료, 관리자 화면으로", async () => {
+  it("관리자: 세션 쿠키 발급, OAuth 상태 쿠키 만료, 관리자 화면으로", async () => {
     const { location, res } = await loginFlow();
     expect(res.status).toBe(302);
     expect(res.headers.get("Location")).toBe(`${SITE}/admin/`);
@@ -108,8 +108,8 @@ describe("GET /api/auth/callback", () => {
 
   it.each([
     ["state 불일치", { state: "wrong" }],
-    ["임시 쿠키 없음", { tx: null }],
-    ["임시 쿠키 변조", { tx: `AAAA${randomToken(40)}` }],
+    ["OAuth 상태 쿠키 없음", { tx: null }],
+    ["OAuth 상태 쿠키 변조", { tx: `AAAA${randomToken(40)}` }],
   ])("%s → oauth_failed", async (_, overrides) => {
     const { res } = await loginFlow(overrides);
     expect(res.headers.get("Location")).toBe(`${SITE}/admin/#/login?error=oauth_failed`);
@@ -117,13 +117,13 @@ describe("GET /api/auth/callback", () => {
     expect(calls.some((c) => c.url.endsWith("/access_token"))).toBe(false);
   });
 
-  it("10분 지난 임시 쿠키 → oauth_failed", async () => {
+  it("10분 지난 OAuth 상태 쿠키 → oauth_failed", async () => {
     const tx = await encryptJson(oauthKey(), { state: "s1", verifier: "v1", iat: Math.floor(Date.now() / 1000) - 601 });
     const res = await call("/api/auth/callback?code=abc&state=s1", { headers: { Cookie: `__Host-oauth_tx=${tx}` } });
     expect(res.headers.get("Location")).toContain("error=oauth_failed");
   });
 
-  // 임시 쿠키는 이 로그인 시도의 state·verifier를 AES-GCM으로 묶는다. 어느 하나라도 안 맞으면 GitHub에 코드를 교환하러 가지 않는다
+  // OAuth 상태 쿠키는 이 로그인 시도의 state·verifier를 AES-GCM으로 묶는다. 어느 하나라도 안 맞으면 GitHub에 코드를 교환하러 가지 않는다
   const tokenCalls = () => calls.filter((c) => c.url.endsWith("/access_token")).length;
 
   it("state 불일치 → oauth_failed, 코드 교환 안 함", async () => {
@@ -132,7 +132,7 @@ describe("GET /api/auth/callback", () => {
     expect(tokenCalls()).toBe(0);
   });
 
-  it("다른 로그인 시도의 임시 쿠키 재사용 → oauth_failed", async () => {
+  it("다른 로그인 시도의 OAuth 상태 쿠키 재사용 → oauth_failed", async () => {
     const other = await call("/api/auth/login");
     const otherTx = cookieValue(other, "__Host-oauth_tx") as string;
     const { res } = await loginFlow({ tx: otherTx });
@@ -140,7 +140,7 @@ describe("GET /api/auth/callback", () => {
     expect(tokenCalls()).toBe(0);
   });
 
-  it("임시 쿠키 없음·변조 → oauth_failed, 세션 없음", async () => {
+  it("OAuth 상태 쿠키 없음·변조 → oauth_failed, 세션 없음", async () => {
     const start = await call("/api/auth/login");
     const tx = cookieValue(start, "__Host-oauth_tx") as string;
     const flipped = `${tx.slice(0, -2)}${tx.endsWith("AA") ? "BB" : "AA"}`;
@@ -180,7 +180,7 @@ describe("세션, /me, CSRF, 로그아웃", () => {
     expect(data.csrfToken).toMatch(/^[A-Za-z0-9_-]{43}$/);
   });
 
-  it("같은 출처 GET(Origin 없음, Sec-Fetch-Site: same-origin)에도 화면 출처로 CSRF 토큰을 준다", async () => {
+  it("동일 출처 GET(Origin 없음, Sec-Fetch-Site: same-origin)에도 화면 출처로 CSRF 토큰을 준다", async () => {
     const cookie = await sessionCookie();
     const res = await call("/api/auth/me", { headers: { Cookie: `__Host-admin_session=${cookie}`, "Sec-Fetch-Site": "same-origin" } });
     const { data } = (await res.json()) as { data: { csrfToken: string | null } };
@@ -247,7 +247,7 @@ describe("설정", () => {
     }
   });
 
-  it("비밀값이 없으면 인증 경로는 500, 다른 경로는 정상", async () => {
+  it("시크릿이 없으면 인증 경로는 500, 다른 경로는 정상", async () => {
     const bare: Env = { FRONTEND_ORIGIN: SITE };
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect((await handle(new Request(`${API}/api/auth/me`), bare)).status).toBe(500);

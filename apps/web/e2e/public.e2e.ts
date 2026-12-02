@@ -6,7 +6,7 @@ import { expect, type Page, test } from "@playwright/test";
  * 실제 콘텐츠로 돌기 때문에 특정 프로젝트 이름에 기대지 않는다(프로젝트가 늘어도 그대로 통한다).
  */
 
-/** 같은 사이트의 실패한 요청과 콘솔 오류를 모은다 (하위 경로 404 같은 것) */
+/** 같은 사이트의 실패한 요청과 콘솔 오류를 모은다 (기본 경로 404 같은 것) */
 function watch(page: Page) {
   const problems: string[] = [];
   page.on("response", (res) => {
@@ -25,11 +25,11 @@ const firstProjectPath = async (page: Page) => {
   return href as string;
 };
 
-test("홈: 하위 경로에서 에셋이 모두 오고 스타일이 적용된다", async ({ page }) => {
+test("홈: 기본 경로에서 에셋이 모두 오고 스타일이 적용된다", async ({ page }) => {
   const problems = watch(page);
   await page.goto("./");
   await expect(page.locator("h1")).toBeVisible();
-  // CSS가 안 오면 .page의 모눈 배경이 없다 (지난 하위 경로 CSS 404)
+  // CSS가 안 오면 .page의 모눈 배경이 없다 (지난 기본 경로 CSS 404)
   await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient/);
   for (const id of ["stack", "projects", "contact"]) await expect(page.locator(`section#${id}`)).toBeAttached();
   expect(problems).toEqual([]);
@@ -82,7 +82,7 @@ test("없는 주소: 상태 404, 사이트 모양의 안내, 홈으로 돌아갈
     const res = await page.goto(path);
     expect(res?.status(), path).toBe(404);
     await expect(page.locator("h1")).toHaveText("페이지를 찾을 수 없습니다");
-    // 스타일이 하위 경로에서 온다 (모눈 배경)
+    // 스타일이 기본 경로에서 온다 (모눈 배경)
     await expect(page.locator(".page")).toHaveCSS("background-image", /linear-gradient/);
   }
   // 스크립트 없이 동작하는 보통 링크
@@ -105,7 +105,7 @@ test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async (
 });
 
 test("접근성: 자동 판별 가능한 WCAG 2.1 AA 위반이 없다 (axe)", async ({ page }) => {
-  // axe 통과가 WCAG 준수를 뜻하지는 않는다. 키보드·화면 낭독기는 수동 점검 (DD-020)
+  // axe 통과가 WCAG 준수를 뜻하지는 않는다. 키보드·스크린 리더는 수동 점검 (DD-020)
   for (const path of ["./", await firstProjectPath(page), "no-such-page"]) {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();

@@ -126,7 +126,7 @@ export function move<T>(items: T[], index: number, by: number): T[] {
   return next;
 }
 
-/** 위·아래 버튼. 끌어서 놓기를 못 쓰는 키보드·화면 낭독기 사용자를 위한 정렬 수단 */
+/** 위·아래 버튼. 드래그 앤 드롭을 못 쓰는 키보드·스크린 리더 사용자를 위한 정렬 수단 */
 export function MoveButtons({ label, index, length, onMove }: { label: string; index: number; length: number; onMove: (by: number) => void }) {
   return (
     <span className="cluster">
@@ -140,7 +140,7 @@ export function MoveButtons({ label, index, length, onMove }: { label: string; i
   );
 }
 
-/** 반복 입력 묶음: 추가·삭제·위아래 이동 */
+/** 반복 입력 그룹: 추가·삭제·위아래 이동 */
 export function Repeat<T>({
   legend,
   hint,

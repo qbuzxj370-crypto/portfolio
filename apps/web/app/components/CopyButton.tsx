@@ -2,7 +2,7 @@ import { useState } from "react";
 
 /**
  * 텍스트 복사 버튼. mailto는 메일 앱이 없으면 아무 일도 일어나지 않아서 주소를 복사할 길을 함께 둔다.
- * 복사 결과는 화면 낭독기에도 알린다.
+ * 복사 결과는 스크린 리더에도 알린다.
  */
 export function CopyButton({ text, label }: { text: string; label: string }) {
   const [state, setState] = useState<"idle" | "done" | "failed">("idle");

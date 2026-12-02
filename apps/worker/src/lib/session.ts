@@ -18,7 +18,7 @@ const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 const now = () => Math.floor(Date.now() / 1000);
 
-/** Stateless Session: base64url(payload).base64url(HMAC-SHA256). payload에 비밀값은 넣지 않는다 (SECURITY 5.1) */
+/** Stateless Session: base64url(payload).base64url(HMAC-SHA256). payload에 시크릿은 넣지 않는다 (SECURITY 5.1) */
 export async function issueSession(key: Uint8Array<ArrayBuffer>, user: { id: number; login: string }): Promise<{ cookie: string; session: Session }> {
   const iat = now();
   const session: Session = { sub: user.id, login: user.login, iat, exp: iat + SESSION_TTL_SECONDS, jti: randomToken(16) };

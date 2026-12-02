@@ -78,7 +78,7 @@ export function validateContent(raw: RawContent): Content {
   for (const p of projects) {
     if (categories) {
       for (const id of p.categories) {
-        if (!categoryIds.has(id)) issues.push(`projects/${p.id}.json: 없는 성격 "${id}"`);
+        if (!categoryIds.has(id)) issues.push(`projects/${p.id}.json: 없는 카테고리 "${id}"`);
       }
     }
     if (techStack) {
