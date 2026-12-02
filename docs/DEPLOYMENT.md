@@ -2,7 +2,7 @@
 
 ## 1. 문서 목적
 
-본 문서는 포트폴리오 사이트의 빌드, 배포, 환경 설정, 비밀값 관리 및 운영 절차를 정의한다.
+본 문서는 포트폴리오 사이트의 빌드, 배포, 환경 설정, 시크릿 관리 및 운영 절차를 정의한다.
 
 ### 설계 목표
 
@@ -10,13 +10,15 @@
 - Cloudflare Workers를 통한 관리자 API 배포
 - GitHub Actions 기반 CI/CD 자동화
 - 개발·검증·운영 환경 분리
-- 비밀값과 공개 설정값 분리
+- 시크릿과 공개 설정값 분리
 - 배포 실패 시 이전 정상 버전으로 복구
 - 장기적인 무료 운영 가능성 확보
 
 ## 2. 배포 아키텍처
 
 ### 2.1 전체 구조
+
+실제 배포 구성은 `docs/architecture/deployment.drawio.svg`(UML 배치 다이어그램)와 2.3을 따른다. 아래 그림은 처음 설계한 흐름이고 주소는 예시다(사용자 도메인은 쓰지 않는다).
 
 ```text
                     GitHub Repository
@@ -55,7 +57,7 @@
 | GitHub Pages | 정적 사이트 호스팅 | Web |
 | Cloudflare Workers | 관리자 인증 및 API | Worker |
 | GitHub App | 저장소 접근 권한 제공 | Worker에서 사용 |
-| Cloudflare Secrets | Worker 비밀값 저장 | Worker |
+| Cloudflare Secrets | Worker 시크릿 저장 | Worker |
 
 ### 2.3 도메인 구성
 
@@ -94,7 +96,9 @@ Set-Cookie: __Host-admin_session=...;
 
 쿠키에 `Domain` 속성을 지정하지 않는다.
 
-프론트엔드 API 요청에는 `credentials: "include"`를 사용하고 Worker의 CORS 정책은 포트폴리오 Origin 하나만 허용한다.
+(처음 설계) 프론트엔드 API 요청에는 `credentials: "include"`를 사용하고 Worker의 CORS 정책은 포트폴리오 Origin 하나만 허용한다.
+
+**실제 (DD-017).** 관리자 화면과 API가 Worker 한 출처라 교차 출처 요청이 없다. 요청은 동일 출처 `/api/*`이고 쿠키는 기본(`same-origin`)으로 실린다. 공개 사이트는 API를 부르지 않는다. `FRONTEND_ORIGIN`(허용 출처)은 운영에서 Worker 자신의 출처다.
 
 ## 3. 버전 정책
 
@@ -192,27 +196,11 @@ Admin (DD-017):
 http://localhost:5174/admin/
 ```
 
-관리자 개발 서버(`pnpm dev:admin`)는 `/api`를 로컬 Worker(8787)로 넘긴다. 화면과 API가 같은 출처처럼 동작하므로 로컬에서도 `FRONTEND_ORIGIN`은 `http://localhost:5174`다. 로그인은 `pnpm dev:worker`와 `pnpm dev:admin`을 함께 띄우고, GitHub에 로그인된 **같은 브라우저**에서 `http://localhost:5174/admin/`을 연다. 운영에서는 Worker가 `apps/admin/dist`를 정적 에셋으로 내보낸다.
+관리자 개발 서버(`pnpm dev:admin`)는 `/api`를 로컬 Worker(8787)로 넘긴다. 화면과 API가 동일 출처처럼 동작하므로 로컬에서도 `FRONTEND_ORIGIN`은 `http://localhost:5174`다. 로그인은 `pnpm dev:worker`와 `pnpm dev:admin`을 함께 띄우고, GitHub에 로그인된 **같은 브라우저**에서 `http://localhost:5174/admin/`을 연다. 운영에서는 Worker가 `apps/admin/dist`를 정적 에셋으로 내보낸다.
 
-환경 변수 예시:
+공개 사이트와 관리자 화면에는 API 주소 같은 빌드 환경 변수가 없다(관리자 화면은 동일 출처 `/api`를 부른다). 공개 사이트 빌드는 기본 경로 `BASE_PATH`만 받는다(8.2).
 
-```text
-VITE_API_BASE_URL=http://localhost:8787/api
-```
-
-Worker 비밀값은 `apps/worker/.dev.vars`에서 관리한다.
-
-```text
-GITHUB_CLIENT_ID=...
-GITHUB_CLIENT_SECRET=...
-GITHUB_APP_ID=...
-GITHUB_APP_PRIVATE_KEY=...
-GITHUB_INSTALLATION_ID=...
-ADMIN_USER_IDS=...
-SESSION_SECRET=...
-OAUTH_TX_ENCRYPTION_KEY=...
-CSRF_SECRET=...
-```
+Worker 시크릿은 `apps/worker/.dev.vars`에서 관리한다. 변수 이름 목록은 `apps/worker/.dev.vars.example`이 기준이다(로컬 쓰기 시험 브랜치 `GITHUB_BRANCH`, 운영 전용 `PROD_*`, 배포용 `CLOUDFLARE_*` 포함).
 
 `.dev.vars`는 Git에 커밋하지 않는다.
 
@@ -229,7 +217,7 @@ CSRF_SECRET=...
 
 공개 설정값은 `.env.example`에 변수 이름만 기록한다.
 
-실제 비밀값은 포함하지 않는다.
+실제 시크릿은 포함하지 않는다.
 
 ### 4.3 Preview 환경
 
@@ -245,16 +233,14 @@ Preview는 운영 환경과 분리된 설정을 사용한다.
 
 ### 4.4 Production 환경
 
-운영 환경에서는 다음 주소를 사용한다.
+운영 환경에서는 다음 주소를 사용한다 (2.3).
 
 ```text
-https://portfolio.example.com
-https://api.example.com
+https://qbuzxj370-crypto.github.io/portfolio/            공개 사이트
+https://portfolio-api.qbuzxj370.workers.dev/admin/       관리자 화면 (/api/*는 관리자 API)
 ```
 
-운영 Worker에는 Cloudflare Secrets를 설정한다.
-
-운영 Web에는 공개 API 주소만 빌드 변수로 전달한다.
+운영 Worker에는 Cloudflare Secrets를 설정한다(7.2). 공개 사이트 빌드에는 시크릿도 API 주소도 넘기지 않는다.
 
 ## 5. GitHub Actions CI
 
@@ -264,8 +250,8 @@ https://api.example.com
 
 | 이벤트 | 워크플로 | 실행 작업 |
 |---|---|---|
-| Pull Request (모든 경로) | `ci.yml` | typecheck, lint, test, 웹(하위 경로)·관리자·Worker 빌드, 빌드 결과물 검사, 공개 사이트 E2E·axe |
-| main Push (웹·콘텐츠 경로) | `deploy-web.yml` | 빌드(콘텐츠·이미지 검증 포함), 빌드 결과물 검사 후 Pages 배포, 배포 후 확인 |
+| Pull Request (모든 경로) | `ci.yml` | typecheck, lint, test, 웹(기본 경로)·관리자·Worker 빌드, 빌드 산출물 검사, 공개 사이트 E2E·axe |
+| main Push (웹·콘텐츠 경로) | `deploy-web.yml` | 빌드(콘텐츠·이미지 검증 포함), 빌드 산출물 검사 후 Pages 배포, 스모크 테스트 |
 | 수동 실행 | 둘 다 가능 | 위와 같음 |
 
 CI(검증)와 CD(배포)를 나눈다 (2026-11-29). 배포 전에 typecheck·lint·test를 다시 돌리지 않는다.
@@ -426,7 +412,7 @@ jobs:
 - pnpm을 Node.js보다 먼저 설치해 `setup-node`의 pnpm 캐시를 쓴다.
 - Action은 전체 커밋 SHA로 고정했다(2026-11-29). 태그(`@v6`)는 저장소 주인이 다른 커밋으로 옮길 수 있어, Action 저장소가 침해되면 악성 코드가 그대로 실행된다. SHA 뒤에 `# v6.1.0`처럼 버전을 주석으로 단다.
 - 업데이트는 `.github/dependabot.yml`이 매주 확인해, 새 버전의 SHA와 버전 주석을 함께 바꾸는 PR을 연다. 그 PR도 CI를 통과해야 머지한다.
-- (2026-12-01, DD-020) 빌드 뒤 `pnpm check:artifacts web`이 하위 경로 참조와 비밀값을 검사하고, 실패하면 올리지 않는다.
+- (2026-12-01, DD-020) 빌드 뒤 `pnpm check:artifacts web`이 기본 경로 참조와 시크릿을 검사하고, 실패하면 올리지 않는다.
 - 빌드가 `version.json`(`{"commit": GITHUB_SHA}`)을 쓴다. 배포 뒤 `scripts/smoke-pages.ts`가 실제 주소의 `version.json`이 이 배포의 커밋이 될 때까지(15초 간격, 최대 20번) 기다린 뒤, 첫 화면·CSS·JS·프로젝트 상세가 200인지 본다. Pages는 CDN 캐시(`max-age=600`)가 있어 한 번만 확인하면 예전 버전을 성공으로 볼 수 있다. 판정 기준은 커밋 비교이고 캐시를 피하는 쿼리는 보조다.
 
 산출물 경로 `apps/web/build/client`는 React Router Framework Mode의 기본 출력 위치이며, 첫 빌드에서 실제 경로를 확인한다.
@@ -461,9 +447,9 @@ Pull Request에서는 Pages 배포를 실행하지 않는다.
 
 - `wrangler.jsonc`의 최상위 설정은 로컬 개발용(`portfolio-api-local`), 운영은 `env.production`(`portfolio-api`)이다. 운영 vars는 `FRONTEND_ORIGIN`(= Worker 자신의 출처), 저장소, `GITHUB_BRANCH=main`.
 - Cloudflare 인증은 `wrangler login`을 쓰지 않는다. 권한을 좁힌 API 토큰(Workers Scripts 편집, Account Settings 읽기) 하나로 로컬과 Actions가 같게 인증한다. 토큰은 `.dev.vars`의 `CLOUDFLARE_API_TOKEN`, GitHub Secret `CLOUDFLARE_API_TOKEN`에 있고 만료일이 오면 새로 만들어 둘 다 바꾼다.
-- 평소 배포: main에 Worker·관리자 화면·shared·다이어그램이 바뀌면 `deploy-worker.yml`이 관리자 빌드 → 결과물 검사 → `wrangler deploy --env production --var COMMIT_SHA:<커밋>` → `scripts/smoke-worker.ts`(배포 커밋, 관리자 보안 헤더, 비인증 차단, CORS) 순서로 돈다.
+- 평소 배포: main에 Worker·관리자 화면·shared·다이어그램이 바뀌면 `deploy-worker.yml`이 관리자 빌드 → 산출물 검사 → `wrangler deploy --env production --var COMMIT_SHA:<커밋>` → `scripts/smoke-worker.ts`(배포 커밋, 관리자 보안 헤더, 비인증 차단, CORS) 순서로 돈다.
 - 첫 배포·비상 배포: `node scripts/put-worker-secrets.ts deploy` (로컬, `.dev.vars`의 토큰 사용).
-- 되돌리기: Cloudflare 대시보드 Workers → `portfolio-api` → Deployments에서 이전 버전으로 롤백하거나, 이전 커밋을 main에 되돌리는 PR을 머지해 다시 배포한다.
+- 롤백: Cloudflare 대시보드 Workers → `portfolio-api` → Deployments에서 이전 버전으로 롤백하거나, 이전 커밋을 main에 되돌리는 PR을 머지해 다시 배포한다.
 
 아래는 처음 설계한 예시다.
 
@@ -580,7 +566,6 @@ Worker API 계약이 호환되지 않는 변경이라면 두 배포를 별도로
 
 | 값 | 저장 위치 | 비밀 여부 |
 |---|---|---|
-| VITE_API_BASE_URL | Web 환경 변수 | 공개 |
 | CLOUDFLARE_API_TOKEN | GitHub Actions Secrets | 비밀 |
 | CLOUDFLARE_ACCOUNT_ID | GitHub Actions Variables | 공개 식별자 |
 | GITHUB_CLIENT_ID | Worker 설정 | 공개 식별자 |
@@ -595,7 +580,7 @@ Worker API 계약이 호환되지 않는 변경이라면 두 배포를 별도로
 
 ### 7.2 Cloudflare Secrets 등록
 
-**실제 구현 (2026-12-01).** 비밀값은 `apps/worker/.dev.vars`에서 **변수명으로만** 읽어 표준 입력으로 넘긴다. 명령줄에 값을 쓰거나, 대화형 입력 창에 넣거나, 화면에 출력하지 않는다 (docs/dev-log/2026-12-01-private-key-exposed-in-session.md).
+**실제 구현 (2026-12-01).** 시크릿은 `apps/worker/.dev.vars`에서 **변수명으로만** 읽어 표준 입력으로 넘긴다. 명령줄에 값을 쓰거나, 대화형 입력 창에 넣거나, 화면에 출력하지 않는다 (docs/dev-log/2026-12-01-private-key-exposed-in-session.md).
 
 ```bash
 node scripts/put-worker-secrets.ts check    # 형식만 검사 (PKCS#8 키, 32바이트 키, 운영·로컬 값이 다름)
@@ -621,31 +606,33 @@ pnpm --filter @portfolio/worker exec wrangler secret put CSRF_SECRET
 
 Secrets는 Cloudflare Worker에 저장한다.
 
-GitHub Actions에서 Worker의 비밀값을 직접 읽거나 프론트엔드 빌드에 전달하지 않는다.
+GitHub Actions에서 Worker의 시크릿을 직접 읽거나 프론트엔드 빌드에 전달하지 않는다.
 
 ### 7.3 환경 변수와 Secrets 구분
 
 `vars`는 비밀이 아닌 설정값에 사용한다.
 
-예시:
+실제 운영 설정 (`wrangler.jsonc`의 `env.production`):
 
 ```json
 {
+  "name": "portfolio-api",
   "vars": {
-    "GITHUB_OWNER": "your-account",
+    "FRONTEND_ORIGIN": "https://portfolio-api.qbuzxj370.workers.dev",
+    "GITHUB_OWNER": "qbuzxj370-crypto",
     "GITHUB_REPOSITORY": "portfolio",
-    "GITHUB_BRANCH": "main",
-    "FRONTEND_ORIGIN": "https://portfolio.example.com",
-    "ADMIN_USER_IDS": "12345678"
+    "GITHUB_BRANCH": "main"
   }
 }
 ```
+
+GitHub App ID·Client ID·설치 ID·`ADMIN_USER_IDS`는 비밀은 아니지만 `.dev.vars`와 같은 곳에서 관리하려고 Secrets로 등록한다(7.2). 배포한 커밋 `COMMIT_SHA`는 배포 워크플로가 `--var`로 넣는다.
 
 비밀번호, Private Key, 토큰, 세션 서명 키는 `vars`에 저장하지 않는다.
 
 `GITHUB_OWNER`, `GITHUB_REPOSITORY`, `GITHUB_BRANCH`는 관리자 API가 콘텐츠를 읽고 쓰는 저장소다. `wrangler.jsonc`의 기본값은 운영 저장소의 `main`이다. 로컬에서 쓰기를 시험할 때는 `.dev.vars`에 `GITHUB_BRANCH=…`로 운영이 아닌 브랜치를 지정한다(`.dev.vars`가 `vars`를 덮어쓴다). `main`에 쓰면 실제 사이트가 다시 배포된다.
 
-`FRONTEND_ORIGIN`은 쉼표로 여러 개를 적을 수 있다(로컬은 `http://localhost:5173`). 각 값은 정확한 origin이어야 하며(경로·끝 슬래시·와일드카드 금지), 잘못되면 Worker가 요청을 처리하지 않고 실패한다.
+`FRONTEND_ORIGIN`은 쉼표로 여러 개를 적을 수 있다(로컬은 관리자 개발 서버 `http://localhost:5174`, 운영은 Worker 자신의 출처). 각 값은 정확한 origin이어야 하며(경로·끝 슬래시·와일드카드 금지), 잘못되면 Worker가 요청을 처리하지 않고 실패한다.
 
 ### 7.4 환경별 Secrets
 
@@ -653,7 +640,7 @@ Cloudflare Wrangler 환경을 사용하는 경우 환경별 Secrets는 상속되
 
 따라서 Preview와 Production에 필요한 Secrets를 각각 등록한다.
 
-운영 환경의 비밀값을 Preview 환경에서 참조하지 않는다.
+운영 환경의 시크릿을 Preview 환경에서 참조하지 않는다.
 
 ## 8. 정적 사이트 빌드
 
@@ -695,11 +682,11 @@ export default defineConfig({
 - 배포 워크플로는 `configure-pages`를 빌드보다 먼저 실행해 그 `base_path` 출력을 `BASE_PATH`로 넘긴다. 저장소 이름이 바뀌어도 코드를 고칠 필요가 없다.
 - 콘텐츠의 이미지 경로(`/images/...`)는 사이트 루트 기준으로 저장하고, 화면(`ProjectImage`)이 출력할 때 기준 경로를 붙인다.
 - React Router는 `basename`이 있으면 프리렌더 HTML을 `build/client/<basename>/`에 쓴다. Pages는 `build/client`를 `<basename>/`에 올리므로, 빌드 뒤 `scripts/flatten-base.ts`가 HTML을 `build/client`로 옮긴다.
-- 로컬에서 하위 경로 빌드를 시험할 때 Git Bash는 `/portfolio`를 Windows 경로로 바꾸므로 `MSYS_NO_PATHCONV=1`을 붙이거나 PowerShell에서 실행한다.
+- 로컬에서 기본 경로 빌드를 시험할 때 Git Bash는 `/portfolio`를 Windows 경로로 바꾸므로 `MSYS_NO_PATHCONV=1`을 붙이거나 PowerShell에서 실행한다.
 
 ### 8.3 라우팅
 
-React Router의 BrowserRouter를 사용할 경우 정적 호스팅에서 하위 경로 직접 접근 문제가 발생할 수 있다.
+React Router의 BrowserRouter를 사용할 경우 정적 호스팅에서 하위 페이지 경로 직접 접근 문제가 발생할 수 있다.
 
 예:
 
@@ -713,13 +700,13 @@ GitHub Pages는 일반적인 SPA 서버의 fallback 설정을 제공하지 않�
 
 따라서 다음 중 하나를 적용해야 한다.
 
-1. 정적 사전 생성으로 실제 HTML 파일 생성
+1. 정적 사이트 생성으로 실제 HTML 파일 생성
 2. HashRouter 사용
 3. 404.html 기반 SPA fallback 구성
 
-본 프로젝트는 검색 엔진 색인과 직접 접근을 고려해 공개 페이지에 정적 사전 생성을 사용하고, 관리자 화면은 `/admin/` 단일 진입점과 Fragment 라우팅을 사용한다 (DD-009).
+본 프로젝트는 검색 엔진 색인과 직접 접근을 고려해 공개 페이지에 정적 사이트 생성을 사용하고, 관리자 화면은 `/admin/` 단일 진입점과 Fragment 라우팅을 사용한다 (DD-009).
 
-**없는 주소 (2026-12-02).** GitHub Pages는 없는 주소에 사이트 루트의 `404.html`을 상태 404로 내보낸다. 빌드가 `/404`를 사전 생성하고 `scripts/not-found.ts`가 `404.html`로 옮긴다. 이 파일은 SPA fallback이 아니라 안내 페이지라 **스크립트를 빼고 HTML·CSS만** 둔다. 스크립트가 남으면 React Router가 `/projects/없는ID/` 같은 주소를 상세 라우트로 잡아 데이터를 불러오다 깨진다. 링크는 보통 `<a>`라 스크립트 없이 동작한다. 검색에 걸리지 않게 `noindex`.
+**없는 주소 (2026-12-02).** GitHub Pages는 없는 주소에 사이트 루트의 `404.html`을 상태 404로 내보낸다. 빌드가 `/404`를 사전 렌더링하고 `scripts/not-found.ts`가 `404.html`로 옮긴다. 이 파일은 SPA fallback이 아니라 안내 페이지라 **스크립트를 빼고 HTML·CSS만** 둔다. 스크립트가 남으면 React Router가 `/projects/없는ID/` 같은 주소를 상세 라우트로 잡아 데이터를 불러오다 깨진다. 링크는 보통 `<a>`라 스크립트 없이 동작한다. 검색에 걸리지 않게 `noindex`.
 
 ## 9. 이미지 처리
 
@@ -883,7 +870,7 @@ Commit은 성공했지만 Pages 배포가 실패했다면 다음과 같이 구�
 - GitHub Actions 실행 결과
 - Pages 배포 상태
 - GitHub App 권한
-- 비밀값 교체 필요 여부
+- 시크릿 교체 필요 여부
 - 사용자 지정 도메인 및 TLS 상태
 
 ## 13. 확정 사항
@@ -899,9 +886,9 @@ Commit은 성공했지만 Pages 배포가 실패했다면 다음과 같이 구�
 - Cloudflare API Token은 GitHub Actions Secrets에 저장
 - GitHub App Private Key, OAuth Client Secret, Session Secret, OAuth 임시 데이터 암호화 키 및 CSRF Secret은 Cloudflare Secrets에 저장
 - Web에는 공개 API URL만 포함
-- Preview와 Production의 비밀값 분리
+- Preview와 Production의 시크릿 분리
 - GitHub Commit 성공과 Pages 배포 성공을 구분
-- 공개 페이지는 정적 사전 생성, 관리자 화면은 Fragment 라우팅 사용
+- 공개 페이지는 정적 사이트 생성, 관리자 화면은 Fragment 라우팅 사용
 
 ## 14. 구현 전 검증 사항
 

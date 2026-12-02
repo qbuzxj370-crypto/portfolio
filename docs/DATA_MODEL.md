@@ -52,7 +52,7 @@ apps/web/
 | Experiences | 단일 JSON | Git 직접 편집 |
 | Project Images | 이미지 파일 | 관리자 |
 
-기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 구역, 프로젝트 구역의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
+기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 섹션, 프로젝트 섹션의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
 
 "관리자"는 관리자 UI와 Worker API를 통한 편집을 뜻한다. Profile, Experiences는 MVP에서 관리자 API를 제공하지 않으며 저장소에서 JSON을 직접 수정해 Commit한다. 이 파일들도 빌드 시 Zod 스키마로 검증한다.
 
@@ -186,12 +186,12 @@ apps/web/src/content/projects/{id}.json
 | id | string | O | 프로젝트 고유 ID |
 | title | string | O | 프로젝트 이름 |
 | description | string | O | 목록 및 상세 페이지에 사용할 요약 |
-| context | string \| null | O | 문제·배경 1~3문장. 상세 페이지 "배경" 구역 |
+| context | string \| null | O | 문제·배경 1~3문장. 상세 페이지 "배경" 섹션 |
 | period.start | string | O | 시작 월 |
 | period.end | string \| null | O | 종료 월 |
 | type | enum | O | personal 또는 team |
 | teamSize | integer \| null | O | 팀 인원(본인 포함). team일 때만 값, personal이면 null |
-| categories | string[] | O | 프로젝트 성격 ID (기술과 무관한 구분) |
+| categories | string[] | O | 프로젝트 카테고리 ID (기술과 무관한 구분) |
 | role | string[] | O | 수행 역할 |
 | techStack | string[] | O | 기술 스택 옵션 ID |
 | highlights | string[] | O | 핵심 성과 및 구현 내용 |
@@ -229,7 +229,7 @@ apps/web/src/content/projects/{id}.json
 
 - 이 프로젝트로 풀려던 문제와 배경을 1~3문장으로 쓴다. 최대 300자
 - 무엇을 만들었는지(description), 무엇을 맡았는지(role), 무엇을 해냈는지(highlights)와 겹치지 않게 "왜"만 쓴다
-- 없으면 null. 상세 페이지의 "배경" 구역을 숨긴다
+- 없으면 null. 상세 페이지의 "배경" 섹션을 숨긴다
 
 #### period
 
@@ -246,7 +246,7 @@ personal
 team
 ```
 
-프로젝트 성격을 구분하는 고정 enum이다.
+프로젝트 카테고리를 구분하는 고정 enum이다.
 
 #### teamSize
 
@@ -256,8 +256,8 @@ team
 
 #### categories
 
-- 화면 이름은 "성격"이다. 사이드 프로젝트, 공모전·해커톤, 수업·교육과정, 실서비스 운영처럼 **기술로 드러나지 않는 구분**에 쓴다
-- 기술 분야(백엔드, AI 등)는 넣지 않는다. 기술 분야는 `tech-stack.json`의 묶음으로 이미 계산된다
+- 화면 이름은 "카테고리"이다. 사이드 프로젝트, 공모전·해커톤, 수업·교육과정, 실서비스 운영처럼 **기술로 드러나지 않는 구분**에 쓴다
+- 기술 분야(백엔드, AI 등)는 넣지 않는다. 기술 분야는 `tech-stack.json`의 그룹으로 이미 계산된다
 - 카테고리 옵션에 등록된 ID만 허용
 - 중복 ID 금지
 - 빈 배열 허용 여부는 프로젝트 등록 정책에서 결정
@@ -333,7 +333,7 @@ team
 #### featured
 
 - 대표 프로젝트 여부
-- 프로젝트 구역에서 조건(필터·검색)이 없을 때 `order` 순으로 최대 3개를 맨 앞에 두고, 넓은 화면에서 두 칸을 차지하며 "대표" 표시를 한다 (DD-018). 목록·필터는 그대로다
+- 프로젝트 섹션에서 조건(필터·검색)이 없을 때 `order` 순으로 최대 3개를 맨 앞에 두고, 넓은 화면에서 두 칸을 차지하며 "대표" 표시를 한다 (DD-018). 목록·필터는 그대로다
 
 #### order
 
@@ -351,7 +351,7 @@ team
 
 예시:
 
-`categories.json` (프로젝트 성격. 기술과 무관한 구분이며 값은 관리자가 정한다. 아래는 예시)
+`categories.json` (프로젝트 카테고리. 기술과 무관한 구분이며 값은 관리자가 정한다. 아래는 예시)
 
 ```json
 {
@@ -366,7 +366,7 @@ team
 
 `tech-stack.json`
 
-기술 스택은 화면에서 묶음(백엔드, 데이터, AI 통합 등)으로 나뉘어 표시되므로 `groups`를 함께 가진다.
+기술 스택은 화면에서 그룹(백엔드, 데이터, AI 통합 등)으로 나뉘어 표시되므로 `groups`를 함께 가진다.
 
 ```json
 {
@@ -415,18 +415,18 @@ team
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|
 | icon | string \| null | O | 로고의 Simple Icons slug(예: `fastapi`). 공식 로고가 없으면 null |
-| group | string | O | 소속 묶음 ID (`groups[].id` 참조) |
+| group | string | O | 소속 그룹 ID (`groups[].id` 참조) |
 | summary | string[] | O | 이 기술로 한 일. 0~5개, 각 120자 이하. 비어 있으면 화면에 사용 프로젝트 목록만 표시 |
 
-`tech-stack.json`의 묶음(`groups`) 필드:
+`tech-stack.json`의 그룹(`groups`) 필드:
 
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|
-| id | string | O | 묶음 고유 ID |
+| id | string | O | 그룹 고유 ID |
 | label | string | O | 화면 표시 이름 |
-| order | integer | O | 묶음 정렬 순서 |
+| order | integer | O | 그룹 정렬 순서 |
 
-항목의 `order`는 같은 묶음 안에서의 순서다.
+항목의 `order`는 같은 그룹 안에서의 순서다.
 
 `icon`에는 로고 파일이 아니라 이름(slug)만 저장한다. 빌드 시 `simple-icons` 패키지에서 slug로 SVG 경로를 찾아 단색으로 그린다. `icon`이 null이면 기술 이름의 영문·숫자 앞 두 글자를 같은 크기의 상자에 표시한다. 로고는 장식으로 처리하고(`aria-hidden`) 기술 이름은 항상 글자로 함께 표시한다.
 
@@ -454,13 +454,13 @@ team
 - 비활성 옵션은 신규 프로젝트에서 선택할 수 없음
 - 기존 프로젝트에서는 기존 값과 표시 이름을 유지
 
-옵션의 `active`는 신규 입력 가능 여부를 의미한다. 기존 프로젝트의 참조 유효성을 의미하지 않는다. 비활성 기술은 Home 기술 구역과 프로젝트 필터에서도 제외한다.
+옵션의 `active`는 신규 입력 가능 여부를 의미한다. 기존 프로젝트의 참조 유효성을 의미하지 않는다. 비활성 기술은 Home 기술 섹션과 프로젝트 필터에서도 제외한다.
 
-#### 기술 묶음
+#### 기술 그룹
 
-- 묶음 ID는 생성 후 변경하지 않는다
-- 기술 항목이 하나라도 참조하는 묶음은 삭제할 수 없다
-- 항목이 없는 묶음은 화면에 표시하지 않는다
+- 그룹 ID는 생성 후 변경하지 않는다
+- 기술 항목이 하나라도 참조하는 그룹은 삭제할 수 없다
+- 항목이 없는 그룹은 화면에 표시하지 않는다
 
 ### 5.4 옵션 참조 무결성
 
@@ -729,7 +729,7 @@ export const techStackListSchema = z
 - 이미지 파일 존재 여부
 - 옵션 ID 중복
 - 옵션 order 중복
-- 기술 스택 항목의 묶음 참조 존재 여부
+- 기술 스택 항목의 그룹 참조 존재 여부
 - 기술 스택 항목의 `icon` slug가 `simple-icons` 패키지에 존재하는지
 
 전체 데이터 검증은 별도 콘텐츠 검증 스크립트에서 수행한다.
@@ -796,13 +796,13 @@ projects.sort(
 
 | 값 | 계산 방법 | 사용 화면 |
 |---|---|---|
-| 기술별 사용 프로젝트 목록과 수 | 각 프로젝트의 `techStack`을 모아 기술 ID별로 묶음 | Home 기술 스택 |
-| 필터 조건과 순서 | 성격(`categories`) → 유형(`type`: 개인·팀) → 상태(진행 중·완료) → 기술 묶음별 행(`tech-stack.json` 묶음 순서, 행마다 그 묶음의 기술). 기술과 무관한 조건을 먼저 둔다 | Home 프로젝트 구역 |
-| 상태 | `period.end`가 null이면 진행 중, 값이 있으면 완료. `period.start`가 없으면 어느 쪽에도 넣지 않는다 | Home 프로젝트 구역 |
-| 필터 칩 항목 | 각 조건의 값 중 프로젝트가 1건 이상인 것만. 칩이 없는 조건 행은 숨긴다 | Home 프로젝트 구역 |
-| 필터 칩의 수 | 다른 조건(성격·유형·상태·기술·검색어)은 그대로 두고 그 칩을 골랐을 때의 결과 수. 예: 유형 "팀"을 고른 상태에서 "FastAPI" 칩은 팀 프로젝트이면서 FastAPI를 쓴 프로젝트 수. 브라우저에서 계산 | Home 프로젝트 구역 |
-| 검색 결과 수 | 모든 조건을 함께 적용한 결과 수. 조건이 있으면 "조건에 맞는 프로젝트 m건 / 전체 n건", 없으면 "전체 n건" | Home 프로젝트 구역 머리 |
-| 프로젝트 첫 표시 개수 | `order` 순 앞에서 6건, "더 보기"마다 6건 추가 | Home 프로젝트 구역 |
+| 기술별 사용 프로젝트 목록과 수 | 각 프로젝트의 `techStack`을 모아 기술 ID별로 그룹 | Home 기술 스택 |
+| 필터 조건과 순서 | 카테고리(`categories`) → 유형(`type`: 개인·팀) → 상태(진행 중·완료) → 기술 그룹별 행(`tech-stack.json` 그룹 순서, 행마다 그 그룹의 기술). 기술과 무관한 조건을 먼저 둔다 | Home 프로젝트 섹션 |
+| 상태 | `period.end`가 null이면 진행 중, 값이 있으면 완료. `period.start`가 없으면 어느 쪽에도 넣지 않는다 | Home 프로젝트 섹션 |
+| 필터 칩 항목 | 각 조건의 값 중 프로젝트가 1건 이상인 것만. 칩이 없는 조건 행은 숨긴다 | Home 프로젝트 섹션 |
+| 필터 칩의 수 | 다른 조건(카테고리·유형·상태·기술·검색어)은 그대로 두고 그 칩을 골랐을 때의 결과 수. 예: 유형 "팀"을 고른 상태에서 "FastAPI" 칩은 팀 프로젝트이면서 FastAPI를 쓴 프로젝트 수. 브라우저에서 계산 | Home 프로젝트 섹션 |
+| 검색 결과 수 | 모든 조건을 함께 적용한 결과 수. 조건이 있으면 "조건에 맞는 프로젝트 m건 / 전체 n건", 없으면 "전체 n건" | Home 프로젝트 섹션 머리 |
+| 프로젝트 첫 표시 개수 | `order` 순 앞에서 6건, "더 보기"마다 6건 추가 | Home 프로젝트 섹션 |
 
 같은 종류의 UI는 하나의 컴포넌트를 공유하고 위 데이터를 props로 받는다(DEVELOPMENT.md 6.3).
 
@@ -974,11 +974,11 @@ apps/web/public/images/projects/
 | github | string \| null | X | GitHub 프로필 URL |
 | notion | string \| null | X | Notion URL |
 | resume | string \| null | X | 이력서 PDF URL. null이면 버튼을 숨긴다 |
-| blog | string \| null | X | 직접 쓴 기술 글 모음(블로그 등) URL. 연락 구역에 표시, null이면 숨긴다 |
+| blog | string \| null | X | 직접 쓴 기술 글 모음(블로그 등) URL. 연락 섹션에 표시, null이면 숨긴다 |
 
 - `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `sections.json`의 학력 항목 종료일과 어긋나지 않게 한다.
 - `resume`의 PDF는 공개 사이트에서 누구나 받을 수 있다. 전화번호·주소를 지운 공개용 이력서를 연결한다.
-- 개발자 전체의 분야(예: "백엔드 · AI 통합")를 나타내는 필드는 두지 않는다. headline, 기술 스택 묶음과 내용이 겹쳐 함께 고쳐야 하는 곳만 늘어난다. 프로젝트별 역할은 프로젝트의 `role`(4장)에 쓴다.
+- 개발자 전체의 분야(예: "백엔드 · AI 통합")를 나타내는 필드는 두지 않는다. headline, 기술 스택 그룹과 내용이 겹쳐 함께 고쳐야 하는 곳만 늘어난다. 프로젝트별 역할은 프로젝트의 `role`(4장)에 쓴다.
 
 ```ts
 export const profileSchema = z.object({
@@ -996,17 +996,17 @@ export const profileSchema = z.object({
 
 기술 역량은 별도 파일 없이 `tech-stack.json`(5장)에서 관리한다. 숙련도를 별점이나 백분율로 표시하지 않는다.
 
-### 10.2 홈 구역 목록 (Sections)
+### 10.2 홈 섹션 목록 (Sections)
 
-`sections.json` (DD-021). 2026-12-01 `experiences.json`을 이 파일의 `timeline` 구역으로 옮겼다.
+`sections.json` (DD-021). 2026-12-01 `experiences.json`을 이 파일의 `timeline` 섹션으로 옮겼다.
 
-맨 위 첫 화면(Profile)은 구역이 아니라 고정이다. 그 아래 구역은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 구역으로 만든다(메뉴 이름 = 구역 제목).
+맨 위 첫 화면(Profile)은 섹션이 아니라 고정이다. 그 아래 섹션은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 섹션으로 만든다(메뉴 이름 = 섹션 제목).
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | id | string | 화면 앵커(`#id`)와 메뉴 연결. 영문 소문자·숫자·하이픈, 중복 금지, `top` 금지 |
-| type | `tech` \| `projects` \| `contact` \| `timeline` \| `text` \| `links` | 구역 종류 |
-| title | string | 구역 제목이자 메뉴 이름. 20자 이하 |
+| type | `tech` \| `projects` \| `contact` \| `timeline` \| `text` \| `links` | 섹션 종류 |
+| title | string | 섹션 제목이자 메뉴 이름. 20자 이하 |
 | visible | boolean | false면 화면과 메뉴에서 숨긴다 |
 
 종류별 내용:
@@ -1141,7 +1141,7 @@ Project, Option, Image 등 저장소 변경은 공통 Repository Write Service�
 - 프로젝트 생성 시 order는 서버가 할당
 - 프로젝트 삭제 시 나머지 order를 하나의 Commit으로 재정렬
 - 이미지 공개 경로와 Repository 경로의 매핑을 명시
-- 기술 스택은 묶음(`groups`)과 항목의 `group`, 선택 설명 `summary`를 가진다
+- 기술 스택은 그룹(`groups`)과 항목의 `group`, 선택 설명 `summary`를 가진다
 - 기술 역량은 `tech-stack.json` 한 곳에서 관리하고 `skills.json`은 두지 않는다
 - 기술 로고는 `icon`에 Simple Icons slug만 저장하고 빌드 시 단색 SVG로 그린다
 - 프로젝트는 이미지가 없을 때 쓰는 선택 구조도 `diagram`을 가진다 (노드 2~6개, 한 방향)

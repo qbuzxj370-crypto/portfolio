@@ -11,14 +11,14 @@
 - 선행 의존성이 있는 작업부터 구현한다.
 - 데이터 모델과 API 계약을 먼저 확정한다.
 - 공개 사이트와 관리자 기능을 분리해 구현한다.
-- 각 단계에서 테스트 가능한 결과물을 만든다.
+- 각 단계에서 테스트 가능한 산출물을 만든다.
 - 기능 구현과 테스트를 병행한다.
 - 미확정 설계는 구현 전에 결정한다.
 - 기존 문서와 실제 구현의 차이를 지속적으로 동기화한다.
 
 ## 2. 전체 구현 단계
 
-| Phase | 단계 | 주요 결과물 |
+| Phase | 단계 | 주요 산출물 |
 |---|---|---|
 | 1 | 프로젝트 기반 환경 구축 | Monorepo 및 개발 환경 |
 | 2 | 공유 데이터 계층 구현 | Schema, Validation, 콘텐츠 로더 |
@@ -104,7 +104,7 @@ Web과 Worker가 동일한 데이터 계약을 사용하도록 공유 Schema 및
 ### 작업 항목
 
 - Project Schema 구현
-- Option Schema 구현 (`tech-stack.json`의 묶음과 로고 slug 포함)
+- Option Schema 구현 (`tech-stack.json`의 그룹과 로고 slug 포함)
 - 기술 로고 조회 (`simple-icons` slug → SVG 경로, 빌드 시)
 - Profile Schema 구현
 - Experience Schema 구현
@@ -132,6 +132,8 @@ apps/web/src/content/
 ├── profile.json
 └── experiences.json
 ```
+
+(계획 당시 구조. 실제는 `experiences.json` 대신 `sections.json`이다 — DATA_MODEL 10.2, DEVELOPMENT 5장.)
 
 저장 구조의 기준은 `DATA_MODEL.md`다. 프로젝트 `type`은 고정 enum이므로 옵션 파일을 두지 않는다.
 
@@ -220,13 +222,13 @@ Static Build
 ### 작업 항목
 
 - 공통 레이아웃 구현
-- Header 및 구역 이동 메뉴 구현 (같은 화면 안 앵커, 현재 구역 표시)
+- Header 및 섹션 이동 메뉴 구현 (같은 화면 안 앵커, 현재 섹션 표시)
 - Footer 구현
-- Home 한 화면 구현 (히어로, 기술, 프로젝트, 경험, 연락 구역)
+- Home 한 화면 구현 (히어로, 기술, 프로젝트, 경험, 연락 섹션)
 - 프로젝트 탐색 구현 (분류·기술 필터, 검색, 격자·목록 보기, 더 보기, 빈 결과 상태)
-- 공유 컴포넌트 구현 (기술 묶음, 기술 스택, 프로젝트 탐색, 프로젝트 카드)
+- 공유 컴포넌트 구현 (기술 그룹, 기술 스택, 프로젝트 탐색, 프로젝트 카드)
 - Project Detail 구현
-- 기술 스택 구현 (묶음 행과 고정 상세 패널, `tech-stack.json` 사용)
+- 기술 스택 구현 (그룹 행과 고정 상세 패널, `tech-stack.json` 사용)
 - Experiences 구현
 - 반응형 레이아웃
 - 접근성 기본 대응
@@ -341,14 +343,14 @@ GitHub 계정으로 관리자 인증을 수행하고, 인증된 관리자에게�
 - 관리자 allowlist 구성
 - OAuth State 생성 및 검증
 - PKCE S256 구현
-- AES-GCM 암호화 OAuth 임시 쿠키 구현
+- AES-GCM 암호화 OAuth 상태 쿠키 구현
 - Authorization Code 교환
 - GitHub User 정보 조회
 - GitHub User ID 기반 관리자 검사
 - 세션 발급
 - 세션 검증
 - 로그아웃
-- 세션 결합 HMAC Synchronizer CSRF Token 발급 및 검증
+- 세션 바인딩 HMAC Synchronizer CSRF Token 발급 및 검증
 - 세션 만료 처리
 
 ### 인증 흐름
@@ -542,8 +544,8 @@ Authenticated Admin
 | `/admin/#/login` | Login | GitHub 로그인 |
 | `/admin/#/projects` | Project List | 프로젝트 목록, 정렬, 삭제 (로그인 뒤 첫 화면) |
 | `/admin/#/projects/new`, `/admin/#/projects/:id` | Project Editor | 프로젝트 생성·편집, 이미지 업로드 |
-| `/admin/#/options` | Option Manager | 성격·기술(묶음 포함) 관리 |
-| `/admin/#/site` | Site | 내 정보(프로필)와 홈 구역 목록 편집 (DD-021) |
+| `/admin/#/options` | Option Manager | 카테고리·기술(그룹 포함) 관리 |
+| `/admin/#/site` | Site | 내 정보(프로필)와 홈 섹션 목록 편집 (DD-021) |
 | `/admin/#/architecture` | Architecture | UML 다이어그램과 구조 설명 (DD-019) |
 
 대시보드는 두지 않았다. 보여 줄 현황(프로젝트 수, 대표 여부)이 목록에 이미 있어 화면 하나를 더 만들 이유가 없다.
@@ -577,10 +579,10 @@ Authenticated Admin
 
 ### 구현 메모
 
-- 조건부 쓰기의 기준인 저장소 HEAD는 응답마다 받은 `ETag`를 기억해 다음 쓰기의 `If-Match`로 보낸다. 쓰기 응답의 `ETag`가 새 커밋이라 이미지 업로드 직후 프로젝트 저장도 충돌 없이 된다.
+- 조건부 요청의 기준인 저장소 HEAD는 응답마다 받은 `ETag`를 기억해 다음 쓰기의 `If-Match`로 보낸다. 쓰기 응답의 `ETag`가 새 커밋이라 이미지 업로드 직후 프로젝트 저장도 충돌 없이 된다.
 - 충돌(412·409)이면 입력을 그대로 두고 두 버튼을 보인다: "최신 내용 불러오기 (입력 버림)", "최신 기준으로 다시 저장 (덮어쓰기)". 어느 쪽이든 사용자가 눌러야 하고 자동으로 덮어쓰지 않는다.
 - 저장 전에 공유 Zod 스키마로 먼저 검사하고, 서버 422의 필드 오류도 같은 자리에 보인다.
-- 정렬은 끌어서 놓기와 ↑↓ 버튼(키보드·화면 낭독기용) 둘 다 되고, "순서 저장"으로 한 번에 커밋한다.
+- 정렬은 드래그 앤 드롭과 ↑↓ 버튼(키보드·스크린 리더용) 둘 다 되고, "순서 저장"으로 한 번에 커밋한다.
 - 이미지 미리보기는 방금 고른 파일만 보인다. 저장소에 있는 이미지는 공개 사이트 출처에 있어 관리자 CSP(`img-src 'self'`)로 불러오지 않는다. 경로만 보인다.
 - 저장하지 않은 입력이 있으면 창을 닫거나 새로 고칠 때 묻는다. 화면 안 링크 이동은 막지 않는다.
 
@@ -698,7 +700,7 @@ GitHub Pages와 Cloudflare Workers에 서비스를 배포하고 운영 환경을
 ### 진행 메모 (2026-12-01)
 
 - 사용자 도메인은 쓰지 않는다. 공개 사이트는 `qbuzxj370-crypto.github.io/portfolio/`, 관리자 화면과 API는 `portfolio-api.qbuzxj370.workers.dev`(DEPLOYMENT 2.3).
-- Worker 첫 배포, 운영 비밀값 등록, GitHub Secret·Variable 등록 완료. 운영 주소에서 배포 후 확인(보안 헤더·비인증 차단·CORS) 통과, 관리자 로그인과 main 읽기 확인.
+- Worker 첫 배포, 운영 시크릿 등록, GitHub Secret·Variable 등록 완료. 운영 주소에서 스모크 테스트(보안 헤더·비인증 차단·CORS) 통과, 관리자 로그인과 main 읽기 확인.
 - 운영 쓰기(관리자 CRUD)는 실제 배포를 일으키므로 실제 콘텐츠를 넣을 때 확인한다.
 - Lighthouse 기준선(2026-12-02): 모바일 성능 98~99, 접근성·권장사항·SEO 100 (dev-log/2026-12-02-lighthouse-baseline.md).
 
@@ -880,7 +882,7 @@ MVP 범위에서 제외하고 필요 시 도입:
 - 데이터 무결성 유지
 - 동시 수정 충돌 방지
 - CSRF 및 CORS 방어
-- 비밀값 노출 방지
+- 시크릿 노출 방지
 - GitHub App 최소 권한
 
 ### 배포 및 운영

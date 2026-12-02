@@ -58,7 +58,7 @@
 
    - GitHub Pages에서 정적 파일 제공
 
-   - 콘텐츠 변경 시 빌드 결과물 갱신
+   - 콘텐츠 변경 시 빌드 산출물 갱신
 
 2. 관리자 영역
 
@@ -154,7 +154,7 @@ React Router Framework Mode를 사용하고 정적 사전 렌더링을 적용한
 
 |---|---|---|
 
-| Home (한 화면: 소개·기술·프로젝트·경험·연락) | SSG | 빌드 시 HTML 생성. 메뉴는 같은 화면 안의 구역으로 이동한다 (DD-015) |
+| Home (한 화면: 소개·기술·프로젝트·경험·연락) | SSG | 빌드 시 HTML 생성. 메뉴는 같은 화면 안의 섹션으로 이동한다 (DD-015) |
 
 | Project Detail | SSG | 프로젝트 ID별 HTML 생성. 공개 페이지 중 유일한 별도 페이지 |
 
@@ -234,7 +234,7 @@ apps/web/src/content/projects/
 
 관리자 화면은 GitHub Pages가 아니라 Worker가 정적 에셋으로 내보낸다 (DD-017). 앱은 `apps/admin`(React + Vite SPA)이고, 빌드 결과를 Worker가 `/admin/` 아래로 내보낸다. Worker는 `/api/*`를 먼저 처리하고 나머지 요청은 정적 에셋으로 넘긴다.
 
-GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행하지 않는다.
+GitHub Pages는 임의의 하위 페이지 경로에 대해 서버 측 라우팅을 수행하지 않는다.
 
 관리자 화면은 `/admin/`을 단일 진입점으로 사용한다.
 
@@ -250,7 +250,7 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
     ├── Options
 
-    ├── Site (내 정보, 홈 구역)
+    ├── Site (내 정보, 홈 섹션)
 
     └── Architecture (구조 설명)
 
@@ -278,7 +278,7 @@ GitHub Pages는 임의의 하위 경로에 대해 서버 측 라우팅을 수행
 
 따로 둔 대시보드는 없다. 로그인하면 프로젝트 목록(`#/projects`)이 첫 화면이다(Phase 9 구현).
 
-이 방식은 관리자 내부 경로를 GitHub Pages 서버에 요청하지 않으므로 하위 경로 직접 접근에 따른 404 문제를 피할 수 있다.
+이 방식은 관리자 내부 경로를 GitHub Pages 서버에 요청하지 않으므로 하위 페이지 경로 직접 접근에 따른 404 문제를 피할 수 있다.
 
 인증과 권한 검증은 화면 라우팅과 무관하게 Worker에서 수행한다.
 
@@ -336,7 +336,7 @@ Phase 5 구현(2026-11-29) 기준 실제 구조: `src/index.ts`(요청 흐름: R
 
 Phase 7(2026-11-29)에서 저장소 쓰기를 추가했다: `src/services/github-app.service.ts`(App JWT, 저장소·권한을 좁힌 Installation Token, isolate 메모리 캐시), `src/services/repository.service.ts`(GraphQL 한 번으로 HEAD와 콘텐츠 전체 읽기, Git Data API로 인라인 Tree → Commit → `force=false` Reference 갱신), `src/services/project.service.ts`(생성·수정·삭제·정렬의 다음 상태와 바뀔 파일 계산. 저장소 호출이 없어 GitHub 없이 테스트한다), `src/routes/projects.routes.ts`.
 
-Phase 8(2026-11-29): `src/services/option.service.ts`(옵션 전체 교체 규칙. 바뀐 옵션으로 전체 콘텐츠를 다시 검증해 참조 중인 옵션·묶음 삭제를 막는다), `src/services/image.service.ts`(크기·시그니처·MIME 검증, 서버가 정하는 파일명), `src/routes/options.routes.ts`, `src/routes/images.routes.ts`, `src/routes/conditional.ts`(ETag·If-Match 공통). 저장소 쓰기는 바이너리 파일을 Blob으로 먼저 만든다.
+Phase 8(2026-11-29): `src/services/option.service.ts`(옵션 전체 교체 규칙. 바뀐 옵션으로 전체 콘텐츠를 다시 검증해 참조 중인 옵션·그룹 삭제를 막는다), `src/services/image.service.ts`(크기·시그니처·MIME 검증, 서버가 정하는 파일명), `src/routes/options.routes.ts`, `src/routes/images.routes.ts`, `src/routes/conditional.ts`(ETag·If-Match 공통). 저장소 쓰기는 바이너리 파일을 Blob으로 먼저 만든다.
 
 ```text
 
@@ -447,11 +447,11 @@ sequenceDiagram
     Browser->>Worker: GET /api/auth/login
     Worker->>Worker: state 및 PKCE 생성
     Worker->>Worker: OAuth 임시 데이터 암호화
-    Worker-->>Browser: 임시 쿠키 설정 및 GitHub Redirect
+    Worker-->>Browser: OAuth 상태 쿠키 설정 및 GitHub Redirect
     Browser->>GitHub: User Authorization
     GitHub-->>Browser: Authorization Code 및 State
     Browser->>Worker: GET /api/auth/callback
-    Worker->>Worker: 임시 쿠키 복호화 및 State 검증
+    Worker->>Worker: OAuth 상태 쿠키 복호화 및 State 검증
     Worker->>GitHub: Code 및 Code Verifier 교환
     GitHub-->>Worker: User Access Token
     Worker->>GitHub: 사용자 정보 조회
@@ -470,7 +470,7 @@ sequenceDiagram
 - 관리자 allowlist 포함 여부
 - 세션 발급 성공 여부
 
-관리자 계정이 allowlist에 포함되지 않으면 로그인을 거부한다. Callback 성공 또는 실패 후 OAuth 임시 쿠키를 만료 처리한다.
+관리자 계정이 allowlist에 포함되지 않으면 로그인을 거부한다. Callback 성공 또는 실패 후 OAuth 상태 쿠키를 만료 처리한다.
 
 ### 5.3 세션 관리
 
@@ -519,7 +519,7 @@ GitHub App 권한은 필요한 저장소로 제한한다.
 
 - Metadata: Read-only
 
-Private Key와 관련 비밀값은 Worker Secrets에 저장한다.
+Private Key와 관련 시크릿은 Worker Secrets에 저장한다.
 
 ### 5.5 관리자 API 보안
 
@@ -542,6 +542,8 @@ Private Key와 관련 비밀값은 Worker Secrets에 저장한다.
 CORS는 허용된 포트폴리오 Origin만 지정한다.
 
 인증 쿠키를 사용하는 요청에는 `credentials: include`를 적용하고, Worker는 정확한 허용 Origin과 credentials 정책을 설정한다.
+
+**실제 (2026-12-01).** 사용자 도메인을 쓰지 않는다. 공개 사이트는 `qbuzxj370-crypto.github.io/portfolio/`, 관리자 화면과 API는 `portfolio-api.qbuzxj370.workers.dev` 한 출처다(DD-017). 공개 사이트는 API를 부르지 않아 두 출처가 달라도 쿠키 문제가 없다. 아래는 처음 설계(채택하지 않음)다.
 
 가능하면 공개 사이트와 API에 동일한 사용자 지정 도메인의 하위 도메인을 사용한다.
 
@@ -668,7 +670,7 @@ content: update categories
 image: upload project plotter
 ```
 
-Commit 메시지에는 비밀값이나 인증 정보가 포함되어서는 안 된다.
+Commit 메시지에는 시크릿이나 인증 정보가 포함되어서는 안 된다.
 
 ## 8. API 통신 구조
 
@@ -849,7 +851,7 @@ Wrangler Deploy
 
 ```
 
-Worker의 비밀값은 GitHub Repository에 저장하지 않는다.
+Worker의 시크릿은 GitHub Repository에 저장하지 않는다.
 
 Cloudflare 대시보드 또는 Wrangler Secret 관리 기능을 이용한다.
 
@@ -1026,7 +1028,7 @@ MVP에서는 Commit 성공 여부를 우선 응답하고, 배포 상태 확인 �
 - `/admin/` 단일 진입점 및 Fragment Routing
 - 사용자 지정 도메인과 Worker API 간 쿠키·CORS 동작
 - GitHub App OAuth 및 Installation Token 발급
-- AES-GCM OAuth 임시 쿠키의 암호화·복호화 및 만료 처리
+- AES-GCM OAuth 상태 쿠키의 암호화·복호화 및 만료 처리
 - Git Data API의 Tree·Commit·Reference 갱신 충돌 처리
 - Worker 업로드 요청 크기 및 GitHub API 제한
 - GitHub Actions 배포 실패 상태 확인 방식
