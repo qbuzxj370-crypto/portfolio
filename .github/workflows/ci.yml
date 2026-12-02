@@ -1,7 +1,7 @@
 name: CI
 
 # 모든 PR의 검증 (DEPLOYMENT.md 5.2). 경로 조건을 두지 않는다: Worker·문서만 바꾼 PR도 검사한다.
-# main 브랜치 보호 규칙의 필수 상태 검사로 "check"를 지정한다.
+# 코드 검사(typecheck-lint-unit)와 빌드·E2E(build-e2e)를 병렬로 돌리고, 둘을 기다리는 "check"를 main 브랜치 보호의 필수 상태 검사로 둔다.
 on:
   pull_request:
   workflow_dispatch:
@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  check:
+  typecheck-lint-unit:
     runs-on: ubuntu-latest
     steps:
       # Action은 태그가 아니라 커밋 SHA로 고정한다(공급망 보안). 업데이트는 Dependabot PR로 받는다 (DEPLOYMENT.md 5.3)
@@ -44,6 +44,31 @@ jobs:
       - name: Test
         run: pnpm test
 
+  build-e2e:
+    runs-on: ubuntu-latest
+    # 브라우저와 시스템 의존성이 들어 있는 Playwright 공식 이미지. 태그는 @playwright/test 버전과 맞춘다.
+    # 설치 단계(apt)가 없어 실행 시간이 들쭉날쭉하지 않다
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.1-noble
+      options: --user 1001
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          run_install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
       # 배포될 산출물이 실제로 만들어지는지까지 확인한다 (콘텐츠·이미지 검증 포함).
       # Pages와 같은 기본 경로로 빌드해, 경로가 깨지는 문제를 PR에서 잡는다
       - name: Build Web
@@ -64,11 +89,17 @@ jobs:
         env:
           BASE_PATH: /${{ github.event.repository.name }}
 
-      # 공개 사이트 E2E + axe (DD-020). 위 빌드 산출물을 같은 기본 경로로 띄운다. Chromium 하나만 받는다
-      - name: Install Chromium
-        run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
-
+      # 공개 사이트 E2E + axe (DD-020). 위 빌드 산출물을 같은 기본 경로로 띄운다
       - name: E2E (public site)
         run: pnpm test:e2e
         env:
           BASE_PATH: /${{ github.event.repository.name }}
+
+  # 필수 상태 검사. 두 잡이 모두 성공해야 통과한다 (실패·취소·건너뜀은 실패)
+  check:
+    needs: [typecheck-lint-unit, build-e2e]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all jobs
+        run: test "${{ needs.typecheck-lint-unit.result }}" = success && test "${{ needs.build-e2e.result }}" = success
