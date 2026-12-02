@@ -80,7 +80,7 @@ export function TechStack({ techStack, projects, icons }: Props) {
           />
         ))}
       </div>
-      <aside className="panel tech-detail stack stack--md" aria-live="polite">
+      <aside className="panel tech-detail stack stack--md" aria-label="선택한 기술" aria-live="polite">
         <p className="t-caption t-muted">
           {groupLabel} · {flat.indexOf(selected) + 1} / {flat.length}
         </p>
