@@ -79,7 +79,9 @@
   }
   /* :where()는 우선순위를 0으로 만들어 .btn--primary 같은 클래스 색을 덮지 않는다 */
   :where(.ui) a { color: inherit; text-decoration: none; }
+  /* 내용이 짧은 화면(404 등)에서도 바닥글이 화면 아래에 붙는다 */
   .page {
+    display: flex; flex-direction: column;
     min-height: 100vh;
     background-color: var(--color-bg);
     background-image:
@@ -88,6 +90,7 @@
     background-size: 32px 32px;
   }
   .wrap { max-width: var(--content); margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+  .page > .wrap { flex: 1 0 auto; width: 100%; }
 
   /* ---------- 글자 ---------- */
 
