@@ -1,0 +1,54 @@
+# main이 바뀌면 main보다 뒤처진 열린 PR 브랜치에 최신 main을 병합한다.
+# main 보호 규칙이 "최신 main 기준"을 요구해서 PR 하나가 병합될 때마다 다른 PR을 손으로 갱신하던 일을 대신한다.
+# 갱신만 하고 PR 병합은 하지 않는다. 충돌이 나는 PR은 건너뛰고 직접 해결한다.
+#
+# 갱신은 fine-grained 개인 액세스 토큰(Secret PR_UPDATE_TOKEN)으로 한다. 이 저장소 하나에 Contents·Pull requests·Workflows 쓰기만 준다.
+# GITHUB_TOKEN으로 갱신하면 그 push로는 워크플로가 실행되지 않아 CI의 필수 상태 검사 check가 채워지지 않는다.
+# Workflows 쓰기는 main에서 바뀐 워크플로 파일을 PR 브랜치에 병합할 때 필요하다.
+name: PR 브랜치 최신화
+
+on:
+  push:
+    branches: [main]
+  # 실패했거나 토큰을 새로 넣은 뒤 손으로 다시 돌릴 때. 아래 잡은 main에서 고른 실행만 돈다
+  workflow_dispatch:
+
+# 저장소 코드를 내려받지 않는다. GitHub API만 부른다
+permissions: {}
+
+# 연달아 병합되면 앞 실행을 취소하고 마지막 main 기준으로 한 번만 갱신한다
+concurrency:
+  group: update-pr-branches
+  cancel-in-progress: true
+
+jobs:
+  update:
+    # 수동 실행은 다른 브랜치를 고를 수 있다. Secret이 main의 워크플로에만 가도록 막는다
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.PR_UPDATE_TOKEN }}
+      REPO: ${{ github.repository }}
+    steps:
+      - name: main보다 뒤처진 PR 브랜치 갱신
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::Secret PR_UPDATE_TOKEN이 없습니다 (DEPLOYMENT.md 5장)"
+            exit 1
+          fi
+          # 같은 저장소의 브랜치만 갱신한다. 포크 PR은 이 토큰으로 갱신할 수 없다
+          gh pr list --repo "$REPO" --base main --state open --limit 100 \
+            --json number,headRefName,isCrossRepository \
+            --jq '.[] | select(.isCrossRepository | not) | "\(.number) \(.headRefName)"' |
+          while read -r number branch; do
+            behind=$(gh api "repos/$REPO/compare/main...$branch" --jq .behind_by)
+            if [ "$behind" = "0" ]; then
+              echo "#$number $branch: 최신"
+            elif gh api -X PUT "repos/$REPO/pulls/$number/update-branch" --silent; then
+              echo "#$number $branch: main 병합 (뒤처진 커밋 $behind개)"
+            else
+              # 충돌(422) 등. 다른 PR은 계속 처리한다
+              echo "::warning::#$number $branch: 갱신하지 못했습니다. 충돌이면 직접 해결하세요"
+            fi
+          done
