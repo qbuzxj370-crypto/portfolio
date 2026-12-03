@@ -404,7 +404,6 @@ ETag: "repository-head-sha"
         "id": "plotter",
         "title": "Plotter",
         "description": "AI 기반 영상 기획 도구",
-        "context": null,
         "period": {
           "start": "2026-01",
           "end": null
@@ -421,16 +420,33 @@ ETag: "repository-head-sha"
           "fastapi",
           "postgresql"
         ],
-        "highlights": [
+        "projectTech": [],
+        "availability": null,
+        "problems": [],
+        "features": [],
+        "projectTech": [],
+    "availability": null,
+    "problems": [],
+    "features": [],
+    "highlights": [
           "6-node FSM 기반 워크플로 구현"
         ],
+        "figures": [],
         "decisions": [],
+        "troubleshooting": [],
         "results": [],
-        "retrospective": null,
+        "verification": [],
+        "collaboration": [],
+        "retrospective": { "keep": [], "problem": [], "try": [] },
+        "aiUsage": [],
+        "recognition": [],
+        "hiddenSections": [],
         "links": {
           "notion": null,
           "github": null,
-          "demo": null
+          "demo": null,
+          "video": null,
+          "extra": []
         },
         "image": "/images/projects/plotter.webp",
         "diagram": null,
@@ -479,7 +495,6 @@ ETag: "repository-head-sha"
     "id": "plotter",
     "title": "Plotter",
     "description": "AI 기반 영상 기획 도구",
-    "context": null,
     "period": {
       "start": "2026-01",
       "end": null
@@ -496,13 +511,22 @@ ETag: "repository-head-sha"
       "fastapi"
     ],
     "highlights": [],
+    "figures": [],
     "decisions": [],
+    "troubleshooting": [],
     "results": [],
-    "retrospective": null,
+    "verification": [],
+    "collaboration": [],
+    "retrospective": { "keep": [], "problem": [], "try": [] },
+    "aiUsage": [],
+    "recognition": [],
+    "hiddenSections": [],
     "links": {
       "notion": null,
       "github": null,
-      "demo": null
+      "demo": null,
+      "video": null,
+      "extra": []
     },
     "image": null,
     "diagram": null,
@@ -540,7 +564,7 @@ X-CSRF-Token: {csrf_token}
 If-Match: "repository-head-sha"
 ```
 
-요청 본문은 `DATA_MODEL.md`의 Project 생성 입력 구조를 따른다. `id`, `title`, `description`, `context`, `period`, `type`, `teamSize`, `categories`, `role`, `techStack`, `highlights`, `decisions`, `results`, `retrospective`, `links`, `image`, `diagram`, `featured`를 포함하며 `order`는 포함하지 않는다.
+요청 본문은 `DATA_MODEL.md`의 Project 생성 입력 구조를 따른다. `order`를 뺀 모든 필드(4.2)를 포함하며 `order`는 포함하지 않는다.
 
 처리:
 

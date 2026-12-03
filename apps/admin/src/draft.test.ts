@@ -10,8 +10,11 @@ describe("편집 폼 입력 상태", () => {
   it("저장된 프로젝트를 폼으로 바꿨다가 되돌리면 같다 (order 제외)", () => {
     const project = projectSchema.parse({
       ...sampleProject,
-      context: "배경",
-      decisions: [{ choice: "FastAPI", alternatives: ["Django", "Express"], reason: "비동기" }],
+      problems: [{ title: "느린 조회", detail: "공고 상태를 직접 찾아야 했다" }],
+      retrospective: { keep: ["표준 먼저"], problem: [], try: ["HTTPS"] },
+      hiddenSections: ["problems"],
+      links: { notion: null, github: null, demo: null, video: "https://youtu.be/x", extra: [{ label: "발표자료", url: "https://example.com/a.pdf" }] },
+      decisions: [{ choice: "FastAPI", alternatives: ["Django", "Express"], reason: "비동기", evidence: "https://github.com/x/y/pull/1" }],
       results: [{ metric: "응답", before: null, after: "200ms", condition: "로컬 k6 50VU" }],
       diagram: { nodes: [{ label: "웹", sub: null, emphasis: false }, { label: "API", sub: "FastAPI", emphasis: true }] },
     });
@@ -20,11 +23,10 @@ describe("편집 폼 입력 상태", () => {
   });
 
   it("빈 칸은 null, 여러 줄 칸은 빈 줄을 버리고 줄마다 하나", () => {
-    const draft = { ...emptyDraft(), role: "  백엔드 \n\n배포\n", notion: " ", context: "" };
+    const draft = { ...emptyDraft(), role: "  백엔드 \n\n배포\n", notion: " " };
     const body = fromDraft(draft);
     expect(body.role).toEqual(["백엔드", "배포"]);
     expect(body.links.notion).toBeNull();
-    expect(body.context).toBeNull();
     expect(body.diagram).toBeNull();
   });
 

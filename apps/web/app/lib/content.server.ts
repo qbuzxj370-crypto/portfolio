@@ -1,6 +1,7 @@
+import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Content, ContentError, validateContent } from "@portfolio/shared";
+import { type Content, ContentError, projectImages, validateContent } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
@@ -52,8 +53,8 @@ function iconPaths(content: Content): Record<string, string> {
     else issues.push(`options/tech-stack.json: simple-icons에 없는 로고 "${item.icon}" (${item.id})`);
   }
   for (const p of content.projects) {
-    if (p.image && !existsSync(`${publicDir}${p.image}`)) {
-      issues.push(`projects/${p.id}.json: 이미지 파일이 없습니다 ${p.image}`);
+    for (const image of projectImages(p)) {
+      if (!existsSync(`${publicDir}${image}`)) issues.push(`projects/${p.id}.json: 이미지 파일이 없습니다 ${image}`);
     }
   }
   if (issues.length) throw new ContentError(issues);
@@ -81,4 +82,19 @@ export function loadContent(): SiteContent {
 /** 머리글 메뉴: 보이는 섹션의 순서와 제목 (DD-021) */
 export function menuOf(content: Content): { id: string; label: string }[] {
   return content.sections.sections.filter((s) => s.visible).map((s) => ({ id: s.id, label: s.title }));
+}
+
+const projectsDir = fileURLToPath(new URL("../../src/content/projects", import.meta.url));
+
+/**
+ * 최종 수정일(YYYY-MM-DD): 프로젝트 JSON 파일의 최종 커밋 일자.
+ * 커밋 기록이 없거나(얕은 클론의 일부, Git 없음) 실패하면 null이고 화면에 표시하지 않는다.
+ */
+export function lastUpdated(id: string): string | null {
+  try {
+    const out = execFileSync("git", ["log", "-1", "--format=%cs", "--", `${id}.json`], { cwd: projectsDir, encoding: "utf8" });
+    return /^\d{4}-\d{2}-\d{2}$/.test(out.trim()) ? out.trim() : null;
+  } catch {
+    return null;
+  }
 }

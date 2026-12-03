@@ -2,7 +2,7 @@
  * 프로젝트 콘텐츠 규칙 (API_SPEC 6~7장, DATA_MODEL 4·8장).
  * 저장소 호출 없이 스냅샷과 요청만으로 다음 상태와 바뀔 파일을 계산한다. 그래서 GitHub 없이 테스트할 수 있다.
  */
-import { type Content, ContentError, type Project, validateContent } from "@portfolio/shared";
+import { type Content, ContentError, type Project, projectImages, validateContent } from "@portfolio/shared";
 import { ApiError } from "../lib/errors.ts";
 import { type Change, IMAGES_DIR, PROJECTS_DIR, type Snapshot } from "./repository.service.ts";
 
@@ -10,17 +10,27 @@ const FIELD_ORDER: (keyof Project)[] = [
   "id",
   "title",
   "description",
-  "context",
   "period",
   "type",
   "teamSize",
   "categories",
   "role",
   "techStack",
+  "projectTech",
+  "availability",
+  "problems",
+  "features",
   "highlights",
+  "figures",
   "decisions",
+  "troubleshooting",
   "results",
+  "verification",
+  "collaboration",
   "retrospective",
+  "aiUsage",
+  "recognition",
+  "hiddenSections",
   "links",
   "image",
   "diagram",
@@ -75,12 +85,14 @@ export function currentProjects(snapshot: Snapshot): Project[] {
   return validateWith(snapshot, raw).projects;
 }
 
-function assertImageExists(snapshot: Snapshot, project: Pick<Project, "image">): void {
-  if (!project.image) return;
-  const name = project.image.split("/").pop() ?? "";
-  if (!snapshot.images.has(name)) {
+/** 대표 이미지·기능 화면·설계 자료가 참조하는 파일이 저장소에 있어야 한다 */
+function assertImageExists(snapshot: Snapshot, project: Pick<Project, "image" | "features" | "figures">): void {
+  const missing = projectImages(project)
+    .map((path) => path.split("/").pop() ?? "")
+    .filter((name) => !snapshot.images.has(name));
+  if (missing.length) {
     throw new ApiError("VALIDATION_ERROR", "Image file does not exist.", {
-      fields: [{ path: "image", message: `${IMAGES_DIR}/${name} not found` }],
+      fields: missing.map((name) => ({ path: "image", message: `${IMAGES_DIR}/${name} not found` })),
     });
   }
 }
