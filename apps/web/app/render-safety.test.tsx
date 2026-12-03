@@ -104,6 +104,8 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
       techLine: evil,
       projectTechLine: evil,
       categoryLine: evil,
+      updated: "2026-12-03",
+      ogImage: null,
       menu: [{ id: "projects", label: evil }],
       projectsSectionId: "projects",
     };

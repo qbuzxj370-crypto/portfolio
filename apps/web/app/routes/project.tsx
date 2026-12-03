@@ -4,10 +4,16 @@ import { Diagram } from "../components/Diagram";
 import { ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
-import { loadContent, menuOf } from "../lib/content.server";
+import { lastUpdated, loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
 
 const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived: "보관" } as const;
+
+/** 공유 미리보기(og:image)는 절대 주소가 필요하다. 배포 워크플로가 SITE_ORIGIN을 넣고, 없으면 이미지만 뺀다 */
+const absoluteUrl = (path: string) => {
+  const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
+  return origin ? `${origin}${import.meta.env.BASE_URL}${path.replace(/^\//, "")}` : null;
+};
 
 export function loader({ params }: Route.LoaderArgs) {
   const content = loadContent();
@@ -17,6 +23,7 @@ export function loader({ params }: Route.LoaderArgs) {
   if (!project) throw data("프로젝트를 찾을 수 없습니다.", { status: 404 });
   const techLabels = Object.fromEntries(techStack.items.map((t) => [t.id, t.label]));
   const categoryLabels = Object.fromEntries(categories.items.map((c) => [c.id, c.label]));
+  const shareImage = project.image ?? project.figures[0]?.image ?? null;
   return {
     project,
     next: projects[index + 1] ?? null,
@@ -27,6 +34,8 @@ export function loader({ params }: Route.LoaderArgs) {
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
     projectTechLine: project.projectTech.map((id) => techLabels[id] ?? id).join(", "),
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
+    updated: lastUpdated(project.id),
+    ogImage: shareImage ? absoluteUrl(shareImage) : null,
     menu: menuOf(content),
     // 메뉴에서 현재 위치로 표시할 섹션: 프로젝트 섹션 (숨겼으면 없음)
     projectsSectionId: content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
@@ -35,10 +44,16 @@ export function loader({ params }: Route.LoaderArgs) {
 
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "프로젝트를 찾을 수 없습니다" }];
-  const { project, profile } = loaderData;
+  const { project, profile, ogImage } = loaderData;
+  const title = `${project.title} | ${profile.name}`;
   return [
-    { title: `${project.title} | ${profile.name}` },
+    { title },
     { name: "description", content: project.description },
+    // 링크로 전달될 때의 미리보기 (DD-022)
+    { property: "og:type", content: "article" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: project.description },
+    ...(ogImage ? [{ property: "og:image", content: ogImage }] : []),
   ];
 }
 
@@ -69,7 +84,8 @@ const resultText = (r: { metric: string; before: string | null; after: string })
 
 /** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015). 섹션 순서는 고정, 표시는 데이터가 정한다 (DD-022) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
-  const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, menu, projectsSectionId } = loaderData;
+  const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, updated, menu, projectsSectionId } =
+    loaderData;
   const show = (key: ProjectSectionKey) => loaderData.visible.includes(key);
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
@@ -80,6 +96,9 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
     ...p.links.extra.map((x) => ({ label: x.label, href: x.url, primary: false })),
   ].filter((l): l is typeof l & { href: string } => l.href !== null);
   const typeLine = p.type === "team" ? `팀 프로젝트${p.teamSize ? ` (${p.teamSize}명)` : ""}` : "개인 프로젝트";
+  // 상단 요약: 새로 입력하지 않고 문제·역할·결과의 첫 항목에서 만든다. 문제나 결과가 없으면 개요와 같아 생략한다
+  const firstProblem = show("problems") ? p.problems[0] : undefined;
+  const firstResult = show("results") ? p.results[0] : undefined;
   const retro = [
     { label: "Keep", note: "유지할 점", items: p.retrospective.keep },
     { label: "Problem", note: "아쉬운 점", items: p.retrospective.problem },
@@ -113,6 +132,28 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   </a>
                 ))}
               </div>
+            )}
+            {(firstProblem || firstResult) && (
+              <dl className="kv kv--ruled" aria-label="요약">
+                {firstProblem && (
+                  <>
+                    <dt>문제</dt>
+                    <dd>{firstProblem.title}</dd>
+                  </>
+                )}
+                {p.role.length > 0 && (
+                  <>
+                    <dt>역할</dt>
+                    <dd>{p.role.join(", ")}</dd>
+                  </>
+                )}
+                {firstResult && (
+                  <>
+                    <dt>결과</dt>
+                    <dd>{resultText(firstResult)}</dd>
+                  </>
+                )}
+              </dl>
             )}
           </div>
 
@@ -150,6 +191,12 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                 <>
                   <dt>수상·평가</dt>
                   <dd>{p.recognition.join(", ")}</dd>
+                </>
+              )}
+              {updated && (
+                <>
+                  <dt>최종 수정일</dt>
+                  <dd>{updated.replaceAll("-", ".")}</dd>
                 </>
               )}
             </dl>
