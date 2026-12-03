@@ -8,14 +8,13 @@ const LABELS: Record<string, string> = {
   id: "ID",
   title: "제목",
   description: "한 줄 설명",
-  context: "배경",
   period: "기간",
   type: "유형",
   teamSize: "팀 인원",
   categories: "카테고리",
   role: "역할",
   techStack: "기술",
-  highlights: "핵심 구현",
+  highlights: "내가 맡은 일",
   decisions: "선택과 이유",
   results: "결과",
   retrospective: "회고",
@@ -174,9 +173,6 @@ export function ProjectEditor({ id }: { id: string | null }) {
         <Field id="description" label="한 줄 설명" error={errors.description}>
           <input {...text("description")} {...describedBy("description", errors.description)} />
         </Field>
-        <Field id="context" label="배경" hint="왜 만들었나. 300자 이하, 비우면 숨김" error={errors.context}>
-          <textarea className="input input--area" value={draft.context} onChange={(e) => set("context", e.target.value)} {...describedBy("context", errors.context, true)} />
-        </Field>
         <div className="form-grid">
           <Field id="start" label="시작 월" error={errors["period.start"] ?? errors.period}>
             <input type="month" {...text("start")} {...describedBy("start", errors["period.start"] ?? errors.period)} />
@@ -225,7 +221,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
 
       <fieldset className="fieldset">
         <legend className="fieldset__legend">내용</legend>
-        <Field id="highlights" label="핵심 구현" hint="한 줄에 하나" error={errorAt(errors, "highlights")}>
+        <Field id="highlights" label="내가 맡은 일" hint="팀 프로젝트에서 본인이 구현한 범위. 한 줄에 하나" error={errorAt(errors, "highlights")}>
           <textarea className="input input--area" value={draft.highlights} onChange={(e) => set("highlights", e.target.value)} {...describedBy("highlights", errorAt(errors, "highlights"), true)} />
         </Field>
         <Repeat<DecisionDraft>
@@ -233,7 +229,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
           hint="무엇을 골랐고, 무엇과 비교했고, 왜 골랐나. 최대 6개"
           items={draft.decisions}
           max={6}
-          blank={{ choice: "", alternatives: "", reason: "" }}
+          blank={{ choice: "", alternatives: "", reason: "", evidence: "" }}
           onChange={(v) => set("decisions", v)}
           render={(item, i, update) => (
             <>
@@ -275,9 +271,6 @@ export function ProjectEditor({ id }: { id: string | null }) {
             </>
           )}
         />
-        <Field id="retrospective" label="회고" hint="아쉬운 점, 규모가 10배면 먼저 바꿀 것. 500자 이하, 비우면 숨김" error={errors.retrospective}>
-          <textarea className="input input--area" value={draft.retrospective} onChange={(e) => set("retrospective", e.target.value)} {...describedBy("retrospective", errors.retrospective, true)} />
-        </Field>
       </fieldset>
 
       <fieldset className="fieldset">

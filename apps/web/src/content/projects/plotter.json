@@ -2,7 +2,6 @@
   "id": "plotter",
   "title": "Plotter",
   "description": "AI 기반 영상 기획 도구",
-  "context": null,
   "period": {
     "start": "2026-01",
     "end": null
@@ -22,17 +21,33 @@
     "supabase",
     "pgvector"
   ],
+  "projectTech": [],
+  "availability": null,
+  "problems": [],
+  "features": [],
   "highlights": [
     "6-node FSM 기반 워크플로 구현",
     "SSE 기반 스트리밍 API 구현"
   ],
+  "figures": [],
   "decisions": [],
+  "troubleshooting": [],
   "results": [],
-  "retrospective": null,
+  "verification": [],
+  "collaboration": [],
+  "retrospective": {
+    "keep": [],
+    "problem": [],
+    "try": []
+  },
+  "aiUsage": [],
+  "recognition": [],
   "links": {
     "notion": null,
     "github": null,
-    "demo": null
+    "demo": null,
+    "video": null,
+    "extra": []
   },
   "image": null,
   "diagram": {

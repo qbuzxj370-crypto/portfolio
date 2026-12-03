@@ -1,6 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Content, ContentError, validateContent } from "@portfolio/shared";
+import { type Content, ContentError, projectImages, validateContent } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
@@ -52,8 +52,8 @@ function iconPaths(content: Content): Record<string, string> {
     else issues.push(`options/tech-stack.json: simple-icons에 없는 로고 "${item.icon}" (${item.id})`);
   }
   for (const p of content.projects) {
-    if (p.image && !existsSync(`${publicDir}${p.image}`)) {
-      issues.push(`projects/${p.id}.json: 이미지 파일이 없습니다 ${p.image}`);
+    for (const image of projectImages(p)) {
+      if (!existsSync(`${publicDir}${image}`)) issues.push(`projects/${p.id}.json: 이미지 파일이 없습니다 ${image}`);
     }
   }
   if (issues.length) throw new ContentError(issues);

@@ -129,6 +129,12 @@ export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
   return p.teamSize ? `팀 ${p.teamSize}명` : "팀";
 }
 
+/** 프로젝트가 참조하는 이미지 경로 전부: 대표 이미지, 기능 화면, 설계 자료 (중복 제거) */
+export function projectImages(p: Pick<Project, "image" | "features" | "figures">): string[] {
+  const paths = [p.image, ...p.features.map((f) => f.image), ...p.figures.map((f) => f.image)];
+  return [...new Set(paths.filter((x): x is string => x !== null))];
+}
+
 /** 대표 프로젝트 최대 개수 (DD-018) */
 export const FEATURED_LIMIT = 3;
 

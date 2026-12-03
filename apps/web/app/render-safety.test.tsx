@@ -17,18 +17,42 @@ const project: Project = projectSchema.parse({
   id: "evil",
   title: evil,
   description: evil,
-  context: evil,
   period: { start: "2026-01", end: null },
   type: "team",
   teamSize: 3,
   categories: ["side"],
   role: [evil],
   techStack: ["fastapi"],
+  projectTech: ["java"],
+  availability: { state: "offline", note: evil.slice(0, 120) },
+  problems: [{ title: evil.slice(0, 60), detail: evil }],
+  features: [{ title: evil.slice(0, 60), description: evil, image: null, evidence: "https://github.com/example/evil?q=<script>" }],
   highlights: [evil],
-  decisions: [{ choice: "<script>x</script>", alternatives: [evil.slice(0, 80)], reason: evil }],
+  figures: [],
+  decisions: [{ choice: "<script>x</script>", alternatives: [evil.slice(0, 80)], reason: evil, evidence: null }],
+  troubleshooting: [
+    {
+      title: evil.slice(0, 80),
+      symptom: evil,
+      cause: evil,
+      solution: evil,
+      result: { metric: "<svg onload=1>", before: null, after: "<b>1</b>", condition: evil },
+      evidence: null,
+    },
+  ],
   results: [{ metric: "<img src=x onerror=1>", before: "<b>1</b>", after: "<i>2</i>", condition: evil }],
-  retrospective: evil,
-  links: { notion: null, github: "https://github.com/example/evil?q=<script>", demo: null },
+  verification: [evil],
+  collaboration: [evil],
+  retrospective: { keep: [evil], problem: [evil], try: [evil] },
+  aiUsage: [{ tool: evil.slice(0, 40), usage: evil, verification: evil }],
+  recognition: [evil.slice(0, 120)],
+  links: {
+    notion: null,
+    github: "https://github.com/example/evil?q=<script>",
+    demo: null,
+    video: null,
+    extra: [{ label: evil.slice(0, 30), url: "https://example.com/?q=<script>" }],
+  },
   image: null,
   diagram: { nodes: [{ label: "<script>", sub: "<img src=x>", emphasis: true }, { label: "b", sub: null, emphasis: false }] },
   featured: true,
@@ -70,13 +94,24 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
 
   it("프로젝트 상세 (모든 섹션)", () => {
     const profile = { name: evil, headline: evil, introduction: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
-    const loaderData = { project, next: { ...project, id: "next" }, profile, techLine: evil, categoryLine: evil, imageInfo: undefined, menu: [{ id: "projects", label: evil }], projectsSectionId: "projects" };
+    const loaderData = {
+      project,
+      next: { ...project, id: "next" },
+      images: {},
+      profile,
+      techLine: evil,
+      projectTechLine: evil,
+      categoryLine: evil,
+      menu: [{ id: "projects", label: evil }],
+      projectsSectionId: "projects",
+    };
     // 프레임워크 모드의 라우트 컴포넌트는 데이터 라우터 안에서만 그려진다. 로더 결과를 미리 채운 스텁으로 그린다
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
     expect(html).not.toMatch(dangerous);
-    // 선택과 이유·결과·회고 섹션까지 그려졌는지
-    for (const text of ["선택과 이유", "결과", "회고", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
+    // 내용이 있는 섹션이 모두 그려졌는지 (수상·외부 평가는 개요의 한 줄, 설계 자료는 비어 있음)
+    const titles = ["문제와 목표", "주요 기능", "내가 맡은 일", "선택과 이유", "문제 해결", "결과", "검증 방법", "협업 방식", "회고", "AI 활용"];
+    for (const text of [...titles, "수상·평가", "함께 쓴 기술", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
       expect(html).toContain(text);
     }
   });

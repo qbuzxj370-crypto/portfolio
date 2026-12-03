@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ContentError, validateContent } from "./content.ts";
-import { buildFacets, chipCount, displayOrder, matchesPicked, projectsByTech, typeLabel } from "./derive.ts";
+import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, typeLabel } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
 import { sectionListSchema } from "./schemas/section.ts";
@@ -62,7 +62,7 @@ describe("projectSchema", () => {
   });
 
   it("HTTPS가 아닌 링크를 거부한다", () => {
-    const links = { notion: null, github: "http://github.com/x", demo: null };
+    const links = { notion: null, github: "http://github.com/x", demo: null, video: null, extra: [] };
     expect(projectSchema.safeParse({ ...base(), links }).success).toBe(false);
   });
 
@@ -126,9 +126,39 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
 
   it("선택과 이유는 이유가 필수", () => {
     const base = projectData(fixtureContent(), 0);
-    const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다" };
+    const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다", evidence: null };
     expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);
     expect(projectSchema.safeParse({ ...base, decisions: [{ ...decision, reason: " " }] }).success).toBe(false);
+  });
+});
+
+describe("상세 필드와 함께 쓴 기술 (DD-022)", () => {
+  const base = () => projectData(fixtureContent(), 0);
+
+  it("함께 쓴 기술도 없는 기술 참조를 거부하고, 내 기술과 겹치면 거부한다", () => {
+    expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { projectTech: ["nope"] }))).toMatch(/없는 기술/);
+    expect(projectSchema.safeParse({ ...base(), projectTech: ["java"] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base(), projectTech: ["fastapi"] }).success).toBe(false);
+  });
+
+  it("문제 해결의 결과 수치도 측정 조건이 필수", () => {
+    const item = { title: "느린 수집", symptom: "10초", cause: "목록 전체 조회", solution: "번호로 조회", evidence: null };
+    const result = { metric: "수집 시간", before: "10.2초", after: "1.9초", condition: "" };
+    expect(projectSchema.safeParse({ ...base(), troubleshooting: [{ ...item, result: null }] }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base(), troubleshooting: [{ ...item, result }] }).success).toBe(false);
+  });
+
+  it("참조하는 이미지를 모두 모은다", () => {
+    const p = projectSchema.parse({
+      ...base(),
+      image: "/images/projects/a.png",
+      features: [{ title: "목록", description: "설명", image: "/images/projects/b.png", evidence: null }],
+      figures: [
+        { title: "ERD", description: null, image: "/images/projects/c.png" },
+        { title: "중복", description: null, image: "/images/projects/a.png" },
+      ],
+    });
+    expect(projectImages(p)).toEqual(["/images/projects/a.png", "/images/projects/b.png", "/images/projects/c.png"]);
   });
 });
 

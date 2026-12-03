@@ -144,6 +144,7 @@
   .section { padding: var(--sp-8) 0 var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-6); }
   .section { scroll-margin-top: var(--header); }
   .measure { max-width: 40em; }
+  .figure { margin: 0; }
   .section__head { padding-bottom: var(--sp-4); border-bottom: var(--bw-strong) solid var(--color-text); }
   .site-footer { margin-top: var(--sp-8); background: var(--color-text); color: var(--color-on-muted); font-size: var(--fs-caption); }
   .site-footer__inner {

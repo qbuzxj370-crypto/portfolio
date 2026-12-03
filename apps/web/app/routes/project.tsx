@@ -1,4 +1,4 @@
-import { formatPeriod } from "@portfolio/shared";
+import { formatPeriod, projectImages } from "@portfolio/shared";
 import { data, Link } from "react-router";
 import { Diagram } from "../components/Diagram";
 import { ProjectImage } from "../components/ProjectImage";
@@ -6,6 +6,8 @@ import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
+
+const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived: "보관" } as const;
 
 export function loader({ params }: Route.LoaderArgs) {
   const content = loadContent();
@@ -18,9 +20,11 @@ export function loader({ params }: Route.LoaderArgs) {
   return {
     project,
     next: projects[index + 1] ?? null,
-    imageInfo: project.image ? images[project.image] : undefined,
+    /** 이 프로젝트가 쓰는 이미지의 정보만 넘긴다 */
+    images: Object.fromEntries(projectImages(project).flatMap((path) => (images[path] ? [[path, images[path]]] : []))),
     profile,
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
+    projectTechLine: project.projectTech.map((id) => techLabels[id] ?? id).join(", "),
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
     menu: menuOf(content),
     // 메뉴에서 현재 위치로 표시할 섹션: 프로젝트 섹션 (숨겼으면 없음)
@@ -37,16 +41,64 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-/** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015) */
+/** 섹션 머리: 모든 상세 섹션이 같은 모양을 쓴다 */
+function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+  return (
+    <section className="section">
+      <div className="spread section__head">
+        <h2 className="t-2">{title}</h2>
+        {note && <p className="t-small t-muted">{note}</p>}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/** 근거 링크: 그 항목을 구현한 코드·PR·커밋 */
+function Evidence({ href }: { href: string | null }) {
+  return href ? (
+    <a className="link t-small" href={href}>
+      코드 보기 ↗
+    </a>
+  ) : null;
+}
+
+const resultText = (r: { metric: string; before: string | null; after: string }) =>
+  `${r.metric}: ${r.before ? `${r.before} → ${r.after}` : r.after}`;
+
+/** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015). 섹션 순서는 고정 (DD-022) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
-  const { project: p, next, profile, techLine, categoryLine, imageInfo, menu, projectsSectionId } = loaderData;
+  const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, menu, projectsSectionId } = loaderData;
+  // 내용이 없는 섹션은 표시하지 않는다
+  const filled = {
+    problems: p.problems.length > 0,
+    features: p.features.length > 0,
+    highlights: p.highlights.length > 0,
+    figures: p.figures.length > 0,
+    decisions: p.decisions.length > 0,
+    troubleshooting: p.troubleshooting.length > 0,
+    results: p.results.length > 0,
+    verification: p.verification.length > 0,
+    collaboration: p.collaboration.length > 0,
+    retrospective: p.retrospective.keep.length + p.retrospective.problem.length + p.retrospective.try.length > 0,
+    aiUsage: p.aiUsage.length > 0,
+    recognition: p.recognition.length > 0,
+  };
+  const show = (key: keyof typeof filled) => filled[key];
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },
+    { label: "시연 영상", href: p.links.video, primary: false },
     { label: "GitHub 저장소", href: p.links.github, primary: false },
     { label: "Notion 상세 문서", href: p.links.notion, primary: false },
+    ...p.links.extra.map((x) => ({ label: x.label, href: x.url, primary: false })),
   ].filter((l): l is typeof l & { href: string } => l.href !== null);
   const typeLine = p.type === "team" ? `팀 프로젝트${p.teamSize ? ` (${p.teamSize}명)` : ""}` : "개인 프로젝트";
+  const retro = [
+    { label: "Keep", note: "유지할 점", items: p.retrospective.keep },
+    { label: "Problem", note: "아쉬운 점", items: p.retrospective.problem },
+    { label: "Try", note: "다음에 해 볼 것", items: p.retrospective.try },
+  ].filter((x) => x.items.length > 0);
 
   return (
     <div className="page">
@@ -61,6 +113,12 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             </div>
             <h1 className="t-1">{p.title}</h1>
             <p className="t-3 measure">{p.description}</p>
+            {p.availability && (
+              <p className="cluster t-small">
+                <span className="tag">{AVAILABILITY[p.availability.state]}</span>
+                {p.availability.note && <span className="t-muted">{p.availability.note}</span>}
+              </p>
+            )}
             {links.length > 0 && (
               <div className="cluster cluster--lg">
                 {links.map((l) => (
@@ -72,19 +130,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             )}
           </div>
 
-          {p.context && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">배경</h2>
-              </div>
-              <p className="t-body measure">{p.context}</p>
-            </section>
-          )}
-
-          <section className="section">
-            <div className="spread section__head">
-              <h2 className="t-2">개요</h2>
-            </div>
+          <Section title="개요">
             <dl className="kv kv--ruled">
               <dt>기간</dt>
               <dd>{formatPeriod(p.period)}</dd>
@@ -104,37 +150,75 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               )}
               {techLine && (
                 <>
-                  <dt>기술</dt>
+                  <dt>사용 기술</dt>
                   <dd>{techLine}</dd>
                 </>
               )}
+              {projectTechLine && (
+                <>
+                  <dt>함께 쓴 기술</dt>
+                  <dd className="t-muted">{projectTechLine}</dd>
+                </>
+              )}
+              {show("recognition") && (
+                <>
+                  <dt>수상·평가</dt>
+                  <dd>{p.recognition.join(", ")}</dd>
+                </>
+              )}
             </dl>
-          </section>
+          </Section>
 
           {(p.image || p.diagram) && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">{p.image ? "화면" : "구조"}</h2>
-              </div>
+            <Section title={p.image ? "화면" : "구조"}>
               {p.image ? (
                 <ProjectImage
                   src={p.image}
                   alt={`${p.title} 대표 이미지`}
-                  info={imageInfo}
+                  info={images[p.image]}
                   sizes="(max-width: 1200px) 100vw, 1120px"
                   eager
                 />
               ) : (
                 p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
               )}
-            </section>
+            </Section>
           )}
 
-          {p.highlights.length > 0 && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">핵심 구현</h2>
+          {show("problems") && (
+            <Section title="문제와 목표">
+              <ul className="rows">
+                {p.problems.map((x) => (
+                  <li key={x.title} className="row">
+                    <span className="row__main">
+                      <span className="row__title">{x.title}</span>
+                      <span className="t-body">{x.detail}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {show("features") && (
+            <Section title="주요 기능">
+              <div className="grid-cards">
+                {p.features.map((f) => (
+                  <article key={f.title} className="panel stack stack--md">
+                    {f.image && (
+                      <ProjectImage src={f.image} alt={`${f.title} 화면`} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />
+                    )}
+                    <h3 className="t-3">{f.title}</h3>
+                    <p className="t-body">{f.description}</p>
+                    <Evidence href={f.evidence} />
+                  </article>
+                ))}
               </div>
+            </Section>
+          )}
+
+          {show("highlights") && (
+            <Section title="내가 맡은 일">
               <ol className="rows">
                 {p.highlights.map((text, index) => (
                   <li key={text} className="row">
@@ -143,14 +227,29 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   </li>
                 ))}
               </ol>
-            </section>
+            </Section>
           )}
 
-          {p.decisions.length > 0 && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">선택과 이유</h2>
+          {show("figures") && (
+            <Section title="설계 자료" note="그림을 누르면 원본 크기로 봅니다">
+              <div className="grid-cards">
+                {p.figures.map((f) => (
+                  <figure key={f.title} className="panel stack stack--md figure">
+                    <a href={`${import.meta.env.BASE_URL}${f.image.replace(/^\//, "")}`}>
+                      <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />
+                    </a>
+                    <figcaption className="stack">
+                      <span className="t-3">{f.title}</span>
+                      {f.description && <span className="t-body">{f.description}</span>}
+                    </figcaption>
+                  </figure>
+                ))}
               </div>
+            </Section>
+          )}
+
+          {show("decisions") && (
+            <Section title="선택과 이유">
               <ul className="rows">
                 {p.decisions.map((d) => (
                   <li key={d.choice} className="row">
@@ -158,48 +257,118 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                       <span className="row__title">{d.choice}</span>
                       {d.alternatives.length > 0 && <span className="row__meta">검토한 대안: {d.alternatives.join(", ")}</span>}
                       <span className="t-body">{d.reason}</span>
+                      <Evidence href={d.evidence} />
                     </span>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Section>
           )}
 
-          {p.results.length > 0 && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">결과</h2>
-                <p className="t-small t-muted">측정 조건을 함께 적습니다</p>
-              </div>
+          {show("troubleshooting") && (
+            <Section title="문제 해결">
+              <ul className="rows">
+                {p.troubleshooting.map((t) => (
+                  <li key={t.title} className="row">
+                    <span className="row__main stack">
+                      <span className="row__title">{t.title}</span>
+                      <dl className="kv">
+                        <dt>증상</dt>
+                        <dd>{t.symptom}</dd>
+                        <dt>원인</dt>
+                        <dd>{t.cause}</dd>
+                        <dt>해결</dt>
+                        <dd>{t.solution}</dd>
+                        {t.result && (
+                          <>
+                            <dt>결과</dt>
+                            <dd>
+                              {resultText(t.result)}
+                              <span className="row__meta"> (조건: {t.result.condition})</span>
+                            </dd>
+                          </>
+                        )}
+                      </dl>
+                      <Evidence href={t.evidence} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {show("results") && (
+            <Section title="결과" note="측정 조건을 함께 적습니다">
               <ul className="rows">
                 {p.results.map((r) => (
                   <li key={r.metric} className="row">
                     <span className="row__main">
-                      <span className="row__title">
-                        {r.metric}: {r.before ? `${r.before} → ${r.after}` : r.after}
-                      </span>
+                      <span className="row__title">{resultText(r)}</span>
                       <span className="row__meta">조건: {r.condition}</span>
                     </span>
                   </li>
                 ))}
               </ul>
-            </section>
+            </Section>
           )}
 
-          {p.retrospective && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">회고</h2>
+          {show("verification") && (
+            <Section title="검증 방법">
+              <ul className="bullets t-body">
+                {p.verification.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {show("collaboration") && (
+            <Section title="협업 방식">
+              <ul className="bullets t-body">
+                {p.collaboration.map((text) => (
+                  <li key={text}>{text}</li>
+                ))}
+              </ul>
+            </Section>
+          )}
+
+          {show("retrospective") && (
+            <Section title="회고">
+              <div className="grid-cards">
+                {retro.map((x) => (
+                  <section key={x.label} className="panel stack" aria-label={`${x.label} ${x.note}`}>
+                    <h3 className="t-3">
+                      {x.label} <span className="t-small t-muted">{x.note}</span>
+                    </h3>
+                    <ul className="bullets t-body">
+                      {x.items.map((text) => (
+                        <li key={text}>{text}</li>
+                      ))}
+                    </ul>
+                  </section>
+                ))}
               </div>
-              <p className="t-body measure">{p.retrospective}</p>
-            </section>
+            </Section>
+          )}
+
+          {show("aiUsage") && (
+            <Section title="AI 활용">
+              <ul className="rows">
+                {p.aiUsage.map((a) => (
+                  <li key={`${a.tool}-${a.usage}`} className="row">
+                    <span className="row__main">
+                      <span className="row__title">{a.tool}</span>
+                      <span className="t-body">{a.usage}</span>
+                      <span className="row__meta">검증: {a.verification}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
           )}
 
           {next && (
-            <section className="section">
-              <div className="spread section__head">
-                <h2 className="t-2">다음 프로젝트</h2>
-              </div>
+            <Section title="다음 프로젝트">
               <ul className="rows">
                 <li>
                   <Link className="row" to={`/projects/${next.id}/`}>
@@ -210,7 +379,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   </Link>
                 </li>
               </ul>
-            </section>
+            </Section>
           )}
         </main>
       </div>

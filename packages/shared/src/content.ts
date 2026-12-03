@@ -82,7 +82,7 @@ export function validateContent(raw: RawContent): Content {
       }
     }
     if (techStack) {
-      for (const id of p.techStack) {
+      for (const id of [...p.techStack, ...p.projectTech]) {
         if (!techIds.has(id)) issues.push(`projects/${p.id}.json: 없는 기술 "${id}"`);
       }
     }
