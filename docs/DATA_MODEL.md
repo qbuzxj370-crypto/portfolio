@@ -134,37 +134,39 @@ apps/web/src/content/projects/{id}.json
   "id": "plotter",
   "title": "Plotter",
   "description": "AI 기반 영상 기획 도구",
-  "context": "[이 프로젝트로 풀려던 문제와 배경을 1~3문장으로]",
-  "period": {
-    "start": "2026-01",
-    "end": null
-  },
+  "period": { "start": "2026-01", "end": null },
   "type": "personal",
   "teamSize": null,
-  "categories": [
-    "side"
+  "categories": ["side"],
+  "role": ["백엔드 개발", "AI 기능 통합"],
+  "techStack": ["fastapi", "postgresql", "supabase", "pgvector"],
+  "projectTech": [],
+  "availability": { "state": "live", "note": null },
+  "problems": [
+    { "title": "[누가 무엇이 불편했나]", "detail": "[구체적인 상황과 목표를 1~2문장으로]" }
   ],
-  "role": [
-    "백엔드 개발",
-    "AI 기능 통합"
+  "features": [
+    { "title": "[기능 이름]", "description": "[무엇을 하는 기능인가]", "image": null, "evidence": null }
   ],
-  "techStack": [
-    "fastapi",
-    "postgresql",
-    "supabase",
-    "pgvector"
-  ],
-  "highlights": [
-    "6-node FSM 기반 워크플로 구현",
-    "SSE 기반 스트리밍 API 구현"
+  "highlights": ["6-node FSM 기반 워크플로 구현", "SSE 기반 스트리밍 API 구현"],
+  "figures": [
+    { "title": "시스템 아키텍처", "description": null, "image": "/images/projects/plotter-arch.webp" }
   ],
   "decisions": [],
+  "troubleshooting": [],
   "results": [],
-  "retrospective": null,
+  "verification": [],
+  "collaboration": [],
+  "retrospective": { "keep": [], "problem": [], "try": [] },
+  "aiUsage": [],
+  "recognition": [],
+  "hiddenSections": ["problems"],
   "links": {
     "notion": null,
     "github": null,
-    "demo": null
+    "demo": null,
+    "video": null,
+    "extra": [{ "label": "발표자료", "url": "https://example.com/plotter.pdf" }]
   },
   "image": "/images/projects/plotter.webp",
   "diagram": {
@@ -186,22 +188,34 @@ apps/web/src/content/projects/{id}.json
 | id | string | O | 프로젝트 고유 ID |
 | title | string | O | 프로젝트 이름 |
 | description | string | O | 목록 및 상세 페이지에 사용할 요약 |
-| context | string \| null | O | 문제·배경 1~3문장. 상세 페이지 "배경" 섹션 |
 | period.start | string | O | 시작 월 |
 | period.end | string \| null | O | 종료 월 |
 | type | enum | O | personal 또는 team |
 | teamSize | integer \| null | O | 팀 인원(본인 포함). team일 때만 값, personal이면 null |
 | categories | string[] | O | 프로젝트 카테고리 ID (기술과 무관한 구분) |
 | role | string[] | O | 수행 역할 |
-| techStack | string[] | O | 기술 스택 옵션 ID |
-| highlights | string[] | O | 핵심 성과 및 구현 내용 |
-| decisions | object[] | O | 기술 선택과 이유 `{choice, alternatives[], reason}`. 0~6개 (DD-018) |
+| techStack | string[] | O | 내가 직접 쓴 기술(기술 스택 옵션 ID). 홈 기술 섹션·필터·카드에 쓴다 |
+| projectTech | string[] | O | 프로젝트에서 쓰였지만 내가 다루지 않은 기술. 상세 개요에만 흐리게 표시 (DD-022) |
+| availability | object \| null | O | 서비스 상태 `{state: live \| offline \| archived, note \| null}`. null이면 표시하지 않음 |
+| problems | object[] | O | 문제와 목표 `{title, detail}`. 0~3개 |
+| features | object[] | O | 주요 기능 `{title, description, image \| null, evidence \| null}`. 0~8개 |
+| highlights | string[] | O | 내가 맡은 일. 팀 프로젝트에서 본인이 구현한 범위 |
+| figures | object[] | O | 설계 자료 `{title, description \| null, image}`. 0~12개 |
+| decisions | object[] | O | 기술 선택과 이유 `{choice, alternatives[], reason, evidence \| null}`. 0~6개 (DD-018) |
+| troubleshooting | object[] | O | 문제 해결 `{title, symptom, cause, solution, result \| null, evidence \| null}`. 0~6개 |
 | results | object[] | O | 측정 결과 `{metric, before \| null, after, condition}`. 0~6개, 측정 조건 필수 (DD-018) |
-| retrospective | string \| null | O | 회고·확장 한계 2~3줄, 500자 이하 (DD-018) |
+| verification | string[] | O | 검증 방법. 0~8개 |
+| collaboration | string[] | O | 협업 방식. 0~6개 |
+| retrospective | object | O | 회고 `{keep[], problem[], try[]}`. 각 0~5개 |
+| aiUsage | object[] | O | AI 활용 `{tool, usage, verification}`. 0~6개 |
+| recognition | string[] | O | 수상·외부 평가. 0~5개 |
+| hiddenSections | string[] | O | 꺼 둔 상세 섹션 키 (DD-022) |
 | links.notion | URL \| null | O | Notion 상세 문서 |
 | links.github | URL \| null | O | GitHub 저장소 |
 | links.demo | URL \| null | O | 배포·데모 주소 |
-| image | string \| null | O | 원본 이미지 공개 경로 |
+| links.video | URL \| null | O | 시연 영상 |
+| links.extra | object[] | O | 그 밖의 자료 `{label, url}`. 발표자료·보고서·기술 글 등 0~6개 |
+| image | string \| null | O | 대표 이미지 공개 경로 |
 | diagram | object \| null | O | 이미지가 없을 때 카드에 그리는 구조도 |
 | featured | boolean | O | 대표 프로젝트 여부 |
 | order | integer | O | 사용자 지정 정렬 순서 |
@@ -224,12 +238,6 @@ apps/web/src/content/projects/{id}.json
 - 공백이 아닌 문자열
 - 프로젝트 목록 카드에서 사용
 - 상세 설명을 대신하지 않는 간결한 요약
-
-#### context
-
-- 이 프로젝트로 풀려던 문제와 배경을 1~3문장으로 쓴다. 최대 300자
-- 무엇을 만들었는지(description), 무엇을 맡았는지(role), 무엇을 해냈는지(highlights)와 겹치지 않게 "왜"만 쓴다
-- 없으면 null. 상세 페이지의 "배경" 섹션을 숨긴다
 
 #### period
 
@@ -269,21 +277,59 @@ team
 - 중복 항목 금지
 - 역할 표현은 프로젝트마다 다를 수 있으므로 고정 enum으로 제한하지 않음
 - 그 프로젝트에서 **맡은 범위**를 짧은 한국어 구절로 쓴다. 예: "백엔드 개발", "서버·배포 파이프라인 관리", "결제 기능 개발"
-- 결과·성과는 `highlights`에 쓴다. `role`은 "무엇을 맡았나", `highlights`는 "그래서 무엇을 해냈나"다
+- 구체적으로 구현한 내용은 `highlights`(내가 맡은 일)에 쓴다. `role`은 짧은 이름, `highlights`는 그 범위에서 실제로 만든 것이다
 - 프로젝트 카드와 상세 화면에 모두 표시한다. 팀 프로젝트에서는 본인이 한 일을 드러내는 핵심 정보다
 
-#### techStack
+#### techStack, projectTech
 
 - 기술 스택 옵션에 등록된 ID 사용
 - 중복 ID 금지
 - 옵션의 `label`은 화면에 표시
 - 옵션 ID는 데이터 참조에 사용
+- `techStack`은 내가 직접 쓴 기술, `projectTech`는 팀 프로젝트에서 다른 사람이 맡아 쓴 기술이다. 같은 기술을 두 목록에 함께 넣을 수 없다 (DD-022)
+- 내 스택이 아닌 기술은 옵션에서 `active: false`로 등록한다. 홈 기술 섹션과 필터는 활성 기술만 보여 준다
 
-#### highlights
+#### highlights (내가 맡은 일)
 
 - 문자열 배열
-- 각 항목은 독립적인 핵심 구현 내용 또는 성과
+- 팀 프로젝트에서 본인이 구현한 범위를 항목마다 하나씩 쓴다. 개인 프로젝트에서는 핵심 구현 내용이다
 - 빈 문자열 및 중복 항목 금지
+
+#### problems, features, figures
+
+- `problems`: 누가 무엇이 불편했고 무엇을 목표로 했는가. 제목 60자, 설명 200자, 최대 3개
+- `features`: 사용자에게 보이는 기능. 화면 캡처(`image`)와 근거 링크(`evidence`)는 선택
+- `figures`: 시스템·배포 아키텍처, ERD, 유즈케이스 같은 설계 그림. 상세 페이지에서 누르면 원본 크기로 연다. ERD처럼 큰 그림은 글자가 읽히는 해상도로 올린다
+- 이미지 경로 규칙은 `image`와 같고, 실제 파일 존재를 Worker와 빌드가 확인한다
+
+#### troubleshooting
+
+- 증상(`symptom`) → 원인(`cause`) → 해결(`solution`)을 각 300자 이하로 쓴다
+- `result`는 `results`와 같은 형식이고 측정 조건이 필수다. 재지 않았으면 null
+
+#### evidence (근거 링크)
+
+- `features`, `decisions`, `troubleshooting` 항목마다 그 내용을 구현한 코드·PR·커밋 링크 하나. HTTPS URL 또는 null
+- 긴 코드 조각을 페이지에 붙이지 않고 링크로 대신한다(코드가 바뀌어도 페이지를 고칠 필요가 없다)
+
+#### verification, collaboration, aiUsage, recognition
+
+- `verification`: 테스트 종류, CI, 측정 방법처럼 "어떻게 확인했나"
+- `collaboration`: 브랜치 전략, 코드 리뷰, 일정 관리 방식. 팀 프로젝트에서 쓴다
+- `aiUsage`: 도구(`tool`), 쓴 곳(`usage`), 결과를 어떻게 검증했는지(`verification`)
+- `recognition`: 수상·외부 평가. 실제로 있는 사실만 쓴다. 상세 개요의 한 줄로 보인다
+
+#### availability
+
+- 서비스 상태. `live`(운영 중), `offline`(서비스 종료), `archived`(보관). `note`에 "시연 영상 참고" 같은 안내를 쓴다
+- 진행 중·완료(기간에서 계산)와 다른 값이다. 수업 프로젝트처럼 서버를 내린 경우 링크가 끊긴 이유를 알린다
+
+#### hiddenSections (섹션 켜고 끄기)
+
+- 켜고 끌 수 있는 섹션: `problems`, `features`, `highlights`, `figures`, `decisions`, `troubleshooting`, `results`, `verification`, `collaboration`, `retrospective`, `aiUsage`, `recognition` (화면 순서, `PROJECT_SECTIONS`)
+- 섹션은 **내용이 있고 이 목록에 없을 때만** 보인다. 비어 있는 섹션은 켜져 있어도 숨는다
+- 내용을 채우는 중이면 이 목록에 넣어 둔 채 저장하고, 준비되면 뺀다
+- 개요·대표 화면·다음 프로젝트는 항상 보인다. 섹션 순서는 고정이다 (DD-022)
 
 #### links
 
@@ -291,7 +337,7 @@ team
 - HTTPS를 기본으로 허용
 - 빈 문자열 대신 null 사용
 - 링크가 없는 경우 null
-- 상세 페이지 제목 아래에 버튼으로 표시한다. 순서는 데모(주요 버튼) → GitHub → Notion
+- 상세 페이지 제목 아래에 버튼으로 표시한다. 순서는 데모(주요 버튼) → 시연 영상 → GitHub → Notion → `extra`
 - `demo`는 서비스가 내려가면 null로 바꾼다. 깨진 링크를 남기지 않는다
 
 #### image
@@ -328,7 +374,8 @@ team
 
 #### retrospective
 
-- 아쉬운 점과 "규모가 10배가 되면 무엇을 먼저 바꿀지"를 2~3줄로 쓴다. 없으면 null
+- KPT 형식. `keep`(유지할 점), `problem`(아쉬운 점), `try`(다음에 해 볼 것)를 각 0~5개
+- 이미 시도해 해결한 일은 `troubleshooting`에 쓴다. 세 목록이 모두 비면 섹션을 숨긴다
 
 #### featured
 
@@ -508,125 +555,11 @@ export const urlSchema = z
 
 ### 6.3 Project Schema
 
-```ts
-import { z } from "zod";
-import {
-  idSchema,
-  monthSchema,
-  urlSchema
-} from "./common";
+정의는 `packages/shared/src/schemas/project.ts`가 단일 진실 공급원이다. 필드와 규칙은 4장에 있고, 문서에 코드 사본을 두지 않는다(사본은 고칠 때마다 어긋났다).
 
-export const projectSchema = z
-  .object({
-    id: idSchema,
-
-    title: z.string().trim().min(1),
-
-    description: z.string().trim().min(1),
-
-    context: z.string().trim().min(1).max(300).nullable(),
-
-    period: z
-      .object({
-        start: monthSchema,
-        end: monthSchema.nullable()
-      })
-      .refine(
-        ({ start, end }) =>
-          end === null || end >= start,
-        {
-          message: "End month must not precede start month."
-        }
-      ),
-
-    type: z.enum(["personal", "team"]),
-
-    teamSize: z.number().int().min(2).nullable(),
-
-    categories: z.array(idSchema).refine(
-      (items) => new Set(items).size === items.length
-    ),
-
-    role: z.array(z.string().trim().min(1)),
-
-    techStack: z.array(idSchema).refine(
-      (items) => new Set(items).size === items.length
-    ),
-
-    highlights: z.array(z.string().trim().min(1)),
-
-    decisions: z
-      .array(
-        z.object({
-          choice: z.string().trim().min(1).max(80),
-          alternatives: z.array(z.string().trim().min(1).max(80)).max(5),
-          reason: z.string().trim().min(1).max(300)
-        }).strict()
-      )
-      .max(6),
-
-    results: z
-      .array(
-        z.object({
-          metric: z.string().trim().min(1).max(60),
-          before: z.string().trim().min(1).max(40).nullable(),
-          after: z.string().trim().min(1).max(40),
-          condition: z.string().trim().min(1).max(200)
-        }).strict()
-      )
-      .max(6),
-
-    retrospective: z.string().trim().min(1).max(500).nullable(),
-
-    links: z.object({
-      notion: urlSchema.nullable(),
-      github: urlSchema.nullable(),
-      demo: urlSchema.nullable()
-    }),
-
-    image: z.string().regex(/^\/images\/projects\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/).nullable(),
-
-    diagram: z
-      .object({
-        nodes: z
-          .array(
-            z
-              .object({
-                label: z.string().trim().min(1).max(24),
-                sub: z.string().trim().min(1).max(24).nullable(),
-                emphasis: z.boolean()
-              })
-              .strict()
-          )
-          .min(2)
-          .max(6)
-          .refine(
-            (nodes) => nodes.filter((node) => node.emphasis).length <= 1,
-            { message: "At most one node can be emphasized." }
-          )
-      })
-      .strict()
-      .nullable(),
-
-    featured: z.boolean(),
-
-    order: z.number().int().positive()
-  })
-  .strict()
-  .refine(
-    (project) => project.type === "team" || project.teamSize === null,
-    { message: "teamSize must be null for personal projects.", path: ["teamSize"] }
-  );
-
-export type Project = z.infer<typeof projectSchema>;
-
-// 생성 요청에서는 order를 받지 않고 Worker가 현재 최대값 + 1을 할당한다.
-export const projectCreateSchema = projectSchema.omit({
-  order: true
-});
-```
-
-실제 구현에서는 이미지 경로의 파일명 형식과 허용 확장자도 검증한다.
+- `projectSchema`: 저장된 프로젝트. 개인 프로젝트의 `teamSize`는 null, `projectTech`와 `techStack`은 겹치지 않는다
+- `projectCreateSchema`: 생성 요청. `order`를 빼고 같은 규칙을 쓴다
+- `PROJECT_SECTIONS`: 켜고 끌 수 있는 상세 섹션의 키·이름·화면 순서
 
 ### 6.4 Option Schema
 
@@ -725,8 +658,8 @@ export const techStackListSchema = z
 - 프로젝트 파일명과 ID 일치
 - 프로젝트 order 중복 및 연속성
 - 카테고리 참조 존재 여부
-- 기술 스택 참조 존재 여부
-- 이미지 파일 존재 여부
+- 기술 스택 참조 존재 여부(`techStack`, `projectTech`)
+- 이미지 파일 존재 여부(대표 이미지, 기능 화면, 설계 자료)
 - 옵션 ID 중복
 - 옵션 order 중복
 - 기술 스택 항목의 그룹 참조 존재 여부
@@ -803,6 +736,10 @@ projects.sort(
 | 필터 칩의 수 | 다른 조건(카테고리·유형·상태·기술·검색어)은 그대로 두고 그 칩을 골랐을 때의 결과 수. 예: 유형 "팀"을 고른 상태에서 "FastAPI" 칩은 팀 프로젝트이면서 FastAPI를 쓴 프로젝트 수. 브라우저에서 계산 | Home 프로젝트 섹션 |
 | 검색 결과 수 | 모든 조건을 함께 적용한 결과 수. 조건이 있으면 "조건에 맞는 프로젝트 m건 / 전체 n건", 없으면 "전체 n건" | Home 프로젝트 섹션 머리 |
 | 프로젝트 첫 표시 개수 | `order` 순 앞에서 6건, "더 보기"마다 6건 추가 | Home 프로젝트 섹션 |
+| 상세 섹션 표시 | 내용이 있고 `hiddenSections`에 없는 섹션 (`visibleSections`, `sectionStates`) | Project Detail, 관리자 |
+| 상단 요약 | 보이는 `problems`의 첫 항목 + `role` + 보이는 `results`의 첫 항목. 문제와 결과가 모두 없으면 생략 | Project Detail |
+| 최종 수정일 | 프로젝트 JSON 파일의 최종 커밋 일자(빌드 때 `git log`). 알 수 없으면 생략 | Project Detail |
+| 공유 미리보기 | `og:title`·`og:description`은 제목·설명, `og:image`는 대표 이미지 또는 첫 설계 자료(절대 주소, `SITE_ORIGIN`) | Project Detail |
 
 같은 종류의 UI는 하나의 컴포넌트를 공유하고 위 데이터를 props로 받는다(DEVELOPMENT.md 6.3).
 
