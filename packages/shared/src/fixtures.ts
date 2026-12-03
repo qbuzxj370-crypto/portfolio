@@ -26,6 +26,7 @@ export function fixtureContent(): RawContent {
     retrospective: { keep: [], problem: [], try: [] },
     aiUsage: [],
     recognition: [],
+    hiddenSections: [],
     links: { notion: null, github: null, demo: null, video: null, extra: [] },
     image: null,
     diagram: null,

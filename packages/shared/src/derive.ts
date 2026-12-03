@@ -1,6 +1,6 @@
 import type { OptionList, TechStackList } from "./schemas/option.ts";
 import type { Period } from "./schemas/common.ts";
-import type { Project } from "./schemas/project.ts";
+import { PROJECT_SECTIONS, type Project, type ProjectSectionKey } from "./schemas/project.ts";
 
 /**
  * 콘텐츠에서 계산하는 값 (DATA_MODEL 7.4). JSON에 저장하지 않는다.
@@ -127,6 +127,38 @@ export function formatPeriod(period: Period, ongoingLabel = "진행 중"): strin
 export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
   if (p.type === "personal") return "개인";
   return p.teamSize ? `팀 ${p.teamSize}명` : "팀";
+}
+
+/** 섹션별 내용 유무. 비어 있는 섹션은 켜져 있어도 숨긴다 (DD-022) */
+const sectionHasContent: Record<ProjectSectionKey, (p: Project) => boolean> = {
+  problems: (p) => p.problems.length > 0,
+  features: (p) => p.features.length > 0,
+  highlights: (p) => p.highlights.length > 0,
+  figures: (p) => p.figures.length > 0,
+  decisions: (p) => p.decisions.length > 0,
+  troubleshooting: (p) => p.troubleshooting.length > 0,
+  results: (p) => p.results.length > 0,
+  verification: (p) => p.verification.length > 0,
+  collaboration: (p) => p.collaboration.length > 0,
+  retrospective: (p) => p.retrospective.keep.length + p.retrospective.problem.length + p.retrospective.try.length > 0,
+  aiUsage: (p) => p.aiUsage.length > 0,
+  recognition: (p) => p.recognition.length > 0,
+};
+
+export type SectionState = "shown" | "hidden" | "empty";
+
+/** 관리자 화면 표시용: 표시 중 / 꺼짐(내용 있음) / 비어 있음 */
+export function sectionStates(p: Project): { key: ProjectSectionKey; label: string; state: SectionState }[] {
+  return PROJECT_SECTIONS.map(({ key, label }) => ({
+    key,
+    label,
+    state: !sectionHasContent[key](p) ? "empty" : p.hiddenSections.includes(key) ? "hidden" : "shown",
+  }));
+}
+
+/** 상세 페이지에 보일 섹션: 내용이 있고 꺼져 있지 않은 것 */
+export function visibleSections(p: Project): Set<ProjectSectionKey> {
+  return new Set(sectionStates(p).filter((s) => s.state === "shown").map((s) => s.key));
 }
 
 /** 프로젝트가 참조하는 이미지 경로 전부: 대표 이미지, 기능 화면, 설계 자료 (중복 제거) */

@@ -66,6 +66,7 @@ export const project = (id: string, order: number, extra: Record<string, unknown
   collaboration: [],
   aiUsage: [],
   recognition: [],
+  hiddenSections: [],
   retrospective: { keep: [], problem: [], try: [] },
   links: { notion: null, github: null, demo: null, video: null, extra: [] },
   image: null,

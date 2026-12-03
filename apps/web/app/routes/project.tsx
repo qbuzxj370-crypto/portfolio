@@ -1,4 +1,4 @@
-import { formatPeriod, projectImages } from "@portfolio/shared";
+import { formatPeriod, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
 import { data, Link } from "react-router";
 import { Diagram } from "../components/Diagram";
 import { ProjectImage } from "../components/ProjectImage";
@@ -22,6 +22,7 @@ export function loader({ params }: Route.LoaderArgs) {
     next: projects[index + 1] ?? null,
     /** 이 프로젝트가 쓰는 이미지의 정보만 넘긴다 */
     images: Object.fromEntries(projectImages(project).flatMap((path) => (images[path] ? [[path, images[path]]] : []))),
+    visible: [...visibleSections(project)],
     profile,
     techLine: project.techStack.map((id) => techLabels[id] ?? id).join(", "),
     projectTechLine: project.projectTech.map((id) => techLabels[id] ?? id).join(", "),
@@ -66,25 +67,10 @@ function Evidence({ href }: { href: string | null }) {
 const resultText = (r: { metric: string; before: string | null; after: string }) =>
   `${r.metric}: ${r.before ? `${r.before} → ${r.after}` : r.after}`;
 
-/** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015). 섹션 순서는 고정 (DD-022) */
+/** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015). 섹션 순서는 고정, 표시는 데이터가 정한다 (DD-022) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
   const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, menu, projectsSectionId } = loaderData;
-  // 내용이 없는 섹션은 표시하지 않는다
-  const filled = {
-    problems: p.problems.length > 0,
-    features: p.features.length > 0,
-    highlights: p.highlights.length > 0,
-    figures: p.figures.length > 0,
-    decisions: p.decisions.length > 0,
-    troubleshooting: p.troubleshooting.length > 0,
-    results: p.results.length > 0,
-    verification: p.verification.length > 0,
-    collaboration: p.collaboration.length > 0,
-    retrospective: p.retrospective.keep.length + p.retrospective.problem.length + p.retrospective.try.length > 0,
-    aiUsage: p.aiUsage.length > 0,
-    recognition: p.recognition.length > 0,
-  };
-  const show = (key: keyof typeof filled) => filled[key];
+  const show = (key: ProjectSectionKey) => loaderData.visible.includes(key);
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },

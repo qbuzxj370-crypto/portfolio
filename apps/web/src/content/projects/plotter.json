@@ -42,6 +42,7 @@
   },
   "aiUsage": [],
   "recognition": [],
+  "hiddenSections": [],
   "links": {
     "notion": null,
     "github": null,

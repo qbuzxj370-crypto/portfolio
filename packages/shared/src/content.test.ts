@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ContentError, validateContent } from "./content.ts";
-import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, typeLabel } from "./derive.ts";
+import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, sectionStates, typeLabel, visibleSections } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
 import { sectionListSchema } from "./schemas/section.ts";
@@ -132,13 +132,30 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
   });
 });
 
-describe("상세 필드와 함께 쓴 기술 (DD-022)", () => {
+describe("상세 섹션과 함께 쓴 기술 (DD-022)", () => {
   const base = () => projectData(fixtureContent(), 0);
 
   it("함께 쓴 기술도 없는 기술 참조를 거부하고, 내 기술과 겹치면 거부한다", () => {
     expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { projectTech: ["nope"] }))).toMatch(/없는 기술/);
     expect(projectSchema.safeParse({ ...base(), projectTech: ["java"] }).success).toBe(true);
     expect(projectSchema.safeParse({ ...base(), projectTech: ["fastapi"] }).success).toBe(false);
+  });
+
+  it("섹션은 내용이 있고 꺼져 있지 않을 때만 보인다", () => {
+    const p = projectSchema.parse({
+      ...base(),
+      highlights: ["API 설계"],
+      verification: ["단위 테스트"],
+      retrospective: { keep: [], problem: ["일정"], try: [] },
+      hiddenSections: ["verification", "problems"],
+    });
+    expect([...visibleSections(p)]).toEqual(["highlights", "retrospective"]);
+    const states = Object.fromEntries(sectionStates(p).map((s) => [s.key, s.state]));
+    expect(states).toMatchObject({ highlights: "shown", verification: "hidden", problems: "empty" });
+  });
+
+  it("없는 섹션 이름은 거부한다", () => {
+    expect(projectSchema.safeParse({ ...base(), hiddenSections: ["nope"] }).success).toBe(false);
   });
 
   it("문제 해결의 결과 수치도 측정 조건이 필수", () => {

@@ -30,6 +30,7 @@ const FIELD_ORDER: (keyof Project)[] = [
   "retrospective",
   "aiUsage",
   "recognition",
+  "hiddenSections",
   "links",
   "image",
   "diagram",

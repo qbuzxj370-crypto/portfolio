@@ -27,6 +27,7 @@ export type DetailFields = Pick<
   | "retrospective"
   | "aiUsage"
   | "recognition"
+  | "hiddenSections"
 > & { video: string | null; extraLinks: ProjectCreate["links"]["extra"] };
 
 const emptyDetail = (): DetailFields => ({
@@ -41,6 +42,7 @@ const emptyDetail = (): DetailFields => ({
   retrospective: { keep: [], problem: [], try: [] },
   aiUsage: [],
   recognition: [],
+  hiddenSections: [],
   video: null,
   extraLinks: [],
 });
@@ -144,6 +146,7 @@ export function toDraft(project: Project): Draft {
       retrospective: project.retrospective,
       aiUsage: project.aiUsage,
       recognition: project.recognition,
+      hiddenSections: project.hiddenSections,
       video: project.links.video,
       extraLinks: project.links.extra,
     },

@@ -12,6 +12,7 @@ describe("편집 폼 입력 상태", () => {
       ...sampleProject,
       problems: [{ title: "느린 조회", detail: "공고 상태를 직접 찾아야 했다" }],
       retrospective: { keep: ["표준 먼저"], problem: [], try: ["HTTPS"] },
+      hiddenSections: ["problems"],
       links: { notion: null, github: null, demo: null, video: "https://youtu.be/x", extra: [{ label: "발표자료", url: "https://example.com/a.pdf" }] },
       decisions: [{ choice: "FastAPI", alternatives: ["Django", "Express"], reason: "비동기", evidence: "https://github.com/x/y/pull/1" }],
       results: [{ metric: "응답", before: null, after: "200ms", condition: "로컬 k6 50VU" }],

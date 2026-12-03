@@ -105,6 +105,28 @@ const availabilitySchema = z
   .object({ state: z.enum(["live", "offline", "archived"]), note: textSchema.max(120).nullable() })
   .strict();
 
+/**
+ * 켜고 끌 수 있는 상세 섹션 (화면 순서). 내용이 있고 hiddenSections에 없을 때만 보인다 (DD-022).
+ * 개요·대표 화면·다음 프로젝트는 항상 보인다.
+ */
+export const PROJECT_SECTIONS = [
+  { key: "problems", label: "문제와 목표" },
+  { key: "features", label: "주요 기능" },
+  { key: "highlights", label: "내가 맡은 일" },
+  { key: "figures", label: "설계 자료" },
+  { key: "decisions", label: "선택과 이유" },
+  { key: "troubleshooting", label: "문제 해결" },
+  { key: "results", label: "결과" },
+  { key: "verification", label: "검증 방법" },
+  { key: "collaboration", label: "협업 방식" },
+  { key: "retrospective", label: "회고" },
+  { key: "aiUsage", label: "AI 활용" },
+  { key: "recognition", label: "수상·외부 평가" },
+] as const;
+
+export type ProjectSectionKey = (typeof PROJECT_SECTIONS)[number]["key"];
+const sectionKeys = PROJECT_SECTIONS.map((s) => s.key) as [ProjectSectionKey, ...ProjectSectionKey[]];
+
 /** 프로젝트 객체 (refine 전). 생성 스키마가 order를 빼려면 refine 전 객체가 필요하다 */
 const projectObject = z
   .object({
@@ -134,6 +156,7 @@ const projectObject = z
     retrospective: retrospectiveSchema,
     aiUsage: z.array(aiUsageSchema).max(6),
     recognition: z.array(textSchema.max(120)).max(5),
+    hiddenSections: z.array(z.enum(sectionKeys)).refine(uniqueIds, "Duplicate section."),
     links: z
       .object({
         notion: urlSchema.nullable(),

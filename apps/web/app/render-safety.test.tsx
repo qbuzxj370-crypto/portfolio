@@ -1,4 +1,4 @@
-import { type Project, projectSchema } from "@portfolio/shared";
+import { type Project, PROJECT_SECTIONS, projectSchema } from "@portfolio/shared";
 import { renderToString } from "react-dom/server";
 import { createRoutesStub, MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
@@ -46,6 +46,7 @@ const project: Project = projectSchema.parse({
   retrospective: { keep: [evil], problem: [evil], try: [evil] },
   aiUsage: [{ tool: evil.slice(0, 40), usage: evil, verification: evil }],
   recognition: [evil.slice(0, 120)],
+  hiddenSections: [],
   links: {
     notion: null,
     github: "https://github.com/example/evil?q=<script>",
@@ -98,6 +99,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
       project,
       next: { ...project, id: "next" },
       images: {},
+      visible: PROJECT_SECTIONS.map((x) => x.key),
       profile,
       techLine: evil,
       projectTechLine: evil,
@@ -109,8 +111,8 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
     expect(html).not.toMatch(dangerous);
-    // 내용이 있는 섹션이 모두 그려졌는지 (수상·외부 평가는 개요의 한 줄, 설계 자료는 비어 있음)
-    const titles = ["문제와 목표", "주요 기능", "내가 맡은 일", "선택과 이유", "문제 해결", "결과", "검증 방법", "협업 방식", "회고", "AI 활용"];
+    // 켜고 끌 수 있는 섹션이 모두 그려졌는지 (수상·외부 평가는 개요의 한 줄)
+    const titles = PROJECT_SECTIONS.filter((x) => x.key !== "recognition").map((x) => x.label);
     for (const text of [...titles, "수상·평가", "함께 쓴 기술", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
       expect(html).toContain(text);
     }
