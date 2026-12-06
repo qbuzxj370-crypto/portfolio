@@ -1,7 +1,8 @@
-import { type OptionList, projectCreateSchema, type TechStackList } from "@portfolio/shared";
+import { type OptionList, projectCreateSchema, sectionStates, type TechStackList } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
-import { type DecisionDraft, type Draft, emptyDraft, fromDraft, type NodeDraft, type ResultDraft, sameDraft, toDraft } from "./draft";
+import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, toDraft } from "./draft";
+import { ProjectSections } from "./ProjectSections";
 import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, Repeat, Status, useAction } from "./ui";
 
 const LABELS: Record<string, string> = {
@@ -14,11 +15,28 @@ const LABELS: Record<string, string> = {
   categories: "카테고리",
   role: "역할",
   techStack: "기술",
+  projectTech: "함께 쓴 기술",
+  availability: "서비스 상태",
+  "availability.note": "서비스 상태 안내",
+  problems: "문제와 목표",
+  features: "주요 기능",
   highlights: "내가 맡은 일",
+  figures: "설계 자료",
   decisions: "선택과 이유",
+  troubleshooting: "문제 해결",
   results: "결과",
+  verification: "검증 방법",
+  collaboration: "협업 방식",
   retrospective: "회고",
+  "retrospective.keep": "회고 Keep",
+  "retrospective.problem": "회고 Problem",
+  "retrospective.try": "회고 Try",
+  aiUsage: "AI 활용",
+  recognition: "수상·외부 평가",
+  hiddenSections: "섹션 표시 여부",
   links: "링크",
+  "links.video": "시연 영상 링크",
+  "links.extra": "기타 자료",
   image: "대표 이미지",
   diagram: "구조도",
   featured: "대표",
@@ -37,6 +55,19 @@ const SUB_LABELS: Record<string, string> = {
   after: "후",
   condition: "측정 조건",
   label: "이름",
+  title: "제목",
+  detail: "설명",
+  description: "설명",
+  image: "이미지",
+  evidence: "근거 링크",
+  symptom: "증상",
+  cause: "원인",
+  solution: "해결",
+  result: "결과",
+  tool: "도구",
+  usage: "쓴 곳",
+  verification: "검증 방법",
+  url: "주소",
   sub: "보조 설명",
 };
 /** "results.0.condition" → "결과 1번 측정 조건" */
@@ -97,7 +128,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
 
   const errors = fieldMap(fields);
   const set = <K extends keyof Draft>(key: K, value: Draft[K]) => setDraft((d) => ({ ...d, [key]: value }));
-  const text = (key: "id" | "title" | "description" | "start" | "end" | "teamSize" | "notion" | "github" | "demo") => ({
+  const text = (key: "id" | "title" | "description" | "start" | "end" | "teamSize" | "notion" | "github" | "demo" | "video" | "availabilityNote") => ({
     className: "input",
     value: draft[key],
     onChange: (event: { target: { value: string } }) => set(key, event.target.value),
@@ -135,7 +166,8 @@ export function ProjectEditor({ id }: { id: string | null }) {
     await submit();
   };
 
-  const pickImage = (file: File) => {
+  /** 이미지를 저장소에 올리고 경로를 넘긴다. 대표 이미지·기능 화면·설계 자료가 같이 쓴다 */
+  const uploadTo = (file: File, done: (path: string) => void) => {
     const projectId = draft.id.trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(projectId)) {
       setFields([{ path: "id", message: "이미지를 올리기 전에 ID를 먼저 정하세요. 파일 이름에 쓰입니다." }]);
@@ -144,10 +176,15 @@ export function ProjectEditor({ id }: { id: string | null }) {
     save.reset();
     upload.run(async () => {
       const { image } = await uploadImage(file, projectId);
-      set("image", image);
-      setPreview(URL.createObjectURL(file));
+      done(image);
     }, "이미지를 저장소에 올렸습니다. 프로젝트를 저장해야 연결됩니다.");
   };
+  const pickImage = (file: File) =>
+    uploadTo(file, (image) => {
+      set("image", image);
+      setPreview(URL.createObjectURL(file));
+    });
+  const states = Object.fromEntries(sectionStates(fromDraft(draft)).map((x) => [x.key, x.state])) as Parameters<typeof ProjectSections>[0]["states"];
 
   return (
     <form
@@ -210,68 +247,44 @@ export function ProjectEditor({ id }: { id: string | null }) {
               options={loaded.tech.items.filter((item) => item.group === group.id)}
               picked={draft.techStack}
               error={undefined}
-              onChange={(v) => set("techStack", v)}
+              onChange={(v) => {
+                set("techStack", v);
+                // 내 기술로 옮긴 항목은 함께 쓴 기술에서 뺀다 (두 목록은 겹칠 수 없다)
+                set("projectTech", draft.projectTech.filter((t) => !v.includes(t)));
+              }}
             />
           ))}
         {errorAt(errors, "techStack") && <span className="field__error">{errorAt(errors, "techStack")}</span>}
+        <Checks
+          legend="함께 쓴 기술 (팀에서 쓰였지만 내가 다루지 않은 기술)"
+          hint="상세 개요에만 흐리게 보이고 홈 기술 집계·필터에는 들어가지 않습니다. 옵션 관리에서 비활성으로 등록한 기술도 고를 수 있습니다"
+          options={loaded.tech.items.filter((item) => !draft.techStack.includes(item.id))}
+          picked={draft.projectTech}
+          error={errorAt(errors, "projectTech")}
+          showInactive
+          onChange={(v) => set("projectTech", v)}
+        />
         <Field id="role" label="역할" hint="이 프로젝트에서 맡은 일. 한 줄에 하나" error={errorAt(errors, "role")}>
           <textarea className="input input--area" value={draft.role} onChange={(e) => set("role", e.target.value)} {...describedBy("role", errorAt(errors, "role"), true)} />
         </Field>
+        <div className="form-grid">
+          <Field id="availability" label="서비스 상태" hint="비우면 표시하지 않음" error={errorAt(errors, "availability.state")}>
+            <select className="input" value={draft.availability} onChange={(e) => set("availability", e.target.value as AvailabilityState)} {...describedBy("availability", errorAt(errors, "availability.state"), true)}>
+              <option value="">표시 안 함</option>
+              <option value="live">운영 중</option>
+              <option value="offline">서비스 종료</option>
+              <option value="archived">보관</option>
+            </select>
+          </Field>
+          {draft.availability !== "" && (
+            <Field id="availabilityNote" label="안내" hint="예: 시연 영상을 참고해 주세요. 120자 이하" error={errors["availability.note"]}>
+              <input {...text("availabilityNote")} {...describedBy("availabilityNote", errors["availability.note"], true)} />
+            </Field>
+          )}
+        </div>
       </fieldset>
 
-      <fieldset className="fieldset">
-        <legend className="fieldset__legend">내용</legend>
-        <Field id="highlights" label="내가 맡은 일" hint="팀 프로젝트에서 본인이 구현한 범위. 한 줄에 하나" error={errorAt(errors, "highlights")}>
-          <textarea className="input input--area" value={draft.highlights} onChange={(e) => set("highlights", e.target.value)} {...describedBy("highlights", errorAt(errors, "highlights"), true)} />
-        </Field>
-        <Repeat<DecisionDraft>
-          legend="선택과 이유"
-          hint="무엇을 골랐고, 무엇과 비교했고, 왜 골랐나. 최대 6개"
-          items={draft.decisions}
-          max={6}
-          blank={{ choice: "", alternatives: "", reason: "", evidence: "" }}
-          onChange={(v) => set("decisions", v)}
-          render={(item, i, update) => (
-            <>
-              <Field id={`decision-${i}-choice`} label="고른 것" error={errors[`decisions.${i}.choice`]}>
-                <input className="input" value={item.choice} onChange={(e) => update({ choice: e.target.value })} {...describedBy(`decision-${i}-choice`, errors[`decisions.${i}.choice`])} />
-              </Field>
-              <Field id={`decision-${i}-alt`} label="검토한 대안" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, `decisions.${i}.alternatives`)}>
-                <textarea className="input input--area" value={item.alternatives} onChange={(e) => update({ alternatives: e.target.value })} {...describedBy(`decision-${i}-alt`, errorAt(errors, `decisions.${i}.alternatives`), true)} />
-              </Field>
-              <Field id={`decision-${i}-reason`} label="이유" hint="300자 이하" error={errors[`decisions.${i}.reason`]}>
-                <textarea className="input input--area" value={item.reason} onChange={(e) => update({ reason: e.target.value })} {...describedBy(`decision-${i}-reason`, errors[`decisions.${i}.reason`], true)} />
-              </Field>
-            </>
-          )}
-        />
-        <Repeat<ResultDraft>
-          legend="결과"
-          hint="측정한 것만. 측정 조건(환경·도구·부하·기간)은 필수. 최대 6개"
-          items={draft.results}
-          max={6}
-          blank={{ metric: "", before: "", after: "", condition: "" }}
-          onChange={(v) => set("results", v)}
-          render={(item, i, update) => (
-            <>
-              <div className="form-grid">
-                <Field id={`result-${i}-metric`} label="지표" error={errors[`results.${i}.metric`]}>
-                  <input className="input" value={item.metric} onChange={(e) => update({ metric: e.target.value })} {...describedBy(`result-${i}-metric`, errors[`results.${i}.metric`])} />
-                </Field>
-                <Field id={`result-${i}-before`} label="전" hint="비우면 단일 측정값" error={errors[`results.${i}.before`]}>
-                  <input className="input" value={item.before} onChange={(e) => update({ before: e.target.value })} {...describedBy(`result-${i}-before`, errors[`results.${i}.before`], true)} />
-                </Field>
-                <Field id={`result-${i}-after`} label="후" hint="단위 포함 (예: 200ms)" error={errors[`results.${i}.after`]}>
-                  <input className="input" value={item.after} onChange={(e) => update({ after: e.target.value })} {...describedBy(`result-${i}-after`, errors[`results.${i}.after`], true)} />
-                </Field>
-              </div>
-              <Field id={`result-${i}-condition`} label="측정 조건" error={errors[`results.${i}.condition`]}>
-                <input className="input" value={item.condition} onChange={(e) => update({ condition: e.target.value })} {...describedBy(`result-${i}-condition`, errors[`results.${i}.condition`])} />
-              </Field>
-            </>
-          )}
-        />
-      </fieldset>
+      <ProjectSections draft={draft} set={set} errors={errors} errorAt={errorAt} states={states} uploadImage={uploadTo} uploading={upload.busy} />
 
       <fieldset className="fieldset">
         <legend className="fieldset__legend">구조도</legend>
@@ -312,7 +325,28 @@ export function ProjectEditor({ id }: { id: string | null }) {
           <Field id="notion" label="Notion" error={errors["links.notion"]}>
             <input type="url" {...text("notion")} {...describedBy("notion", errors["links.notion"])} />
           </Field>
+          <Field id="video" label="시연 영상" error={errors["links.video"]}>
+            <input type="url" {...text("video")} {...describedBy("video", errors["links.video"])} />
+          </Field>
         </div>
+        <Repeat<LinkDraft>
+          legend="기타 자료"
+          hint="발표자료·보고서·기술 글 등. 이름 30자 이하, https://로 시작. 최대 6개"
+          items={draft.extraLinks}
+          max={6}
+          blank={{ label: "", url: "" }}
+          onChange={(v) => set("extraLinks", v)}
+          render={(item, i, update) => (
+            <div className="form-grid">
+              <Field id={`extra-${i}-label`} label="이름" error={errors[`links.extra.${i}.label`]}>
+                <input className="input" value={item.label} onChange={(e) => update({ label: e.target.value })} {...describedBy(`extra-${i}-label`, errors[`links.extra.${i}.label`])} />
+              </Field>
+              <Field id={`extra-${i}-url`} label="주소" error={errors[`links.extra.${i}.url`]}>
+                <input type="url" className="input" value={item.url} onChange={(e) => update({ url: e.target.value })} {...describedBy(`extra-${i}-url`, errors[`links.extra.${i}.url`])} />
+              </Field>
+            </div>
+          )}
+        />
         <Field id="image" label="대표 이미지" hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 올라갑니다" error={errors.image}>
           <input
             type="file"
@@ -380,21 +414,27 @@ export function ProjectEditor({ id }: { id: string | null }) {
 /** 체크박스 그룹. 비활성 옵션은 이미 고른 경우에만 보인다 */
 function Checks({
   legend,
+  hint,
   options,
   picked,
   error,
+  showInactive = false,
   onChange,
 }: {
   legend: string;
+  hint?: string;
   options: { id: string; label: string; active: boolean; order: number }[];
   picked: string[];
   error: string | undefined;
+  /** 비활성 옵션도 고를 수 있게 보인다 (함께 쓴 기술) */
+  showInactive?: boolean;
   onChange: (next: string[]) => void;
 }) {
-  const shown = options.filter((o) => o.active || picked.includes(o.id)).sort((a, b) => a.order - b.order);
+  const shown = options.filter((o) => showInactive || o.active || picked.includes(o.id)).sort((a, b) => a.order - b.order);
   return (
     <fieldset className="stack">
       <legend className="field__label">{legend}</legend>
+      {hint && <span className="field__hint">{hint}</span>}
       {shown.length === 0 ? (
         <span className="field__hint">옵션 관리에서 먼저 항목을 추가하세요</span>
       ) : (
