@@ -22,6 +22,41 @@ describe("편집 폼 입력 상태", () => {
     expect(fromDraft(toDraft(project))).toEqual(expected);
   });
 
+  it("상세 섹션 필드도 폼으로 바꿨다가 되돌리면 같다 (DD-022)", () => {
+    const project = projectSchema.parse({
+      ...sampleProject,
+      projectTech: ["java"],
+      availability: { state: "offline", note: "시연 영상 참고" },
+      features: [{ title: "목록", description: "설명", image: "/images/projects/a.png", evidence: null }],
+      figures: [{ title: "ERD", description: null, image: "/images/projects/b.png" }],
+      troubleshooting: [
+        { title: "느림", symptom: "10초", cause: "전체 조회", solution: "번호 조회", result: null, evidence: null },
+        {
+          title: "끊김",
+          symptom: "타임아웃",
+          cause: "10초 제한",
+          solution: "20초와 재시도",
+          result: { metric: "수집 시간", before: "10.2초", after: "1.9초", condition: "실측 80건" },
+          evidence: "https://github.com/x/y/pull/2",
+        },
+      ],
+      verification: ["단위 테스트"],
+      collaboration: ["PR 리뷰"],
+      aiUsage: [{ tool: "Claude", usage: "초안", verification: "테스트" }],
+      recognition: ["우수상"],
+    });
+    const { order: _order, ...expected } = project;
+    expect(fromDraft(toDraft(project))).toEqual(expected);
+  });
+
+  it("문제 해결의 결과 칸을 모두 비우면 결과 없음, 설계 자료 이미지가 없으면 스키마가 막는다", () => {
+    const trouble = { title: "t", symptom: "s", cause: "c", solution: "x", evidence: "", metric: " ", before: "", after: "", condition: "" };
+    const body = fromDraft({ ...emptyDraft(), troubleshooting: [trouble], figures: [{ title: "ERD", description: "", image: null }] });
+    expect(body.troubleshooting[0]?.result).toBeNull();
+    expect(body.figures[0]?.description).toBeNull();
+    expect(projectCreateSchema.safeParse({ ...body, id: "a", title: "a", description: "a", period: { start: "2026-01", end: null } }).success).toBe(false);
+  });
+
   it("빈 칸은 null, 여러 줄 칸은 빈 줄을 버리고 줄마다 하나", () => {
     const draft = { ...emptyDraft(), role: "  백엔드 \n\n배포\n", notion: " " };
     const body = fromDraft(draft);
