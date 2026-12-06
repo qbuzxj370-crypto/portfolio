@@ -130,7 +130,10 @@ export function typeLabel(p: Pick<Project, "type" | "teamSize">): string {
 }
 
 /** 섹션별 내용 유무. 비어 있는 섹션은 켜져 있어도 숨긴다 (DD-022) */
-const sectionHasContent: Record<ProjectSectionKey, (p: Project) => boolean> = {
+/** 저장 전 입력(order 없음)에도 쓸 수 있게 order를 뺀 형태를 받는다 */
+type ProjectBody = Omit<Project, "order">;
+
+const sectionHasContent: Record<ProjectSectionKey, (p: ProjectBody) => boolean> = {
   problems: (p) => p.problems.length > 0,
   features: (p) => p.features.length > 0,
   highlights: (p) => p.highlights.length > 0,
@@ -148,7 +151,7 @@ const sectionHasContent: Record<ProjectSectionKey, (p: Project) => boolean> = {
 export type SectionState = "shown" | "hidden" | "empty";
 
 /** 관리자 화면 표시용: 표시 중 / 꺼짐(내용 있음) / 비어 있음 */
-export function sectionStates(p: Project): { key: ProjectSectionKey; label: string; state: SectionState }[] {
+export function sectionStates(p: ProjectBody): { key: ProjectSectionKey; label: string; state: SectionState }[] {
   return PROJECT_SECTIONS.map(({ key, label }) => ({
     key,
     label,
@@ -157,7 +160,7 @@ export function sectionStates(p: Project): { key: ProjectSectionKey; label: stri
 }
 
 /** 상세 페이지에 보일 섹션: 내용이 있고 꺼져 있지 않은 것 */
-export function visibleSections(p: Project): Set<ProjectSectionKey> {
+export function visibleSections(p: ProjectBody): Set<ProjectSectionKey> {
   return new Set(sectionStates(p).filter((s) => s.state === "shown").map((s) => s.key));
 }
 
