@@ -19,7 +19,8 @@
     "fastapi",
     "postgresql",
     "supabase",
-    "pgvector"
+    "pgvector",
+    "langgraph"
   ],
   "projectTech": [],
   "availability": null,
@@ -45,7 +46,7 @@
   "hiddenSections": [],
   "links": {
     "notion": null,
-    "github": null,
+    "github": "https://github.com/qbuzxj370-crypto/plotter.git",
     "demo": null,
     "video": null,
     "extra": []
