@@ -494,7 +494,7 @@ typescript-eslint가 TypeScript 7을 지원하고 타입 기반 린트 규칙이
 
 - 상세 페이지를 문제 → 해결 → 설계 → 검증 → 회고 순서로 둔다. 새 섹션: 문제와 목표(`problems`), 주요 기능(`features`), 설계 자료(`figures`), 문제 해결(`troubleshooting`), 검증 방법(`verification`), 협업 방식(`collaboration`), AI 활용(`aiUsage`), 수상·외부 평가(`recognition`). `highlights`는 "내가 맡은 일"로 뜻을 좁히고, `retrospective`는 KPT(Keep/Problem/Try) 세 목록으로 바꾼다. `context`(배경)는 `problems`가 대신한다.
 - 근거 링크(`evidence`)를 기능·선택과 이유·문제 해결 항목에 둔다. 링크는 `video`(시연 영상)와 `extra`(발표자료·보고서·기술 글)를 더한다. 서비스 상태(`availability`)를 둔다.
-- 섹션마다 켜고 끌 수 있다(`hiddenSections`). 섹션은 내용이 있고 꺼져 있지 않을 때만 보인다. 순서는 고정이다.
+- 섹션마다 켜고 끌 수 있다(`hiddenSections`). 섹션은 내용이 있고 꺼져 있지 않을 때만 보인다. 순서는 고정이다. 관리자 편집 화면은 섹션을 상세 페이지와 같은 순서로 묶고 섹션마다 상태와 표시 설정을 둔다.
 - 팀 프로젝트에서 내가 다루지 않은 기술은 `projectTech`에 둔다. 같은 기술 옵션 ID를 쓰되 홈 기술 섹션·필터·카드에는 들어가지 않고 상세 개요에만 흐리게 보인다. `techStack`과 겹칠 수 없다.
 - 새로 입력하지 않고 만드는 값: 상단 요약(첫 문제·역할·첫 결과), 공유 미리보기(`og:*`), 최종 수정일(JSON 파일의 최종 커밋 일자).
 
