@@ -58,7 +58,8 @@ export async function prepareImage(form: FormData): Promise<PreparedImage> {
 
   const suffix = Array.from(crypto.getRandomValues(new Uint8Array(3)), (b) => b.toString(16).padStart(2, "0")).join("");
   const name = `${projectId}-${suffix}.${FORMATS[format].ext}`;
-  let binary = "";
-  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return { path: `${IMAGES_DIR}/${name}`, publicPath: `/images/projects/${name}`, base64: btoa(binary) };
+  // 문자열을 이어 붙여 btoa로 바꾸면 2MB에 100ms 넘게 걸려 Workers Free CPU 한도(10ms)를 넘는다. 내장 toBase64는 1ms 안팎이다
+  // ponytail: TS 기본 lib에 아직 타입이 없어 교차 타입으로 보강. lib에 들어오면 캐스트를 지운다
+  const base64 = (bytes as Uint8Array & { toBase64(): string }).toBase64();
+  return { path: `${IMAGES_DIR}/${name}`, publicPath: `/images/projects/${name}`, base64 };
 }
