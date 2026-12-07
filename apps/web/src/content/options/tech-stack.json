@@ -14,6 +14,26 @@
       "id": "ai",
       "label": "AI 통합",
       "order": 3
+    },
+    {
+      "id": "frontend",
+      "label": "프론트엔드",
+      "order": 4
+    },
+    {
+      "id": "infra",
+      "label": "배포·운영",
+      "order": 5
+    },
+    {
+      "id": "test",
+      "label": "테스트",
+      "order": 6
+    },
+    {
+      "id": "external",
+      "label": "외부 API",
+      "order": 7
     }
   ],
   "items": [
@@ -99,6 +119,240 @@
       "group": "ai",
       "active": true,
       "order": 3,
+      "summary": []
+    },
+    {
+      "id": "spring-ai",
+      "label": "Spring AI",
+      "icon": null,
+      "group": "ai",
+      "active": true,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "amazon-bedrock",
+      "label": "Amazon Bedrock",
+      "icon": null,
+      "group": "ai",
+      "active": true,
+      "order": 5,
+      "summary": []
+    },
+    {
+      "id": "spring-security",
+      "label": "Spring Security",
+      "icon": "springsecurity",
+      "group": "backend",
+      "active": true,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "flyway",
+      "label": "Flyway",
+      "icon": "flyway",
+      "group": "data",
+      "active": true,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "icon": "docker",
+      "group": "infra",
+      "active": true,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "github-actions",
+      "label": "GitHub Actions",
+      "icon": "githubactions",
+      "group": "infra",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "aws",
+      "label": "AWS",
+      "icon": null,
+      "group": "infra",
+      "active": true,
+      "order": 3,
+      "summary": []
+    },
+    {
+      "id": "nginx",
+      "label": "nginx",
+      "icon": "nginx",
+      "group": "infra",
+      "active": true,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "nextjs",
+      "label": "Next.js",
+      "icon": "nextdotjs",
+      "group": "frontend",
+      "active": false,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "icon": "react",
+      "group": "frontend",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "icon": "typescript",
+      "group": "frontend",
+      "active": false,
+      "order": 3,
+      "summary": []
+    },
+    {
+      "id": "tailwind-css",
+      "label": "Tailwind CSS",
+      "icon": "tailwindcss",
+      "group": "frontend",
+      "active": false,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "zustand",
+      "label": "Zustand",
+      "icon": null,
+      "group": "frontend",
+      "active": false,
+      "order": 5,
+      "summary": []
+    },
+    {
+      "id": "google-calendar-api",
+      "label": "Google Calendar API",
+      "icon": "googlecalendar",
+      "group": "external",
+      "active": false,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "postgis",
+      "label": "PostGIS",
+      "icon": null,
+      "group": "data",
+      "active": true,
+      "order": 5,
+      "summary": []
+    },
+    {
+      "id": "mybatis",
+      "label": "MyBatis",
+      "icon": null,
+      "group": "backend",
+      "active": true,
+      "order": 5,
+      "summary": []
+    },
+    {
+      "id": "testcontainers",
+      "label": "Testcontainers",
+      "icon": null,
+      "group": "test",
+      "active": true,
+      "order": 1,
+      "summary": []
+    },
+    {
+      "id": "openrouteservice",
+      "label": "OpenRouteService",
+      "icon": null,
+      "group": "external",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "cordova",
+      "label": "Apache Cordova",
+      "icon": "apachecordova",
+      "group": "frontend",
+      "active": false,
+      "order": 6,
+      "summary": []
+    },
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "icon": "javascript",
+      "group": "frontend",
+      "active": false,
+      "order": 7,
+      "summary": []
+    },
+    {
+      "id": "kakao-maps",
+      "label": "Kakao Maps",
+      "icon": "kakao",
+      "group": "external",
+      "active": false,
+      "order": 3,
+      "summary": []
+    },
+    {
+      "id": "terraform",
+      "label": "Terraform",
+      "icon": "terraform",
+      "group": "infra",
+      "active": false,
+      "order": 5,
+      "summary": []
+    },
+    {
+      "id": "junit",
+      "label": "JUnit 5",
+      "icon": "junit5",
+      "group": "test",
+      "active": true,
+      "order": 2,
+      "summary": []
+    },
+    {
+      "id": "public-data-api",
+      "label": "공공데이터포털 OpenAPI",
+      "icon": null,
+      "group": "external",
+      "active": true,
+      "order": 4,
+      "summary": []
+    },
+    {
+      "id": "vite",
+      "label": "Vite",
+      "icon": "vite",
+      "group": "frontend",
+      "active": true,
+      "order": 8,
+      "summary": []
+    },
+    {
+      "id": "react-router",
+      "label": "React Router",
+      "icon": "reactrouter",
+      "group": "frontend",
+      "active": false,
+      "order": 9,
       "summary": []
     }
   ]
