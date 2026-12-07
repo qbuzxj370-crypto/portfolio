@@ -92,6 +92,7 @@ describe("이미지 업로드", () => {
     expect(res.headers.get("ETag")).toBe(`"${repo.head}"`);
     expect(repo.calls).toContain("POST /repos/owner/portfolio/git/blobs");
     expect(repo.files.has(`apps/web/public${data.image}`)).toBe(true);
+    expect([...repo.blobs.values()]).toContain(Buffer.from(PNG).toString("base64"));
   });
 
   it("아직 없는 프로젝트 ID로도 올릴 수 있다 (생성 전 업로드)", async () => {
