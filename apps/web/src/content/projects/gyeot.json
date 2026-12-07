@@ -1,0 +1,325 @@
+{
+  "id": "gyeot",
+  "title": "곁 — 골든타임 응급 도우미",
+  "description": "응급 상황의 일반인이 골든타임을 놓치지 않도록, 사진으로 상황 범주를 추정해 공공기관 응급처치 자료로 연결하고 119 우선 배너와 응급실 지도를 함께 제공하는 무계정 웹서비스다. 7인 팀이 6주 스프린트로 개발했다.",
+  "period": {
+    "start": "2026-07",
+    "end": "2026-08"
+  },
+  "type": "team",
+  "teamSize": 7,
+  "categories": [],
+  "role": [
+    "팀장",
+    "백엔드(Spring Boot BFF 단독)"
+  ],
+  "techStack": [
+    "java",
+    "spring-boot",
+    "llm-api",
+    "spring-ai",
+    "junit",
+    "github-actions",
+    "public-data-api",
+    "react",
+    "vite"
+  ],
+  "projectTech": [
+    "kakao-maps",
+    "react-router"
+  ],
+  "availability": {
+    "state": "offline",
+    "note": "공개 서버에 배포하지 않았다. 개발과 시연 모두 로컬 실행 기준이며, 동작은 시연 영상으로 확인할 수 있다."
+  },
+  "problems": [
+    {
+      "title": "응급 순간에 처치 방법을 찾는 데 시간이 든다",
+      "detail": "응급 상황의 일반인은 상황 판단과 처치법 검색에 시간을 쓰게 된다. 사진 한 장으로 상황 범주를 추정하고 공공기관 응급처치 자료로 바로 연결하는 것을 목표로 했다."
+    },
+    {
+      "title": "AI가 진단하지 않으면서도 도움이 되어야 한다",
+      "detail": "AI는 화상·출혈·의식저하 범주 추정까지만 하고, 사용자 확인을 거쳐 공식 기관 원문을 보여주는 구조로 정했다. 처치 문구는 AI가 생성하지 않는다."
+    },
+    {
+      "title": "외부 API가 실패해도 119와 수동 경로는 막히면 안 된다",
+      "detail": "Gemini·공공데이터·서버가 실패해도 119 배너와 증상 직접 선택은 즉시 동작해야 했다. 업로드 사진과 위치는 서버에 저장·기록하지 않아야 했다."
+    }
+  ],
+  "features": [
+    {
+      "title": "사진 상황 인식 API",
+      "description": "사진을 받아 Gemini로 화상·출혈·의식저하·해당 없음 중 범주와 확신도, 관찰 문장을 돌려준다. 확신도 0.6 미만이거나 관찰 문장이 없으면 lowConfidence로 표시한다. 백엔드는 본인, 화면은 팀원 담당이다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/11"
+    },
+    {
+      "title": "인식 실패 시 수동 선택으로 전환",
+      "description": "안전 필터 거부·타임아웃·파싱 실패는 200 응답의 lowConfidence로 흡수하고 요청 한도 초과만 429 RATE_LIMITED로 내려 화면이 수동 선택으로 이어지게 했다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/67"
+    },
+    {
+      "title": "응급실 지도와 실시간 가용병상",
+      "description": "전국 응급의료기관 534곳을 미리 받아 두고 사용자 좌표에서 하버사인 거리로 가까운 20곳을 돌려준다. 가까운 5곳의 시군구 병상을 3분 캐시로 붙인다. 지도 화면은 팀원 담당이다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/29"
+    },
+    {
+      "title": "공식 출처 응급처치 가이드 API",
+      "description": "카테고리별 처치 안내를 구획(sections) 단위로 제공하고 구획마다 출처와 이용조건을 담는다. 이용조건을 확인하지 못한 영상은 내렸다. 가이드 화면과 자료 수집은 팀원 담당이다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/61"
+    },
+    {
+      "title": "모든 화면에 고정된 119 우선 배너",
+      "description": "배너를 라우팅과 페이지 오류 처리 바깥에 두어 어떤 페이지가 실패해도 남도록 프론트 골격을 잡았다. 배너 디자인과 신고 안내 문구는 팀원이 구현했다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/commit/9f196c2"
+    },
+    {
+      "title": "통일된 오류 응답과 장애 폴백",
+      "description": "두 API의 실패 응답을 { error, message } 계약으로 통일하고, 공공데이터 실패는 502로 구분했다. 응답 형식은 Accept 헤더와 무관하게 JSON으로 고정했다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/39"
+    },
+    {
+      "title": "사진 무저장 업로드 처리",
+      "description": "업로드 사진을 메모리에서만 다루고 인식 후 폐기한다. 멀티파트 임계값 기본값 0 때문에 모든 업로드가 임시 파일을 거치던 경로를 찾아 10MB로 지정해 막았다. 처리 고지 화면은 팀원 담당이다.",
+      "image": null,
+      "evidence": "https://github.com/soldesk7/gyeot/commit/60eaa24"
+    }
+  ],
+  "highlights": [
+    "Spring Boot BFF를 단독으로 설계·구현했다. back/ 비병합 커밋 89건이 모두 본인 커밋이며 사진 인식·응급실 조회·가이드 API 3종을 만들었다.",
+    "응급실 목록을 기동 시 적재하고 주기 갱신하도록 바꿔 연속 조회 응답을 약 7초에서 0.008~0.013초로 줄였다(로컬 실측).",
+    "공공데이터 좌표 조회가 진료시간으로 결과를 걸러 18시 이후 0건이 되는 것을 규명하고, 전국 목록 조회와 거리 계산으로 대체했다. 오류 신고 후 제공기관의 조회 조건 수정까지 실측으로 확인했다.",
+    "Gemini SDK 기본 재시도가 타임아웃을 무력화하는 것을 재현해 재시도를 끄고 상한을 20초로 정했다. 1ms 강제 타임아웃 기준 24.8초가 0.35초로 줄었다.",
+    "팀장으로서 이슈 62건 중 49건을 발주하고 PR 50건을 승인·머지했으며, SP1~SP5 회고를 작성했다.",
+    "개발 착수 전 Vision 스파이크의 합격선을 먼저 동결하고, 모델 별칭 이동 뒤 골드셋 20장으로 재측정해 4개 지표 통과를 확인했다.",
+    "front/back 경로별 GitHub Actions CI(테스트·린트·빌드)와 이슈·PR 템플릿을 구성했다.",
+    "CORS를 백엔드 허용 목록 대신 Vite 개발 서버 프록시로 해결해 휴대폰 시연의 사전 설정 단계 3개를 없앴다."
+  ],
+  "figures": [],
+  "decisions": [
+    {
+      "choice": "CORS를 Vite 개발 서버 프록시로 해결",
+      "alternatives": [
+        "백엔드 전역 CORS 허용 목록(WebMvcConfigurer) 추가"
+      ],
+      "reason": "허용 목록 방식은 휴대폰 시연 때 팀원마다 LAN IP를 .env와 허용 목록에 넣고 방화벽을 여는 세 단계가 필요하고 IP가 바뀌면 깨진다. 프록시는 빈 값 하나로 전원 동일하게 동작하고 브라우저에는 동일 출처 요청이 되어 CORS 검사가 발동하지 않는다.",
+      "evidence": "https://github.com/soldesk7/gyeot/pull/40"
+    },
+    {
+      "choice": "응급실 조회를 전국 목록 수신 후 서버에서 거리 정렬",
+      "alternatives": [
+        "좌표 기반 위치정보 조회(getEgytLcinfoInqire) 유지",
+        "주소(시도·시군구) 필터로 목록 축소"
+      ],
+      "reason": "좌표 조회는 진료시간으로 결과를 걸러 밤에 0건이 됐다. 주소 필터는 행정구역 경계에서 더 가까운 병원을 빠뜨릴 수 있다. 전국 534곳을 받아 하버사인 거리로 정렬하고, 느린 응답은 캐싱으로 해결했다.",
+      "evidence": "https://github.com/soldesk7/gyeot/blob/main/docs/troubleshooting/20260728-%EC%9D%91%EA%B8%89%EC%8B%A4-%EC%A1%B0%ED%9A%8C-%EC%8B%9C%EA%B0%84%ED%95%84%ED%84%B0.md"
+    },
+    {
+      "choice": "캐시를 서비스 계층 필드로 두고 목록 6시간·병상 3분으로 분리",
+      "alternatives": [
+        "@Cacheable과 Caffeine 도입",
+        "좌표별 조회 결과 캐시",
+        "목록과 병상에 같은 주기 적용"
+      ],
+      "reason": "보관 대상이 목록 하나와 시군구별 표라 새 의존성 없이 필드로 충분했다. 좌표를 키로 쓰면 사용자 위치가 서버에 남는다. 목록은 변화가 드물고 병상은 원본이 1~6분 간격으로 갱신되며 시군구 단위로만 조회돼 주기를 나눴다.",
+      "evidence": "https://github.com/soldesk7/gyeot/pull/42"
+    },
+    {
+      "choice": "인식 실패는 200의 lowConfidence로 흡수하고 429만 오류로 반환",
+      "alternatives": [
+        "504 TIMEOUT·422 RECOGNITION_BLOCKED 등 실패별 오류 코드 분리",
+        "Gemini 요청 대기열 도입",
+        "서버 자체 요청 한도 설정"
+      ],
+      "reason": "화면이 실패 원인별로 분기하지 않아도 수동 선택으로 이어지게 했다. 한도 초과만 사진이 아닌 서비스 상태 문제라 다른 안내가 필요했다. 대기열은 사용자를 묶어 두고, 자체 한도는 예고 없이 바뀌는 무료 티어 한도를 추측해 정상 요청을 막을 수 있어 두지 않았다.",
+      "evidence": "https://github.com/soldesk7/gyeot/pull/60"
+    },
+    {
+      "choice": "Spring AI ChatClient를 감싸는 얇은 GeminiClient를 둠",
+      "alternatives": [
+        "RecognitionService가 Spring AI ChatModel을 직접 사용"
+      ],
+      "reason": "Gemini 응답 형식과 실패 해석을 GeminiClient가 전담하고 서비스는 도메인 형식만 다루게 해 서비스 테스트를 단순하게 유지했다. 래퍼가 주는 벤더 교체 이점은 Spring AI가 이미 흡수해 작다는 점도 비교 후 감안했다.",
+      "evidence": "https://github.com/soldesk7/gyeot/commit/b1afeda"
+    },
+    {
+      "choice": "범위동결 게이트에서 신규 개발 동결(B안) 선택",
+      "alternatives": [
+        "다매체 119 신고 안내(F-13) 추가",
+        "AED 위치 표시(F-16) 추가",
+        "시연 데모 모드(F-15) 추가",
+        "인식 범주 6종 확대(F-09E)"
+      ],
+      "reason": "Must 4건이 모두 동작했고, 전 가이드 화면 비진단 고지 미충족과 출처 없는 119 안내 문구가 남아 있었다. 새 외부 의존을 늘리면 안정화 주간의 실패 시나리오도 늘어 요구사항 충족을 먼저 처리했다. 판정은 시작할 주가 남도록 금요일이 아닌 월요일에 했다.",
+      "evidence": "https://github.com/soldesk7/gyeot/blob/main/docs/retro/SP4.md"
+    }
+  ],
+  "troubleshooting": [
+    {
+      "title": "Gemini 인식이 400 invalid argument로 전부 실패",
+      "symptom": "사진 인식 요청이 모두 실패해 unknown 폴백만 반환됐다. Spring AI가 원본 오류 본문을 뭉개 로그에는 400 invalid argument만 남았다.",
+      "cause": "gemini-flash-latest 별칭이 Gemini 3.x 계열로 이동했고, 3.x는 thinkingBudget 0(thinking 끄기)을 거부한다. 코드는 그대로인데 외부 모델이 바뀌었다.",
+      "solution": "검증된 스파이크 요청과 다른 부분(MIME, 구조화 출력, 옵션)을 하나씩 제거해 thinkingBudget으로 원인을 좁히고 1로 바꿨다. 이후 같은 설정으로 골드셋 20장을 재측정했다. 결과: 재측정에서 안전 필터 차단 0/20, 분류 일치 14/16, 응답 p95 4.3초로 합격선을 모두 통과했다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/commit/b3b3a16"
+    },
+    {
+      "title": "응급실 조회 결과가 시간대에 따라 줄어들다 18시 이후 0건",
+      "symptom": "같은 좌표인데 15시에는 60건, 17시 56분에는 12.7km 밖 4건, 18시 5분에는 0건이 반환됐다.",
+      "cause": "좌표 기반 오퍼레이션(getEgytLcinfoInqire)이 기관 진료시간으로 결과를 걸렀다. 활용가이드에는 이 조건이 적혀 있지 않았다.",
+      "solution": "시간 필터가 없는 전국 목록 오퍼레이션으로 바꾸고 하버사인 거리 계산·정렬, 좌표 결측 제외, 실측 기반 타임아웃(10초)을 넣었다. 공공데이터포털에 오류를 신고했다. 결과: 제공기관이 조회 조건을 수정했고, 수정 후 마감한 기관과 24시간 기관이 함께 나오는 것을 실측으로 확인했다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/29"
+    },
+    {
+      "title": "Gemini 호출 타임아웃을 걸어도 응답이 상한을 넘김",
+      "symptom": "타임아웃을 1ms로 낮춰 실패를 재현했는데도 응답에 24.8초가 걸렸고 오류 로그가 여러 번 찍혔다.",
+      "cause": "google-genai SDK 기본값이 5회 재시도이고 시도 사이에 블로킹 대기한다. 이 대기는 OkHttp callTimeout이 덮지 못한다.",
+      "solution": "SDK 클라이언트 빈을 직접 등록해 재시도를 끄고, 3.6KB 사진의 정상 인식이 8.15초에 잘리던 8초 상한을 20초로 조정했다. 결과: 같은 1ms 재현 조건에서 응답이 0.35초로 줄고 오류 로그가 한 번만 출력됐다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/commit/4211773"
+    },
+    {
+      "title": "브라우저로 API를 열면 JSON 대신 XML이 응답",
+      "symptom": "PR 리뷰 스크린샷에서 API 응답이 XML로 보였다. 프론트는 fetch 기본 헤더 덕분에 JSON을 받아 화면에서는 드러나지 않았다.",
+      "cause": "공공데이터 XML 파싱용 jackson-dataformat-xml 의존성만으로 XML 응답 변환기가 자동 등록됐고, 브라우저 Accept 헤더가 XML에 높은 우선순위를 줬다.",
+      "solution": "응답 형식을 고르는 단계에서 JSON만 남겨 고정했다. 예외 핸들러와 404 응답까지 덮기 위해 컨트롤러별 produces 지정은 쓰지 않았다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/72"
+    },
+    {
+      "title": "무저장 원칙인데 업로드 사진이 임시 파일로 디스크를 거침",
+      "symptom": "코드에는 파일 저장이 없었지만, 발표 준비 중 설정을 점검하다 업로드가 디스크를 거칠 수 있음을 발견했다.",
+      "cause": "Spring Boot 4.1의 multipart file-size-threshold 기본값이 0이라 모든 업로드가 먼저 임시 파일로 쓰였다.",
+      "solution": "file-size-threshold를 업로드 상한과 같은 10MB로 지정해 상한 이하 업로드가 메모리에만 머물게 했다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/commit/60eaa24"
+    },
+    {
+      "title": "공공데이터 일일 트래픽 소진으로 반나절 개발 중단",
+      "symptom": "공공데이터 호출이 429 API token quota exceeded로 거부돼 반나절 동안 개발과 검증이 막혔다. 증상만으로는 인증 문제로 오해하기 쉬웠다.",
+      "cause": "캐시 갱신 주기를 확인하려고 refresh-ms를 100ms로 줄인 뒤 되돌리지 않아, 약 7초짜리 전국 조회가 0.1초 간격으로 반복됐다.",
+      "solution": "설정을 되돌리고, 갱신 주기 항목에 임시로 줄였다면 반드시 되돌리라는 경고와 사고 날짜를 주석으로 남겼다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/blob/main/docs/retro/SP2.md"
+    }
+  ],
+  "results": [
+    {
+      "metric": "응급실 조회 API 응답 시간",
+      "before": "약 7초",
+      "after": "0.008~0.013초",
+      "condition": "로컬 BFF, curl time_total, 강남 좌표 연속 조회(2026-07-30). 이전은 요청마다 전국 목록 534건·230KB 수신, 이후는 기동 시 적재한 목록 재사용. 첫 요청은 0.208초."
+    },
+    {
+      "metric": "Gemini 타임아웃 실패 시 응답 시간",
+      "before": "24.8초",
+      "after": "0.35초",
+      "condition": "로컬 BFF, Gemini 타임아웃을 1ms로 낮춰 실패를 강제 재현. 이전은 SDK 기본 재시도(5회) 상태, 이후는 재시도 비활성화(커밋 4211773)."
+    },
+    {
+      "metric": "사진 인식 분류 일치율(G1 재측정)",
+      "before": null,
+      "after": "14/16 = 88%",
+      "condition": "골드셋 20장(화상 11·출혈 3·의식저하 2·대조군 4) 중 부상 16장, gemini-flash-latest(3.x)·thinkingBudget 1, spike/vision_spike.py, 2026-07-23. 합격선 70%."
+    },
+    {
+      "metric": "사진 인식 응답 시간 p95(G1)",
+      "before": "18.7초",
+      "after": "4.3초",
+      "condition": "같은 골드셋 20장, spike/vision_spike.py. 이전은 별칭 이동 전 모델(2026-07-21), 이후는 3.x 모델·thinkingBudget 1(2026-07-23). 모델 교체에 따른 변화다."
+    },
+    {
+      "metric": "대조군 오탐(부상 아닌 사진을 응급으로 판정)",
+      "before": null,
+      "after": "0/4 (4장 모두 unknown)",
+      "condition": "골드셋 대조군 4장, gemini-flash-latest(3.x)·thinkingBudget 1, spike/vision_spike.py, 2026-07-23. 합격선은 unknown 60% 이상."
+    }
+  ],
+  "verification": [
+    "JUnit 5 테스트 8개 클래스 31개: 공공데이터 XML 매핑, 목록·병상 캐시 적중·만료·실패, 저확신 판정, 429 판별, 전역 예외 핸들러, Accept 헤더 응답 형식을 검증한다.",
+    "GitHub Actions: back/ 변경 PR은 mvnw test, front/ 변경 PR은 npm run lint와 build를 실행한다.",
+    "PR 본문에 실제 curl 명령과 응답을 붙여 동작을 확인했다(예: PR #39·#67·#72의 적용 전후 응답).",
+    "하버사인 계산 거리를 공공데이터 제공 거리와 대조했다. 삼성서울병원 0.14km/141m 등 3곳이 일치했다.",
+    "Vision 스파이크 합격선(차단율·일치율·p95·대조군)을 측정 전에 문서로 동결하고, 골드셋 20장 라벨은 팀원이 육안으로 확인했다.",
+    "요청 한도 429는 무료 한도 소진을 피하려 실제 재현 대신 예외 사슬을 구성해 판별을 테스트로 고정했다(429가 아닌 400·503·타임아웃 오인 여부 포함).",
+    "SP4에 명세 ID별 QA 체크리스트 38항목을 크롬·삼성 인터넷에서 수행했고, SP5에 실패 상황 52항목을 더해 90항목으로 확장했다.",
+    "SP5에 BFF 종료·네트워크 끊김·10MB 초과 업로드를 일부러 일으켜 실패 5건을 찾았고 4건을 수정, 1건은 요구사항 밖으로 정리했다."
+  ],
+  "collaboration": [
+    "GitHub Flow: main은 항상 시연 가능 상태로 두고 feat/F-xx-설명처럼 요구사항 ID를 넣은 브랜치에서 PR로 머지했다. main 직접 push는 팀장만 했다.",
+    "이슈 기반 발주: 요구사항 ID·완료 기준·마감 스프린트를 담은 고정 양식으로 작업을 발주하고, 이슈 없는 PR은 받지 않았다(Closes 필수).",
+    "코드 검토는 리뷰 담당이 전담하고 승인·머지는 팀장만 했다. 라벨은 담당 코드·MoSCoW·유형 3종만 썼다.",
+    "1주 스프린트 6회를 마일스톤 SP1~SP6로 운영했다. 월요일 플래닝, 금요일 데모·회고, 범위동결 게이트는 SP4 월요일에 판정했다.",
+    "API 계약을 먼저 확정하고 프론트는 계약과 같은 형태의 목 데이터로 화면을 먼저 만든 뒤 실제 연동만 바꾸는 방식으로 대기를 줄였다.",
+    "기록 규칙: 스프린트 회고(docs/retro/SPn.md), 1시간 이상 소요 문제는 트러블슈팅 문서, 커밋은 계층별·파일별로 분리했다."
+  ],
+  "retrospective": {
+    "keep": [
+      "외부 API는 실제 사용 시나리오(밤에 24시간 응급실 조회)로 검증한 뒤 채택했다. 문서 설명만으로는 시간 필터를 알 수 없었다.",
+      "타임아웃·캐시 주기 같은 설정값은 문서 기재값이 아니라 실측으로 정했다.",
+      "API 계약을 먼저 확정하고 목 데이터로 프론트를 선행 개발해 순서 대기를 줄였다.",
+      "시연 대신 명세 ID 기준 체크리스트로 요구사항 충족 여부를 대조했다.",
+      "기준을 말로 설명하기보다 검수를 통과한 예시 파일 하나를 보여주는 쪽이 전달이 빨랐다."
+    ],
+    "problem": [
+      "성공 경로만 밟는 시연으로 확인해, 119 배너가 고지 영역에 가려 눌리지 않는 문제를 세 번의 시연 동안 놓쳤다.",
+      "확인용으로 줄인 캐시 갱신 주기를 되돌리지 않아 공공데이터 일일 한도를 소진했다.",
+      "코드가 아닌 산출물(콘텐츠 자료)은 PR 리뷰 경로를 타지 않아 완성본을 받은 뒤에야 이용조건 문제를 발견했다.",
+      "백엔드·이슈 발주·머지·회고·시연이 팀장 한 명에게 모였다.",
+      "1시간 이상 문제는 문서로 남긴다는 정책을 세웠지만 저장소에 남은 트러블슈팅 문서는 3건이다."
+    ],
+    "try": [
+      "수정 PR을 머지하면 해당 체크리스트 행을 다시 확인해 결과를 바꾸는 것까지 한 묶음으로 처리한다.",
+      "이용조건 확인을 자료 수집 단계에서 끝내고, 출처·이용조건이 비어 있는 자료는 받지 않는다.",
+      "시연 입력값(사진 파일·주소·좌표)을 미리 값으로 정해 두고 리허설에서 한 번 통과시킨다.",
+      "체크리스트 항목에 기대 결과를 비워 두지 않는다. 비어 있으면 수행자가 임의로 판정하게 된다.",
+      "트러블슈팅은 해결 직후 짧은 메모로 남기고 나중에 다듬는다."
+    ]
+  },
+  "aiUsage": [
+    {
+      "tool": "Claude Code",
+      "usage": "Spring Boot BFF 개발 중 개념 설명·다음 단계 안내·코드 리뷰에 썼다. 백엔드 코드는 학습을 위해 본인이 직접 타이핑했고, git 조작도 직접 실행했다.",
+      "verification": "제안을 그대로 받지 않고 근거를 되물었다(작업 범위 제한 근거 요구 등). 동작은 curl 요청과 JUnit 테스트로 직접 확인했다."
+    },
+    {
+      "tool": "Claude Code",
+      "usage": "설계 대안 비교에 썼다. GeminiClient 래퍼 유무, CORS 허용 목록과 개발 서버 프록시, 429 처리 범위의 장단점을 표로 비교받았다.",
+      "verification": "선택은 본인이 했다. 429는 일일·분당 한도를 구분할 수 없다는 문제를 직접 제기했고, 구현하지 말자는 결론에는 분당 한도가 더 흔하다며 반대해 1분 뒤 재시도와 수동 선택 안내로 구현했다."
+    },
+    {
+      "tool": "Claude (서브에이전트)",
+      "usage": "개발 착수 전 Vision 스파이크에서 블라인드 분류와 화상 골드셋 큐레이션에 썼다.",
+      "verification": "Claude 판단을 정답으로 두지 않고 제품 엔진 Gemini로 재측정했으며, 골드셋 20장 라벨은 팀원이 육안으로 확인했다."
+    },
+    {
+      "tool": "Gemini (Spring AI)",
+      "usage": "제품 기능으로 사진의 상황 범주·확신도·관찰 문장 추정에 썼다. 처치 문구는 생성하지 않게 프롬프트로 제한했다.",
+      "verification": "사전 동결한 합격선으로 골드셋을 측정했고, 확신도 0.6 미만이거나 unknown이면 후보를 보여주지 않고 수동 선택으로 보낸다."
+    },
+    {
+      "tool": "Claude Code",
+      "usage": "회고·PR·트러블슈팅 초안, 결과 보고서와 발표 대본, 크롬 기반 시연 영상 촬영·자막, draw.io 다이어그램 9종 작성에 썼다.",
+      "verification": "다이어그램은 main 코드 기준으로 사실관계를 다시 검토시켜 미구현·일부 구현을 색으로 표시했고, 문서 문구는 사실과 대조해 직접 고쳤다."
+    }
+  ],
+  "recognition": [],
+  "hiddenSections": [],
+  "links": {
+    "notion": null,
+    "github": "https://github.com/soldesk7/gyeot",
+    "demo": null,
+    "video": null,
+    "extra": []
+  },
+  "image": null,
+  "diagram": null,
+  "featured": false,
+  "order": 4
+}
