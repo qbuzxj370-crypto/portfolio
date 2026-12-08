@@ -137,6 +137,7 @@ describe("관리자 화면 에셋과 보안 헤더 (DD-017)", () => {
     expect(await res.text()).toBe("asset /admin/index.html");
     expect(res.headers.get("Content-Security-Policy")).toContain("frame-ancestors 'none'");
     expect(res.headers.get("Content-Security-Policy")).toContain("script-src 'self'");
+    expect(res.headers.get("Content-Security-Policy")).toContain("connect-src 'self' https://qbuzxj370-crypto.github.io;");
     expect(res.headers.get("X-Frame-Options")).toBe("DENY");
     expect(res.headers.get("Strict-Transport-Security")).toContain("max-age=");
   });

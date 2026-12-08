@@ -152,3 +152,28 @@ describe("충돌 뒤 복구", () => {
     expect(lastCall().headers["If-Match"]).toBe('"head-2"');
   });
 });
+
+describe("공개 사이트 반영 확인", () => {
+  it("성공한 쓰기의 커밋만 기억한다: 읽기와 실패한 쓰기는 바꾸지 않는다", async () => {
+    const api = await freshApi();
+    replies.push(ok({ items: [] }, "head-1"));
+    await api.listProjects();
+    expect(api.lastSavedCommit()).toBeNull();
+    replies.push(ok({ id: "alpha" }, "head-2"), fail(412, "PRECONDITION_FAILED"));
+    await api.updateProject(PROJECT);
+    await api.updateProject(PROJECT).catch(() => null);
+    expect(api.lastSavedCommit()).toBe("head-2");
+  });
+
+  it("version.json을 캐시를 피하는 쿼리로 읽고, 실패는 null", async () => {
+    const api = await freshApi();
+    replies.push(new Response(JSON.stringify({ commit: "head-2" })));
+    await expect(api.deployedCommit()).resolves.toBe("head-2");
+    expect(lastCall().path).toMatch(/^https:\/\/qbuzxj370-crypto\.github\.io\/portfolio\/version\.json\?t=\d+$/);
+    // CORS 사전 요청을 만들지 않도록 헤더를 싣지 않는다
+    expect(lastCall().headers).toEqual({});
+    replies.push(new Response("nope", { status: 404 }));
+    await expect(api.deployedCommit()).resolves.toBeNull();
+    await expect(api.deployedCommit()).resolves.toBeNull(); // fetch 예외
+  });
+});

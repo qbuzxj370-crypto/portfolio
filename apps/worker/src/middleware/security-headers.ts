@@ -9,7 +9,8 @@ const ADMIN_CSP = [
   "style-src 'self'",
   "img-src 'self' data: blob:",
   "font-src 'self'",
-  "connect-src 'self'",
+  // 저장 뒤 공개 사이트의 version.json으로 배포 반영을 확인한다 (admin api.ts SITE_URL)
+  "connect-src 'self' https://qbuzxj370-crypto.github.io",
   "object-src 'none'",
   "base-uri 'self'",
   // 로그인 버튼은 /api/auth/login → github.com으로 이동한다

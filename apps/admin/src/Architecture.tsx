@@ -36,13 +36,14 @@ const SECTIONS: Section[] = [
     title: "배치",
     file: "deployment.drawio.svg",
     url: deploymentUrl,
-    alt: "UML 배치 다이어그램: 관리자 PC 브라우저는 Cloudflare Workers에, 방문자 브라우저는 GitHub Pages에 HTTPS로 연결된다. Workers는 GitHub API로 저장소에 쓰고 Actions가 Pages에 배포한다",
+    alt: "UML 배치 다이어그램: 관리자 PC 브라우저는 Cloudflare Workers에, 방문자 브라우저는 GitHub Pages에 HTTPS로 연결된다. 관리자 브라우저는 Pages의 version.json도 읽는다. Workers는 GitHub API로 저장소에 쓰고 Actions가 Pages에 배포한다",
     points: [
       "관리자 화면(admin/dist)과 API(worker)는 Cloudflare Workers 한 곳에서 동일 출처로 나간다 (DD-017).",
       "공개 사이트는 GitHub Pages에서 정적 파일로 나간다. 서버가 없다.",
       "콘텐츠의 단일 진실 공급원은 저장소 main 브랜치의 JSON·이미지다. 데이터베이스는 없다.",
       "main에 콘텐츠가 바뀌면 Actions(deploy-web.yml)가 빌드해 Pages에 배포한다. Worker·관리자 화면이 바뀌면 deploy-worker.yml이 Workers에 배포한다.",
       "두 배포 모두 끝난 뒤 실제 주소에서 배포한 커밋과 응답을 확인한다 (DD-020).",
+      "관리자 화면은 저장 뒤 Pages의 version.json을 읽어 공개 사이트 반영을 확인한다. 관리자 CSP의 connect-src에 Pages 출처만 더했다.",
     ],
   },
   {
@@ -63,11 +64,12 @@ const SECTIONS: Section[] = [
     title: "프로젝트 저장",
     file: "seq-save.drawio.svg",
     url: saveUrl,
-    alt: "UML 시퀀스 다이어그램: 관리자 화면이 If-Match로 저장을 요청하면 worker가 저장소 HEAD와 비교해 다르면 412, 같으면 Git Data API로 커밋하고 Actions가 배포한다",
+    alt: "UML 시퀀스 다이어그램: 관리자 화면이 If-Match로 저장을 요청하면 worker가 저장소 HEAD와 비교해 다르면 412, 같으면 Git Data API로 커밋하고 Actions가 배포한다. 화면은 Pages의 version.json이 새 커밋이 될 때까지 확인한다",
     points: [
       "화면은 마지막으로 받은 ETag(저장소 HEAD)를 If-Match로 보낸다. 다르면 412로 거부하고 화면은 입력을 지킨다.",
       "같으면 blob·tree·commit을 만들고 ref를 force=false로 옮긴다. 그 사이 다른 쓰기가 끼면 409다.",
-      "커밋이 곧 저장이다. 공개 사이트는 Actions 배포가 끝난 뒤(몇 분) 바뀐다.",
+      "커밋이 곧 저장이다. 공개 사이트는 Actions 배포가 끝난 뒤(보통 1~2분) 바뀐다.",
+      "화면은 10초마다 Pages의 version.json을 읽어 새 커밋이 보이면 반영 완료로 표시한다. 10분 안에 보이지 않으면 Actions 기록을 보라고 안내한다.",
     ],
   },
   {
