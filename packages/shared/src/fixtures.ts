@@ -71,7 +71,6 @@ export function fixtureContent(): RawContent {
     profile: {
       name: "테스트",
       headline: "백엔드 개발자",
-      introduction: "소개",
       status: null,
       email: null,
       github: null,

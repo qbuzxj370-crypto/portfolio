@@ -4,7 +4,7 @@ import { fromProfileDraft, fromSectionsDraft, newSection, toProfileDraft, toSect
 
 describe("사이트 화면 입력 상태", () => {
   it("프로필: 빈 칸은 null, 되돌리면 같다", () => {
-    const profile = profileSchema.parse({ name: "이름", headline: "한 줄", introduction: "소개", status: null, email: "a@b.co", github: null, notion: null, resume: null, blog: "https://blog.example" });
+    const profile = profileSchema.parse({ name: "이름", headline: "한 줄", status: null, email: "a@b.co", github: null, notion: null, resume: null, blog: "https://blog.example" });
     expect(fromProfileDraft(toProfileDraft(profile))).toEqual(profile);
     expect(fromProfileDraft({ ...toProfileDraft(profile), blog: "  " }).blog).toBeNull();
   });

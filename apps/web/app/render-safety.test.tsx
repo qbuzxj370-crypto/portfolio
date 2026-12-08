@@ -79,7 +79,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
   });
 
   it("홈의 섹션 종류 전부 (profile·timeline·text·links와 메뉴)", () => {
-    const profile = { name: evil, headline: evil, introduction: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
+    const profile = { name: evil, headline: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
     const sections = {
       sections: [
         { id: "profile", type: "profile", title: "profile", visible: true, items: [{ label: "<i>l</i>", value: evil }] },
@@ -96,7 +96,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
   });
 
   it("프로젝트 상세 (모든 섹션)", () => {
-    const profile = { name: evil, headline: evil, introduction: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
+    const profile = { name: evil, headline: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
     const loaderData = {
       project,
       next: { ...project, id: "next" },

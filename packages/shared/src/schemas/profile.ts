@@ -5,8 +5,8 @@ import { textSchema, urlSchema } from "./common.ts";
 export const profileSchema = z
   .object({
     name: textSchema,
-    headline: textSchema,
-    introduction: textSchema,
+    /** 페이지 소개: 첫 화면의 큰 글씨. 예: 백엔드 개발자 포트폴리오 */
+    headline: textSchema.max(40),
     status: textSchema.nullable(),
     email: z.email().nullable(),
     github: urlSchema.nullable(),

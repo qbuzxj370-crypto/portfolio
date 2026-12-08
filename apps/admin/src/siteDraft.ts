@@ -14,7 +14,6 @@ export function fromProfileDraft(d: ProfileDraft): Profile {
   return {
     name: d.name.trim(),
     headline: d.headline.trim(),
-    introduction: d.introduction.trim(),
     status: orNull(d.status),
     email: orNull(d.email),
     github: orNull(d.github),

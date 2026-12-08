@@ -103,7 +103,7 @@ function seed() {
       items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1, summary: [] }],
     }),
   );
-  files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", introduction: "i", status: null, email: null, github: null, notion: null, resume: null, blog: null }));
+  files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", status: null, email: null, github: null, notion: null, resume: null, blog: null }));
   files.set(
     `${DIR}/sections.json`,
     JSON.stringify({

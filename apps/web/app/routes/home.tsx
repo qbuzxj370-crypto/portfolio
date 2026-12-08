@@ -53,7 +53,6 @@ function Hero({ profile }: { profile: Profile }) {
         <span className="t-2">{profile.name}</span>
         <span className="t-display">{profile.headline}</span>
       </h1>
-      <p className="t-body measure">{profile.introduction}</p>
       {profile.status && (
         <dl className="kv kv--wide measure">
           <div>

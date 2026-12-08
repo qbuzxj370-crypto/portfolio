@@ -34,10 +34,9 @@ const keepFields = (setFields: (f: FieldError[]) => void) => (error: unknown) =>
   throw error;
 };
 
-const PROFILE_FIELDS: { key: keyof ProfileDraft; label: string; hint?: string; area?: boolean; type?: string }[] = [
+const PROFILE_FIELDS: { key: keyof ProfileDraft; label: string; hint?: string; type?: string }[] = [
   { key: "name", label: "이름" },
-  { key: "headline", label: "한 줄 소개", hint: "첫 화면의 큰 글씨" },
-  { key: "introduction", label: "소개", hint: "첫 화면 소개 문단", area: true },
+  { key: "headline", label: "페이지 소개", hint: "첫 화면의 큰 글씨. 예: 백엔드 개발자 포트폴리오. 40자 이하" },
   { key: "status", label: "상태", hint: "예: 2027년 2월 졸업 예정, 신입 백엔드 지원. 비우면 숨김" },
   { key: "email", label: "이메일", type: "email" },
   { key: "github", label: "GitHub", hint: "https://로 시작. 비우면 숨김", type: "url" },
@@ -91,7 +90,7 @@ function ProfileEditor() {
       <p className="field__hint">맨 위 첫 화면과 연락 섹션에 보입니다.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
       <div className="form-grid">
-        {PROFILE_FIELDS.filter((f) => !f.area).map((f) => (
+        {PROFILE_FIELDS.map((f) => (
           <Field key={f.key} id={`profile-${f.key}`} label={f.label} hint={f.hint} error={errors[f.key]}>
             <input
               className="input"
@@ -103,16 +102,6 @@ function ProfileEditor() {
           </Field>
         ))}
       </div>
-      {PROFILE_FIELDS.filter((f) => f.area).map((f) => (
-        <Field key={f.key} id={`profile-${f.key}`} label={f.label} hint={f.hint} error={errors[f.key]}>
-          <textarea
-            className="input input--area"
-            value={draft[f.key]}
-            onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-            {...describedBy(`profile-${f.key}`, errors[f.key], !!f.hint)}
-          />
-        </Field>
-      ))}
       <div className="cluster">
         <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
           내 정보 저장
