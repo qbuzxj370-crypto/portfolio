@@ -3,9 +3,9 @@ import { idSchema, periodSchema, textSchema, urlSchema } from "./common.ts";
 
 /**
  * 홈 화면 섹션 목록 sections.json (DD-021). 배열 순서가 화면 순서이고, 머리글 메뉴도 이 목록으로 만든다.
- * 첫 화면(이름·소개)은 섹션이 아니라 맨 위에 고정이다(profile.json).
+ * 첫 화면(이름·페이지 소개)은 섹션이 아니라 맨 위에 고정이다(profile.json).
  *
- * - 하나만 둘 수 있는 종류: tech, projects, contact. 내용은 다른 데이터(옵션·프로젝트·프로필)에서 온다
+ * - 하나만 둘 수 있는 종류: profile(내용은 섹션 안 items), tech, projects, contact(내용은 옵션·프로젝트·프로필에서 온다)
  * - 여러 개 만들 수 있는 종류: timeline(타임라인), text(글), links(링크)
  * 새 종류는 코드(스키마 + 화면 컴포넌트)로 더한다. 자유 배치는 하지 않는다(디자인 일관성).
  */
@@ -22,6 +22,16 @@ const head = <T extends string>(type: T) => ({
 const techSection = z.object(head("tech")).strict();
 const projectsSection = z.object(head("projects")).strict();
 const contactSection = z.object(head("contact")).strict();
+
+/** 프로필 항목 한 줄. 항목명은 자유(예: 학력, 희망 직무) */
+export const profileItemSchema = z
+  .object({
+    label: textSchema.max(20),
+    value: textSchema.max(100),
+  })
+  .strict();
+
+const profileSection = z.object({ ...head("profile"), items: z.array(profileItemSchema).max(20) }).strict();
 
 export const timelineItemSchema = z
   .object({
@@ -48,10 +58,10 @@ export const linkItemSchema = z
 
 const linksSection = z.object({ ...head("links"), items: z.array(linkItemSchema).max(50) }).strict();
 
-export const sectionSchema = z.discriminatedUnion("type", [techSection, projectsSection, contactSection, timelineSection, textSection, linksSection]);
+export const sectionSchema = z.discriminatedUnion("type", [profileSection, techSection, projectsSection, contactSection, timelineSection, textSection, linksSection]);
 
 /** 하나만 둘 수 있는 종류 */
-export const SINGLE_SECTION_TYPES = ["tech", "projects", "contact"] as const;
+export const SINGLE_SECTION_TYPES = ["profile", "tech", "projects", "contact"] as const;
 /** 여러 개 만들 수 있는 종류 */
 export const REPEATABLE_SECTION_TYPES = ["timeline", "text", "links"] as const;
 
@@ -77,3 +87,4 @@ export type SectionType = Section["type"];
 export type SectionList = z.infer<typeof sectionListSchema>;
 export type TimelineItem = z.infer<typeof timelineItemSchema>;
 export type LinkItem = z.infer<typeof linkItemSchema>;
+export type ProfileItem = z.infer<typeof profileItemSchema>;

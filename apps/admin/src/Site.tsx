@@ -1,4 +1,4 @@
-import { profileSchema, REPEATABLE_SECTION_TYPES, SINGLE_SECTION_TYPES, sectionListSchema } from "@portfolio/shared";
+import { type ProfileItem, profileSchema, REPEATABLE_SECTION_TYPES, SINGLE_SECTION_TYPES, sectionListSchema } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, getProfile, getSections, putProfile, putSections } from "./api";
 import {
@@ -34,10 +34,9 @@ const keepFields = (setFields: (f: FieldError[]) => void) => (error: unknown) =>
   throw error;
 };
 
-const PROFILE_FIELDS: { key: keyof ProfileDraft; label: string; hint?: string; area?: boolean; type?: string }[] = [
+const PROFILE_FIELDS: { key: keyof ProfileDraft; label: string; hint?: string; type?: string }[] = [
   { key: "name", label: "이름" },
-  { key: "headline", label: "한 줄 소개", hint: "첫 화면의 큰 글씨" },
-  { key: "introduction", label: "소개", hint: "첫 화면 소개 문단", area: true },
+  { key: "headline", label: "페이지 소개", hint: "첫 화면의 큰 글씨. 예: 백엔드 개발자 포트폴리오. 40자 이하" },
   { key: "status", label: "상태", hint: "예: 2027년 2월 졸업 예정, 신입 백엔드 지원. 비우면 숨김" },
   { key: "email", label: "이메일", type: "email" },
   { key: "github", label: "GitHub", hint: "https://로 시작. 비우면 숨김", type: "url" },
@@ -91,7 +90,7 @@ function ProfileEditor() {
       <p className="field__hint">맨 위 첫 화면과 연락 섹션에 보입니다.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
       <div className="form-grid">
-        {PROFILE_FIELDS.filter((f) => !f.area).map((f) => (
+        {PROFILE_FIELDS.map((f) => (
           <Field key={f.key} id={`profile-${f.key}`} label={f.label} hint={f.hint} error={errors[f.key]}>
             <input
               className="input"
@@ -103,16 +102,6 @@ function ProfileEditor() {
           </Field>
         ))}
       </div>
-      {PROFILE_FIELDS.filter((f) => f.area).map((f) => (
-        <Field key={f.key} id={`profile-${f.key}`} label={f.label} hint={f.hint} error={errors[f.key]}>
-          <textarea
-            className="input input--area"
-            value={draft[f.key]}
-            onChange={(e) => setDraft({ ...draft, [f.key]: e.target.value })}
-            {...describedBy(`profile-${f.key}`, errors[f.key], !!f.hint)}
-          />
-        </Field>
-      ))}
       <div className="cluster">
         <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
           내 정보 저장
@@ -233,7 +222,7 @@ function SectionsEditor() {
             </span>
             <span className="cluster">
               <MoveButtons label={d.title || SECTION_TYPE_LABELS[d.type]} index={i} length={drafts.length} onMove={(by) => setDrafts(move(drafts, i, by))} />
-              {(REPEATABLE_SECTION_TYPES as readonly string[]).includes(d.type) && (
+              {d.type !== "tech" && d.type !== "projects" && d.type !== "contact" && (
                 <button type="button" className="chip" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
                   {open === d.id ? "내용 닫기" : "내용 편집"}
                 </button>
@@ -266,7 +255,7 @@ function SectionsEditor() {
             </button>
           ))}
         </div>
-        <span className="field__hint">기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 내용은 프로젝트·옵션·내 정보에서 옵니다.</span>
+        <span className="field__hint">프로필·기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 기술·프로젝트·연락의 내용은 옵션·프로젝트·내 정보에서 옵니다.</span>
       </div>
 
       <div className="savebar cluster">
@@ -284,9 +273,31 @@ function SectionsEditor() {
   );
 }
 
-/** 여러 개 만들 수 있는 종류의 내용 편집 */
+/** 섹션 안에 내용을 담는 종류(프로필·타임라인·텍스트·링크)의 내용 편집 */
 function SectionContent({ draft, onChange }: { draft: SectionDraft; onChange: (patch: Partial<SectionDraft>) => void }) {
   const id = (name: string, i: number) => `${draft.id}-${name}-${i}`;
+  if (draft.type === "profile") {
+    return (
+      <Repeat<ProfileItem>
+        legend="항목"
+        hint="예: 학력, 희망 직무, 병역. 화면에 이 순서로 보입니다"
+        items={draft.facts}
+        max={20}
+        blank={{ label: "", value: "" }}
+        onChange={(facts) => onChange({ facts })}
+        render={(fact, i, update) => (
+          <div className="form-grid">
+            <Field id={id("flabel", i)} label="항목명" hint="20자 이하">
+              <input id={id("flabel", i)} className="input" value={fact.label} onChange={(e) => update({ label: e.target.value })} />
+            </Field>
+            <Field id={id("fvalue", i)} label="내용" hint="100자 이하">
+              <input id={id("fvalue", i)} className="input" value={fact.value} onChange={(e) => update({ value: e.target.value })} />
+            </Field>
+          </div>
+        )}
+      />
+    );
+  }
   if (draft.type === "timeline") {
     return (
       <Repeat<TimelineItemDraft>

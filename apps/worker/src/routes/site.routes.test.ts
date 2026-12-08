@@ -5,7 +5,7 @@ import { API, authed, DIR, env, githubWrites, repo, useFakeGitHub } from "../tes
 /** 프로필·홈 섹션 API (DD-021). GitHub는 test/fake-github.ts의 모의 저장소 */
 useFakeGitHub();
 
-const profile = { name: "이름", headline: "한 줄", introduction: "소개", status: null, email: "me@example.com", github: null, notion: null, resume: null, blog: null };
+const profile = { name: "이름", headline: "한 줄", status: null, email: "me@example.com", github: null, notion: null, resume: null, blog: null };
 const tech = { id: "stack", type: "tech", title: "기술", visible: true };
 const projects = { id: "projects", type: "projects", title: "프로젝트", visible: true };
 const contact = { id: "contact", type: "contact", title: "연락", visible: true };

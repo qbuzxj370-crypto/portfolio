@@ -893,8 +893,7 @@ apps/web/public/images/projects/
 ```json
 {
   "name": "Developer",
-  "headline": "AI 서비스를 제품으로 연결하는 백엔드 개발자",
-  "introduction": "관심 있는 문제와 일하는 방식을 두세 문장으로 소개한다.",
+  "headline": "백엔드 개발자 포트폴리오",
   "status": "2027년 2월 졸업 예정 · 신입",
   "email": null,
   "github": null,
@@ -907,8 +906,7 @@ apps/web/public/images/projects/
 | 필드 | 타입 | 필수 | 설명 |
 |---|---|---|---|
 | name | string | O | 이름 |
-| headline | string | O | 한 문장 소개. 지원하는 직무 이름(예: 백엔드 개발자)을 반드시 포함한다. 별도의 직무 필드는 두지 않는다 |
-| introduction | string | O | 두세 문장 자기소개 (소개 화면) |
+| headline | string | O | 페이지 소개. 첫 화면의 큰 글씨. 40자 이하. 지원하는 직무 이름을 포함한다(예: 백엔드 개발자 포트폴리오) |
 | status | string \| null | X | 신입·경력, 졸업 시기, 근무 가능 시기 등 서류 검토에 필요한 상태를 한 줄로. null이면 표시하지 않는다 |
 | email | string \| null | X | 연락 이메일 |
 | github | string \| null | X | GitHub 프로필 URL |
@@ -918,13 +916,13 @@ apps/web/public/images/projects/
 
 - `status`는 구직 상황이 바뀔 때 관리자가 직접 고친다. 졸업 시기만 필요하면 `sections.json`의 학력 항목 종료일과 어긋나지 않게 한다.
 - `resume`의 PDF는 공개 사이트에서 누구나 받을 수 있다. 전화번호·주소를 지운 공개용 이력서를 연결한다.
+- 자기소개 문단(`introduction`)은 2026-12-08에 없앴다. 두세 문장 자기소개는 상투적인 문구가 되기 쉬워 첫 화면에는 페이지 소개만 두고 기본 정보는 프로필 섹션(10.2)에 항목으로 적는다.
 - 개발자 전체의 분야(예: "백엔드 · AI 통합")를 나타내는 필드는 두지 않는다. headline, 기술 스택 그룹과 내용이 겹쳐 함께 고쳐야 하는 곳만 늘어난다. 프로젝트별 역할은 프로젝트의 `role`(4장)에 쓴다.
 
 ```ts
 export const profileSchema = z.object({
   name: z.string().trim().min(1),
-  headline: z.string().trim().min(1),
-  introduction: z.string().trim().min(1),
+  headline: z.string().trim().min(1).max(40),
   status: z.string().trim().min(1).nullable(),
   email: z.string().email().nullable(),
   github: urlSchema.nullable(),
@@ -940,12 +938,12 @@ export const profileSchema = z.object({
 
 `sections.json` (DD-021). 2026-12-01 `experiences.json`을 이 파일의 `timeline` 섹션으로 옮겼다.
 
-맨 위 첫 화면(Profile)은 섹션이 아니라 고정이다. 그 아래 섹션은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 섹션으로 만든다(메뉴 이름 = 섹션 제목).
+맨 위 첫 화면(이름·페이지 소개)은 섹션이 아니라 고정이다. 그 아래 섹션은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 섹션으로 만든다(메뉴 이름 = 섹션 제목).
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
 | id | string | 화면 앵커(`#id`)와 메뉴 연결. 영문 소문자·숫자·하이픈, 중복 금지, `top` 금지 |
-| type | `tech` \| `projects` \| `contact` \| `timeline` \| `text` \| `links` | 섹션 종류 |
+| type | `profile` \| `tech` \| `projects` \| `contact` \| `timeline` \| `text` \| `links` | 섹션 종류 |
 | title | string | 섹션 제목이자 메뉴 이름. 20자 이하 |
 | visible | boolean | false면 화면과 메뉴에서 숨긴다 |
 
@@ -953,6 +951,7 @@ export const profileSchema = z.object({
 
 | 종류 | 개수 | 내용 |
 |---|---|---|
+| `profile` | 0..1 | `items`: `{label(20자 이하), value(100자 이하)}` 0~20개. 학력·희망 직무 등 기본 정보. 항목명은 자유 |
 | `tech` | 0..1 | 없음. 기술 스택(5장)에서 그린다 |
 | `projects` | 0..1 | 없음. 프로젝트(4장)에서 그린다 |
 | `contact` | 0..1 | 없음. 프로필(10.1)의 연락처에서 그린다 |
@@ -968,6 +967,7 @@ export const profileSchema = z.object({
 ```json
 {
   "sections": [
+    { "id": "profile", "type": "profile", "title": "프로필", "visible": true, "items": [{ "label": "희망 직무", "value": "백엔드 개발자" }] },
     { "id": "stack", "type": "tech", "title": "기술", "visible": true },
     { "id": "projects", "type": "projects", "title": "프로젝트", "visible": true },
     {

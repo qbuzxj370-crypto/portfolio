@@ -237,6 +237,14 @@ describe("홈 섹션 목록 (DD-021)", () => {
     expect(ok(links("javascript:alert(1)"))).toBe(false);
   });
 
+  it("프로필 섹션은 하나만, 항목명 20자·내용 100자까지", () => {
+    const profile = (label: string, value: string) => ({ id: "profile", type: "profile", title: "프로필", visible: true, items: [{ label, value }] });
+    expect(ok([profile("학력", "컴퓨터공학 전공")])).toBe(true);
+    expect(ok([profile("학력", "a"), { ...profile("학력", "a"), id: "profile-2" }])).toBe(false);
+    expect(ok([profile("가".repeat(21), "a")])).toBe(false);
+    expect(ok([profile("학력", "가".repeat(101))])).toBe(false);
+  });
+
   it("모르는 종류와 종류에 없는 필드는 거부", () => {
     expect(ok([{ ...tech, type: "gallery" }])).toBe(false);
     expect(ok([{ ...tech, items: [] }])).toBe(false);
