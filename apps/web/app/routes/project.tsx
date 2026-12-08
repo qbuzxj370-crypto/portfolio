@@ -162,6 +162,12 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
 
           <Section title="개요">
             <dl className="kv kv--ruled">
+              {p.overview && (
+                <>
+                  <dt>소개</dt>
+                  <dd>{p.overview}</dd>
+                </>
+              )}
               <dt>기간</dt>
               <dd>{formatPeriod(p.period)}</dd>
               <dt>유형</dt>

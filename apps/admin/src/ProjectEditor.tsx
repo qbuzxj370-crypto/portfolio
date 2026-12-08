@@ -8,7 +8,8 @@ import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, Repeat, Sta
 const LABELS: Record<string, string> = {
   id: "ID",
   title: "제목",
-  description: "한 줄 설명",
+  description: "한 줄 소개",
+  overview: "상세 소개",
   period: "기간",
   type: "유형",
   teamSize: "팀 인원",
@@ -198,8 +199,11 @@ export function ProjectEditor({ id }: { id: string | null }) {
             <input {...text("title")} {...describedBy("title", errors.title)} />
           </Field>
         </div>
-        <Field id="description" label="한 줄 설명" error={errors.description}>
-          <input {...text("description")} {...describedBy("description", errors.description)} />
+        <Field id="description" label="한 줄 소개" hint="무엇인지 명사구로. 40자 이하, 마침표 없이" error={errors.description}>
+          <input {...text("description")} {...describedBy("description", errors.description, true)} />
+        </Field>
+        <Field id="overview" label="상세 소개" hint="어떻게 동작하는지 2~3문장, 300자 이하. 만든 이유는 배경과 목표에. 비우면 표시하지 않음" error={errors.overview}>
+          <textarea className="input input--area" value={draft.overview} onChange={(e) => set("overview", e.target.value)} {...describedBy("overview", errors.overview, true)} />
         </Field>
         <div className="form-grid">
           <Field id="start" label="시작 월" error={errors["period.start"] ?? errors.period}>

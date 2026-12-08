@@ -74,6 +74,7 @@ export interface Draft {
   id: string;
   title: string;
   description: string;
+  overview: string;
   start: string;
   end: string;
   type: "personal" | "team";
@@ -113,6 +114,7 @@ export const emptyDraft = (): Draft => ({
   id: "",
   title: "",
   description: "",
+  overview: "",
   start: "",
   end: "",
   type: "personal",
@@ -160,6 +162,7 @@ export function toDraft(project: Project): Draft {
     id: project.id,
     title: project.title,
     description: project.description,
+    overview: project.overview ?? "",
     start: project.period.start,
     end: project.period.end ?? "",
     type: project.type,
@@ -216,6 +219,7 @@ export function fromDraft(draft: Draft): ProjectCreate {
     id: draft.id.trim(),
     title: draft.title.trim(),
     description: draft.description.trim(),
+    overview: orNull(draft.overview),
     period: { start: draft.start, end: orNull(draft.end) },
     type: draft.type,
     teamSize: draft.type === "team" && draft.teamSize.trim() !== "" ? Number(draft.teamSize) : null,

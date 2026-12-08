@@ -10,6 +10,7 @@ const FIELD_ORDER: (keyof Project)[] = [
   "id",
   "title",
   "description",
+  "overview",
   "period",
   "type",
   "teamSize",
