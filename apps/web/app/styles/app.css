@@ -240,6 +240,8 @@
   }
   /* 세로형 이미지: 틀은 그대로, 잘라내지 않고 어두운 바탕 가운데에 */
   .media--contain { object-fit: contain; }
+  /* 누르면 라이트박스로 크게 보는 이미지 */
+  .zoomable { display: block; cursor: zoom-in; }
   .filter-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); align-items: center; padding-top: var(--sp-3); border-top: var(--bw) solid var(--color-line); }
   .filter-row__label { font-size: var(--fs-small); font-weight: 700; }
   @media (max-width: 640px) { .filter-row { grid-template-columns: minmax(0, 1fr); } }
@@ -337,3 +339,7 @@
     .btn:hover, .btn:active, .card:hover, .card:focus-within { transform: none; }
   }
 }
+
+/* 라이트박스 라이브러리(yet-another-react-lightbox) 보정. 라이브러리 CSS는 레이어 밖이라 이 규칙도 레이어 밖에 둔다 */
+/* 쪽 번호가 제목(왼쪽 위)과 겹치지 않게 아래로 */
+.yarl__root .yarl__counter { top: auto; bottom: 0; }
