@@ -71,6 +71,6 @@
       }
     ]
   },
-  "featured": true,
+  "featured": false,
   "order": 4
 }
