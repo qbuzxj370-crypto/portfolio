@@ -238,6 +238,8 @@
     display: flex; align-items: center; justify-content: center; text-align: center;
     background: var(--color-text); color: var(--color-on-muted); font-size: var(--fs-caption);
   }
+  /* 세로형 이미지: 틀은 그대로, 잘라내지 않고 어두운 바탕 가운데에 */
+  .media--contain { object-fit: contain; }
   .filter-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); align-items: center; padding-top: var(--sp-3); border-top: var(--bw) solid var(--color-line); }
   .filter-row__label { font-size: var(--fs-small); font-weight: 700; }
   @media (max-width: 640px) { .filter-row { grid-template-columns: minmax(0, 1fr); } }

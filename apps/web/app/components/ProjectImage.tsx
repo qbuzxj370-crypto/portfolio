@@ -16,14 +16,19 @@ interface Props {
   eager?: boolean;
 }
 
+/** 이보다 세로로 긴 이미지(모바일 화면 등)는 틀을 채우면 위아래가 크게 잘린다 */
+const TALL_RATIO = 1.2;
+
 /** 프로젝트 대표 이미지. 파생 이미지가 있으면 srcset으로 고르게 하고, 원본 크기로 자리를 잡아 레이아웃이 밀리지 않게 한다 */
 export function ProjectImage({ src, alt, info, sizes, eager = false }: Props) {
   const srcSet = info?.variants.length
     ? [...info.variants.map((w) => `${variantSrc(src, w)} ${w}w`), `${withBase(src)} ${info.width}w`].join(", ")
     : undefined;
+  // 틀 비율은 모든 이미지가 같게 두고(목록 정렬), 세로형만 잘라내지 않고 가운데 맞춘다
+  const tall = info !== undefined && info.width / info.height < TALL_RATIO;
   return (
     <img
-      className="media-placeholder cut"
+      className={tall ? "media-placeholder media--contain cut" : "media-placeholder cut"}
       src={withBase(src)}
       srcSet={srcSet}
       sizes={srcSet ? sizes : undefined}
