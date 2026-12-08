@@ -134,6 +134,7 @@ apps/web/src/content/projects/{id}.json
   "id": "plotter",
   "title": "Plotter",
   "description": "AI 기반 영상 기획 도구",
+  "overview": null,
   "period": { "start": "2026-01", "end": null },
   "type": "personal",
   "teamSize": null,
@@ -187,7 +188,8 @@ apps/web/src/content/projects/{id}.json
 |---|---|---|---|
 | id | string | O | 프로젝트 고유 ID |
 | title | string | O | 프로젝트 이름 |
-| description | string | O | 목록 및 상세 페이지에 사용할 요약 |
+| description | string | O | 한 줄 소개. 무엇인지 명사구로, 40자 이하, 마침표 없음. 카드·상세 제목 아래·공유 미리보기에 쓴다 |
+| overview | string | null | O | 상세 소개. 어떻게 동작하는지 2~3문장, 300자 이하. 만든 이유는 `problems`가 맡는다. 상세 개요의 첫 줄("소개")에 보이고, null이면 숨긴다 |
 | period.start | string | O | 시작 월 |
 | period.end | string \| null | O | 종료 월 |
 | type | enum | O | personal 또는 team |
