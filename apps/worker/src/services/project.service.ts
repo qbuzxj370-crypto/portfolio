@@ -85,7 +85,7 @@ export function currentProjects(snapshot: Snapshot): Project[] {
   return validateWith(snapshot, raw).projects;
 }
 
-/** 대표 이미지·기능 화면·설계 자료가 참조하는 파일이 저장소에 있어야 한다 */
+/** 대표 이미지·기능 화면·설계 문서가 참조하는 파일이 저장소에 있어야 한다 */
 function assertImageExists(snapshot: Snapshot, project: Pick<Project, "image" | "features" | "figures">): void {
   const missing = projectImages(project)
     .map((path) => path.split("/").pop() ?? "")

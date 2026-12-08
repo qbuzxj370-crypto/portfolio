@@ -84,7 +84,7 @@ export async function processImage(sourcePath: string, outDir: string): Promise<
 export function referencedImages(projectsDir: string): Map<string, string> {
   const refs = new Map<string, string>();
   for (const file of readdirSync(projectsDir).filter((f) => f.endsWith(".json"))) {
-    // 대표 이미지·기능 화면·설계 자료 (shared의 projectImages와 같은 범위). 검증 전 원본이라 형식을 확인하며 읽는다
+    // 대표 이미지·기능 화면·설계 문서 (shared의 projectImages와 같은 범위). 검증 전 원본이라 형식을 확인하며 읽는다
     const data = JSON.parse(readFileSync(join(projectsDir, file), "utf8")) as {
       image?: unknown;
       features?: { image?: unknown }[];

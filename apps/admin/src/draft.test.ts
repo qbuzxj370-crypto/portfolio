@@ -49,7 +49,7 @@ describe("편집 폼 입력 상태", () => {
     expect(fromDraft(toDraft(project))).toEqual(expected);
   });
 
-  it("문제 해결의 결과 칸을 모두 비우면 결과 없음, 설계 자료 이미지가 없으면 스키마가 막는다", () => {
+  it("트러블슈팅의 결과 칸을 모두 비우면 결과 없음, 설계 문서 이미지가 없으면 스키마가 막는다", () => {
     const trouble = { title: "t", symptom: "s", cause: "c", solution: "x", evidence: "", metric: " ", before: "", after: "", condition: "" };
     const body = fromDraft({ ...emptyDraft(), troubleshooting: [trouble], figures: [{ title: "ERD", description: "", image: null }] });
     expect(body.troubleshooting[0]?.result).toBeNull();

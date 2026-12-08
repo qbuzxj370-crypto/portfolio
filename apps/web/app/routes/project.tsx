@@ -1,4 +1,4 @@
-import { formatPeriod, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
+import { formatPeriod, PROJECT_SECTIONS, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
 import { data, Link } from "react-router";
 import { Diagram } from "../components/Diagram";
 import { ProjectImage } from "../components/ProjectImage";
@@ -14,6 +14,9 @@ const absoluteUrl = (path: string) => {
   const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
   return origin ? `${origin}${import.meta.env.BASE_URL}${path.replace(/^\//, "")}` : null;
 };
+
+/** 섹션 제목은 관리자 화면의 섹션 표시 설정과 같은 이름을 쓴다 (DD-022) */
+const TITLE = Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])) as Record<ProjectSectionKey, string>;
 
 export function loader({ params }: Route.LoaderArgs) {
   const content = loadContent();
@@ -219,7 +222,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("problems") && (
-            <Section title="문제와 목표">
+            <Section title={TITLE.problems}>
               <ul className="rows">
                 {p.problems.map((x) => (
                   <li key={x.title} className="row">
@@ -234,7 +237,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("features") && (
-            <Section title="주요 기능">
+            <Section title={TITLE.features}>
               <div className="grid-cards">
                 {p.features.map((f) => (
                   <article key={f.title} className="panel stack stack--md">
@@ -251,7 +254,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("highlights") && (
-            <Section title="내가 맡은 일">
+            <Section title={TITLE.highlights}>
               <ol className="rows">
                 {p.highlights.map((text, index) => (
                   <li key={text} className="row">
@@ -264,7 +267,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("figures") && (
-            <Section title="설계 자료" note="그림을 누르면 원본 크기로 봅니다">
+            <Section title={TITLE.figures} note="그림을 누르면 원본 크기로 봅니다">
               <div className="grid-cards">
                 {p.figures.map((f) => (
                   <figure key={f.title} className="panel stack stack--md figure">
@@ -282,7 +285,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("decisions") && (
-            <Section title="선택과 이유">
+            <Section title={TITLE.decisions}>
               <ul className="rows">
                 {p.decisions.map((d) => (
                   <li key={d.choice} className="row">
@@ -299,7 +302,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("troubleshooting") && (
-            <Section title="문제 해결">
+            <Section title={TITLE.troubleshooting}>
               <ul className="rows">
                 {p.troubleshooting.map((t) => (
                   <li key={t.title} className="row">
@@ -331,7 +334,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("results") && (
-            <Section title="결과" note="측정 조건을 함께 적습니다">
+            <Section title={TITLE.results} note="측정 조건을 함께 적습니다">
               <ul className="rows">
                 {p.results.map((r) => (
                   <li key={r.metric} className="row">
@@ -346,7 +349,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("verification") && (
-            <Section title="검증 방법">
+            <Section title={TITLE.verification}>
               <ul className="bullets t-body">
                 {p.verification.map((text) => (
                   <li key={text}>{text}</li>
@@ -356,7 +359,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("collaboration") && (
-            <Section title="협업 방식">
+            <Section title={TITLE.collaboration}>
               <ul className="bullets t-body">
                 {p.collaboration.map((text) => (
                   <li key={text}>{text}</li>
@@ -366,7 +369,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("retrospective") && (
-            <Section title="회고">
+            <Section title={TITLE.retrospective}>
               <div className="grid-cards">
                 {retro.map((x) => (
                   <section key={x.label} className="panel stack" aria-label={`${x.label} ${x.note}`}>
@@ -385,7 +388,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("aiUsage") && (
-            <Section title="AI 활용">
+            <Section title={TITLE.aiUsage}>
               <ul className="rows">
                 {p.aiUsage.map((a) => (
                   <li key={`${a.tool}-${a.usage}`} className="row">

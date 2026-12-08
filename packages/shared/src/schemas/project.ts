@@ -21,7 +21,7 @@ export const diagramSchema = z
   })
   .strict();
 
-/** 프로젝트 이미지 경로. 대표 이미지·기능 화면·설계 자료가 같은 규칙을 쓴다 */
+/** 프로젝트 이미지 경로. 대표 이미지·기능 화면·설계 문서가 같은 규칙을 쓴다 */
 const imagePathSchema = z
   .string()
   .regex(/^\/images\/projects\/[a-z0-9][a-z0-9-]*\.(?:jpg|jpeg|png|webp)$/, "Invalid image path.");
@@ -29,7 +29,7 @@ const imagePathSchema = z
 /** 근거 링크: 그 항목을 구현한 코드·PR·커밋 (DD-022) */
 const evidenceSchema = urlSchema.nullable();
 
-/** 기술 선택과 이유: 무엇을 골랐고, 무엇과 비교했고, 왜 골랐는가 (DD-018) */
+/** 기술적 의사결정: 무엇을 골랐고, 무엇과 비교했고, 왜 골랐는가 (DD-018) */
 const decisionSchema = z
   .object({
     choice: textSchema.max(80),
@@ -52,7 +52,7 @@ const resultSchema = z
   })
   .strict();
 
-/** 문제와 목표: 누가 무엇이 불편했고 무엇을 목표로 했는가 */
+/** 배경과 목표: 누가 무엇이 불편했고 무엇을 목표로 했는가 */
 const problemSchema = z.object({ title: textSchema.max(60), detail: textSchema.max(200) }).strict();
 
 /** 주요 기능: 사용자에게 보이는 기능과 화면 */
@@ -110,15 +110,15 @@ const availabilitySchema = z
  * 개요·대표 화면·다음 프로젝트는 항상 보인다.
  */
 export const PROJECT_SECTIONS = [
-  { key: "problems", label: "문제와 목표" },
+  { key: "problems", label: "배경과 목표" },
   { key: "features", label: "주요 기능" },
-  { key: "highlights", label: "내가 맡은 일" },
-  { key: "figures", label: "설계 자료" },
-  { key: "decisions", label: "선택과 이유" },
-  { key: "troubleshooting", label: "문제 해결" },
-  { key: "results", label: "결과" },
-  { key: "verification", label: "검증 방법" },
-  { key: "collaboration", label: "협업 방식" },
+  { key: "highlights", label: "담당 업무" },
+  { key: "figures", label: "설계 문서" },
+  { key: "decisions", label: "기술적 의사결정" },
+  { key: "troubleshooting", label: "트러블슈팅" },
+  { key: "results", label: "성과 지표" },
+  { key: "verification", label: "테스트·검증" },
+  { key: "collaboration", label: "협업" },
   { key: "retrospective", label: "회고" },
   { key: "aiUsage", label: "AI 활용" },
   { key: "recognition", label: "수상·외부 평가" },

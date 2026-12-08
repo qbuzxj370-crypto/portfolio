@@ -1,7 +1,7 @@
 /**
  * 프로젝트 편집 폼의 입력 상태. 입력 칸은 문자열을 다루므로 저장 형식(ProjectCreate)과 따로 둔다.
  * - 비운 칸은 null
- * - 여러 줄 칸(역할, 내가 맡은 일, 검토한 대안)은 한 줄에 하나
+ * - 여러 줄 칸(역할, 담당 업무, 검토한 대안)은 한 줄에 하나
  * - 섹션 표시 여부는 꺼 둔 섹션 목록(hiddenSections)으로 저장한다 (DD-022)
  */
 import type { DiagramNode, Project, ProjectCreate, ProjectSectionKey } from "@portfolio/shared";
@@ -38,7 +38,7 @@ export interface FigureDraft {
   image: string | null;
 }
 
-/** 문제 해결. 결과 칸(지표·전·후·조건)을 모두 비우면 결과 없음(null) */
+/** 트러블슈팅. 결과 칸(지표·전·후·조건)을 모두 비우면 결과 없음(null) */
 export interface TroubleshootingDraft {
   title: string;
   symptom: string;
@@ -227,7 +227,7 @@ export function fromDraft(draft: Draft): ProjectCreate {
     problems: draft.problems.map((x) => ({ title: x.title.trim(), detail: x.detail.trim() })),
     features: draft.features.map((f) => ({ title: f.title.trim(), description: f.description.trim(), image: f.image, evidence: orNull(f.evidence) })),
     highlights: lines(draft.highlights),
-    // 설계 자료는 이미지가 필수다. 비어 있으면 빈 문자열로 보내 스키마가 그 칸의 오류로 알린다
+    // 설계 문서는 이미지가 필수다. 비어 있으면 빈 문자열로 보내 스키마가 그 칸의 오류로 알린다
     figures: draft.figures.map((f) => ({ title: f.title.trim(), description: orNull(f.description), image: f.image ?? "" })),
     decisions: draft.decisions.map((d) => ({ choice: d.choice.trim(), alternatives: lines(d.alternatives), reason: d.reason.trim(), evidence: orNull(d.evidence) })),
     troubleshooting: draft.troubleshooting.map((t) => ({
