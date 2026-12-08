@@ -1,13 +1,13 @@
 {
   "id": "blackbox",
   "title": "Team Blackbox",
-  "description": "대학생 팀 과제를 위한 웹 서비스다. AI 도우미가 과제 안내문에서 계획을 세우고 진행을 안내하며, 서비스 안의 활동 기록으로 팀원별 기여를 집계한다. 학생 팀의 관리 부담과 기여 확인의 어려움을 줄이기 위해 캡스톤디자인 과목에서 개발하였다.",
+  "description": "대학생 팀 과제를 위한 웹 서비스다. AI 도우미가 과제 안내문에서 계획을 세우고 진행을 안내하며, 서비스 안의 활동 기록으로 팀원별 기여를 집계한다. 학생 팀의 관리 부담과 기여 확인의 어려움을 줄이기 위해 개발하였다.",
   "period": {
     "start": "2026-03",
     "end": "2026-12"
   },
   "type": "team",
-  "teamSize": 4,
+  "teamSize": 3,
   "categories": [
     "course"
   ],
@@ -39,8 +39,8 @@
     "google-calendar-api"
   ],
   "availability": {
-    "state": "offline",
-    "note": "AWS EC2 운영 서버는 시연할 때만 켜고 평소에는 중지해 둔다. 소스 코드는 공개 저장소에서 볼 수 있다."
+    "state": "live",
+    "note": "운영 서버를 켜 두고 있으며, 이번 학기가 끝나면 운영 계정이 종료되어 서버를 내릴 예정이다."
   },
   "problems": [
     {
@@ -115,7 +115,8 @@
     "PR마다 백엔드 빌드·테스트, DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 화면 검사를 돌리는 CI와 열린 PR 자동 최신화를 구성했다.",
     "이메일 주소 인증과 Gmail SMTP 발송 어댑터를 구현하고 운영 서버에서 메일 수신을 확인했다.",
     "Java 17→25, Spring Boot 3.5→4.1, Spring AI 1.1→2.0 업그레이드를 진행했다.",
-    "1학기 종료 후 JWT 저장을 localStorage에서 HttpOnly 쿠키로 옮기고, Claude·OpenAI 호출 코드의 공통 로직을 추출했다(ClaudeService −136줄, OpenAiService −113줄)."
+    "1학기 종료 후 JWT 저장을 localStorage에서 HttpOnly 쿠키로 옮기고, Claude·OpenAI 호출 코드의 공통 로직을 추출했다(ClaudeService −136줄, OpenAiService −113줄).",
+    "1학기(4인)에는 Hash Vault, 회의록 API, DB 설계, Notion, Discord, 증거 패키지 ZIP을 맡았다(팀 문서 기준). 이 시기의 커밋은 저장소 관리자가 대신 올렸다."
   ],
   "figures": [],
   "decisions": [
@@ -302,7 +303,7 @@
     }
   ],
   "recognition": [
-    "한국인공지능융합기술학회 2026 추계학술대회 논문 「PM 관리 업무 분석에 기반한 대학생 팀 프로젝트 지원 AI 에이전트 설계 및 구현」 제1저자"
+    "한국인공지능융합기술학회 2026 추계학술대회 우수 발표 논문상(「PM 관리 업무 분석에 기반한 대학생 팀 프로젝트 지원 AI 에이전트 설계 및 구현」, 제1저자)"
   ],
   "hiddenSections": [],
   "links": {
