@@ -8,7 +8,9 @@
   },
   "type": "team",
   "teamSize": 7,
-  "categories": [],
+  "categories": [
+    "course"
+  ],
   "role": [
     "팀장",
     "백엔드(Spring Boot BFF 단독)"
@@ -20,16 +22,16 @@
     "spring-ai",
     "junit",
     "github-actions",
-    "public-data-api",
-    "react",
-    "vite"
+    "public-data-api"
   ],
   "projectTech": [
     "kakao-maps",
-    "react-router"
+    "react-router",
+    "react",
+    "vite"
   ],
   "availability": {
-    "state": "offline",
+    "state": "archived",
     "note": "공개 서버에 배포하지 않았다. 개발과 시연 모두 로컬 실행 기준이며, 동작은 시연 영상으로 확인할 수 있다."
   },
   "problems": [

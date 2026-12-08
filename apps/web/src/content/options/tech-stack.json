@@ -207,7 +207,7 @@
       "label": "React",
       "icon": "react",
       "group": "frontend",
-      "active": true,
+      "active": false,
       "order": 2,
       "summary": []
     },
@@ -342,7 +342,7 @@
       "label": "Vite",
       "icon": "vite",
       "group": "frontend",
-      "active": true,
+      "active": false,
       "order": 8,
       "summary": []
     },
