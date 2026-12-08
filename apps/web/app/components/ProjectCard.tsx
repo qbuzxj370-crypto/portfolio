@@ -1,4 +1,4 @@
-import { formatPeriod, type Project, typeLabel } from "@portfolio/shared";
+import { formatPeriod, type Project, typeLabel, visibleSections } from "@portfolio/shared";
 import { Link } from "react-router";
 import type { ImageInfo } from "../lib/content.server";
 import { Diagram } from "./Diagram";
@@ -26,6 +26,7 @@ const FEATURED_SIZES = "(max-width: 1163px) 100vw, 740px";
  * 구조도·태그까지 링크 이름으로 읽는다
  */
 export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo, featured = false }: Props) {
+  const awarded = visibleSections(p).has("recognition");
   const categories = p.categories.map((id) => categoryLabels.get(id) ?? id).join(", ");
   return (
     <article className={featured ? "card card--featured" : "card"}>
@@ -42,6 +43,7 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo,
       <p className="card__bar">
         <span className="cluster">
           {featured && <span className="tag tag--strong">대표</span>}
+          {awarded && <span className="tag tag--strong">수상</span>}
           <span className="tag">{typeLabel(p)}</span>
         </span>
         <span>{[formatPeriod(p.period), categories].filter(Boolean).join(" · ")}</span>

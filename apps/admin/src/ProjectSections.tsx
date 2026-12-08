@@ -272,7 +272,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
         />
       </Section>
 
-      <Section sectionKey="recognition" hint="실제로 있는 사실만. 상세 개요의 한 줄로 보입니다" {...common}>
+      <Section sectionKey="recognition" hint="실제로 있는 사실만. 상세 제목 아래와 목록 카드에 보입니다" {...common}>
         <TextArea id="recognition" label="항목" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "recognition")} value={draft.recognition} onChange={(v) => set("recognition", v)} />
       </Section>
     </>

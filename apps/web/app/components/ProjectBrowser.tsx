@@ -12,6 +12,7 @@ import {
   type Project,
   type TechStackList,
   typeLabel,
+  visibleSections,
 } from "@portfolio/shared";
 import { useState } from "react";
 import { Link } from "react-router";
@@ -163,6 +164,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
                       {p.title}
                     </Link>{" "}
                     {featured && <span className="tag">대표</span>}
+                    {visibleSections(p).has("recognition") && <span className="tag">수상</span>}
                   </span>
                   <span className="t-body">{p.description}</span>
                   <span className="row__meta">
