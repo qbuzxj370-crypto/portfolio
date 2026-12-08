@@ -1,6 +1,7 @@
 import { formatPeriod, PROJECT_SECTIONS, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
 import { data, Link } from "react-router";
 import { Diagram } from "../components/Diagram";
+import { useImageViewer, type ViewerImage } from "../components/ImageViewer";
 import { ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
@@ -90,6 +91,13 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
   const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, updated, menu, projectsSectionId } =
     loaderData;
   const show = (key: ProjectSectionKey) => loaderData.visible.includes(key);
+  // 라이트박스에서 넘겨 볼 이미지: 화면에 보이는 순서대로
+  const viewable: ViewerImage[] = [
+    ...(p.image ? [{ src: p.image, title: `${p.title} 대표 이미지` }] : []),
+    ...(show("features") ? p.features.flatMap((f) => (f.image ? [{ src: f.image, title: f.title }] : [])) : []),
+    ...(show("figures") ? p.figures.map((f) => ({ src: f.image, title: f.title })) : []),
+  ];
+  const { trigger, viewer } = useImageViewer(viewable, images);
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },
@@ -214,13 +222,16 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           {(p.image || p.diagram) && (
             <Section title={p.image ? "화면" : "구조"}>
               {p.image ? (
-                <ProjectImage
-                  src={p.image}
-                  alt={`${p.title} 대표 이미지`}
-                  info={images[p.image]}
-                  sizes="(max-width: 1200px) 100vw, 1120px"
-                  eager
-                />
+                trigger(
+                  p.image,
+                  <ProjectImage
+                    src={p.image}
+                    alt={`${p.title} 대표 이미지`}
+                    info={images[p.image]}
+                    sizes="(max-width: 1200px) 100vw, 1120px"
+                    eager
+                  />,
+                )
               ) : (
                 p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
               )}
@@ -247,9 +258,8 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               <div className="grid-cards">
                 {p.features.map((f) => (
                   <article key={f.title} className="panel stack stack--md">
-                    {f.image && (
-                      <ProjectImage src={f.image} alt={`${f.title} 화면`} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />
-                    )}
+                    {f.image &&
+                      trigger(f.image, <ProjectImage src={f.image} alt={`${f.title} 화면`} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
                     <h3 className="t-3">{f.title}</h3>
                     <p className="t-body">{f.description}</p>
                     <Evidence href={f.evidence} />
@@ -273,13 +283,11 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
 
           {show("figures") && (
-            <Section title={TITLE.figures} note="그림을 누르면 원본 크기로 봅니다">
+            <Section title={TITLE.figures} note="그림을 누르면 크게 봅니다">
               <div className="grid-cards">
                 {p.figures.map((f) => (
                   <figure key={f.title} className="panel stack stack--md figure">
-                    <a href={`${import.meta.env.BASE_URL}${f.image.replace(/^\//, "")}`}>
-                      <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />
-                    </a>
+                    {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
                     <figcaption className="stack">
                       <span className="t-3">{f.title}</span>
                       {f.description && <span className="t-body">{f.description}</span>}
@@ -425,6 +433,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           )}
         </main>
       </div>
+      {viewer}
       <SiteFooter name={profile.name} sourceUrl={profile.github} />
     </div>
   );
