@@ -37,15 +37,15 @@
       ]
     },
     {
-      "id": "stack",
-      "type": "tech",
-      "title": "기술",
-      "visible": true
-    },
-    {
       "id": "projects",
       "type": "projects",
       "title": "프로젝트",
+      "visible": true
+    },
+    {
+      "id": "stack",
+      "type": "tech",
+      "title": "기술",
       "visible": true
     },
     {
