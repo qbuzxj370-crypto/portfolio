@@ -197,15 +197,15 @@ apps/web/src/content/projects/{id}.json
 | techStack | string[] | O | 내가 직접 쓴 기술(기술 스택 옵션 ID). 홈 기술 섹션·필터·카드에 쓴다 |
 | projectTech | string[] | O | 프로젝트에서 쓰였지만 내가 다루지 않은 기술. 상세 개요에만 흐리게 표시 (DD-022) |
 | availability | object \| null | O | 서비스 상태 `{state: live \| offline \| archived, note \| null}`. null이면 표시하지 않음 |
-| problems | object[] | O | 문제와 목표 `{title, detail}`. 0~3개 |
+| problems | object[] | O | 배경과 목표 `{title, detail}`. 0~3개 |
 | features | object[] | O | 주요 기능 `{title, description, image \| null, evidence \| null}`. 0~8개 |
-| highlights | string[] | O | 내가 맡은 일. 팀 프로젝트에서 본인이 구현한 범위 |
-| figures | object[] | O | 설계 자료 `{title, description \| null, image}`. 0~12개 |
-| decisions | object[] | O | 기술 선택과 이유 `{choice, alternatives[], reason, evidence \| null}`. 0~6개 (DD-018) |
-| troubleshooting | object[] | O | 문제 해결 `{title, symptom, cause, solution, result \| null, evidence \| null}`. 0~6개 |
-| results | object[] | O | 측정 결과 `{metric, before \| null, after, condition}`. 0~6개, 측정 조건 필수 (DD-018) |
-| verification | string[] | O | 검증 방법. 0~8개 |
-| collaboration | string[] | O | 협업 방식. 0~6개 |
+| highlights | string[] | O | 담당 업무. 팀 프로젝트에서 본인이 구현한 범위 |
+| figures | object[] | O | 설계 문서 `{title, description \| null, image}`. 0~12개 |
+| decisions | object[] | O | 기술적 의사결정 `{choice, alternatives[], reason, evidence \| null}`. 0~6개 (DD-018) |
+| troubleshooting | object[] | O | 트러블슈팅 `{title, symptom, cause, solution, result \| null, evidence \| null}`. 0~6개 |
+| results | object[] | O | 성과 지표 `{metric, before \| null, after, condition}`. 0~6개, 측정 조건 필수 (DD-018) |
+| verification | string[] | O | 테스트·검증. 0~8개 |
+| collaboration | string[] | O | 협업. 0~6개 |
 | retrospective | object | O | 회고 `{keep[], problem[], try[]}`. 각 0~5개 |
 | aiUsage | object[] | O | AI 활용 `{tool, usage, verification}`. 0~6개 |
 | recognition | string[] | O | 수상·외부 평가. 0~5개 |
@@ -277,7 +277,7 @@ team
 - 중복 항목 금지
 - 역할 표현은 프로젝트마다 다를 수 있으므로 고정 enum으로 제한하지 않음
 - 그 프로젝트에서 **맡은 범위**를 짧은 한국어 구절로 쓴다. 예: "백엔드 개발", "서버·배포 파이프라인 관리", "결제 기능 개발"
-- 구체적으로 구현한 내용은 `highlights`(내가 맡은 일)에 쓴다. `role`은 짧은 이름, `highlights`는 그 범위에서 실제로 만든 것이다
+- 구체적으로 구현한 내용은 `highlights`(담당 업무)에 쓴다. `role`은 짧은 이름, `highlights`는 그 범위에서 실제로 만든 것이다
 - 프로젝트 카드와 상세 화면에 모두 표시한다. 팀 프로젝트에서는 본인이 한 일을 드러내는 핵심 정보다
 
 #### techStack, projectTech
@@ -289,7 +289,7 @@ team
 - `techStack`은 내가 직접 쓴 기술, `projectTech`는 팀 프로젝트에서 다른 사람이 맡아 쓴 기술이다. 같은 기술을 두 목록에 함께 넣을 수 없다 (DD-022)
 - 내 스택이 아닌 기술은 옵션에서 `active: false`로 등록한다. 홈 기술 섹션과 필터는 활성 기술만 보여 준다
 
-#### highlights (내가 맡은 일)
+#### highlights (담당 업무)
 
 - 문자열 배열
 - 팀 프로젝트에서 본인이 구현한 범위를 항목마다 하나씩 쓴다. 개인 프로젝트에서는 핵심 구현 내용이다
@@ -660,7 +660,7 @@ export const techStackListSchema = z
 - 프로젝트 order 중복 및 연속성
 - 카테고리 참조 존재 여부
 - 기술 스택 참조 존재 여부(`techStack`, `projectTech`)
-- 이미지 파일 존재 여부(대표 이미지, 기능 화면, 설계 자료)
+- 이미지 파일 존재 여부(대표 이미지, 기능 화면, 설계 문서)
 - 옵션 ID 중복
 - 옵션 order 중복
 - 기술 스택 항목의 그룹 참조 존재 여부
@@ -740,7 +740,7 @@ projects.sort(
 | 상세 섹션 표시 | 내용이 있고 `hiddenSections`에 없는 섹션 (`visibleSections`, `sectionStates`) | Project Detail, 관리자 |
 | 상단 요약 | 보이는 `problems`의 첫 항목 + `role` + 보이는 `results`의 첫 항목. 문제와 결과가 모두 없으면 생략 | Project Detail |
 | 최종 수정일 | 프로젝트 JSON 파일의 최종 커밋 일자(빌드 때 `git log`). 알 수 없으면 생략 | Project Detail |
-| 공유 미리보기 | `og:title`·`og:description`은 제목·설명, `og:image`는 대표 이미지 또는 첫 설계 자료(절대 주소, `SITE_ORIGIN`) | Project Detail |
+| 공유 미리보기 | `og:title`·`og:description`은 제목·설명, `og:image`는 대표 이미지 또는 첫 설계 문서(절대 주소, `SITE_ORIGIN`) | Project Detail |
 
 같은 종류의 UI는 하나의 컴포넌트를 공유하고 위 데이터를 props로 받는다(DEVELOPMENT.md 6.3).
 

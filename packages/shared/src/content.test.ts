@@ -124,7 +124,7 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
     expect(projectSchema.safeParse({ ...base, results: [{ ...result, condition: "" }] }).success).toBe(false);
   });
 
-  it("선택과 이유는 이유가 필수", () => {
+  it("기술적 의사결정는 이유가 필수", () => {
     const base = projectData(fixtureContent(), 0);
     const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다", evidence: null };
     expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);
@@ -158,7 +158,7 @@ describe("상세 섹션과 함께 쓴 기술 (DD-022)", () => {
     expect(projectSchema.safeParse({ ...base(), hiddenSections: ["nope"] }).success).toBe(false);
   });
 
-  it("문제 해결의 결과 수치도 측정 조건이 필수", () => {
+  it("트러블슈팅의 결과 수치도 측정 조건이 필수", () => {
     const item = { title: "느린 수집", symptom: "10초", cause: "목록 전체 조회", solution: "번호로 조회", evidence: null };
     const result = { metric: "수집 시간", before: "10.2초", after: "1.9초", condition: "" };
     expect(projectSchema.safeParse({ ...base(), troubleshooting: [{ ...item, result: null }] }).success).toBe(true);

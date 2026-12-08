@@ -1,4 +1,4 @@
-import { type OptionList, projectCreateSchema, sectionStates, type TechStackList } from "@portfolio/shared";
+import { type OptionList, PROJECT_SECTIONS, projectCreateSchema, sectionStates, type TechStackList } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
 import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, toDraft } from "./draft";
@@ -18,16 +18,7 @@ const LABELS: Record<string, string> = {
   projectTech: "함께 쓴 기술",
   availability: "서비스 상태",
   "availability.note": "서비스 상태 안내",
-  problems: "문제와 목표",
-  features: "주요 기능",
-  highlights: "내가 맡은 일",
-  figures: "설계 자료",
-  decisions: "선택과 이유",
-  troubleshooting: "문제 해결",
-  results: "결과",
-  verification: "검증 방법",
-  collaboration: "협업 방식",
-  retrospective: "회고",
+  ...Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])),
   "retrospective.keep": "회고 Keep",
   "retrospective.problem": "회고 Problem",
   "retrospective.try": "회고 Try",
@@ -166,7 +157,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
     await submit();
   };
 
-  /** 이미지를 저장소에 올리고 경로를 넘긴다. 대표 이미지·기능 화면·설계 자료가 같이 쓴다 */
+  /** 이미지를 저장소에 올리고 경로를 넘긴다. 대표 이미지·기능 화면·설계 문서가 같이 쓴다 */
   const uploadTo = (file: File, done: (path: string) => void) => {
     const projectId = draft.id.trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(projectId)) {

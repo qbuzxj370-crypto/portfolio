@@ -176,7 +176,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
 
       <Section sectionKey="decisions" hint="무엇을 골랐고 무엇과 비교했고 왜 골랐나. 최대 6개" {...common}>
         <Repeat<Draft["decisions"][number]>
-          legend="선택"
+          legend="의사결정"
           hint="이유는 필수"
           items={draft.decisions}
           max={6}
@@ -195,7 +195,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
 
       <Section sectionKey="troubleshooting" hint="증상 → 원인 → 해결 → 결과. 최대 6개" {...common}>
         <Repeat<TroubleshootingDraft>
-          legend="문제 해결"
+          legend="트러블슈팅"
           hint="각 300자 이하. 결과 칸을 모두 비우면 결과 없이 저장합니다"
           items={draft.troubleshooting}
           max={6}
@@ -221,7 +221,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
 
       <Section sectionKey="results" hint="측정한 것만. 측정 조건(환경·도구·부하·기간)은 필수. 최대 6개" {...common}>
         <Repeat<ResultDraft>
-          legend="결과"
+          legend="성과 지표"
           hint="값은 단위를 포함해 적습니다"
           items={draft.results}
           max={6}
@@ -251,7 +251,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
       <Section sectionKey="retrospective" hint="KPT. 세 칸이 모두 비면 표시하지 않습니다" {...common}>
         <TextArea id="keep" label="Keep (유지할 점)" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "retrospective.keep")} value={draft.keep} onChange={(v) => set("keep", v)} />
         <TextArea id="problem" label="Problem (아쉬운 점)" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "retrospective.problem")} value={draft.problem} onChange={(v) => set("problem", v)} />
-        <TextArea id="try" label="Try (다음에 해 볼 것)" hint="한 줄에 하나, 최대 5개. 이미 시도한 일은 문제 해결에" error={errorAt(errors, "retrospective.try")} value={draft.try} onChange={(v) => set("try", v)} />
+        <TextArea id="try" label="Try (다음에 해 볼 것)" hint="한 줄에 하나, 최대 5개. 이미 시도한 일은 트러블슈팅에" error={errorAt(errors, "retrospective.try")} value={draft.try} onChange={(v) => set("try", v)} />
       </Section>
 
       <Section sectionKey="aiUsage" hint="도구, 쓴 곳, 결과를 검증한 방법. 최대 6개" {...common}>

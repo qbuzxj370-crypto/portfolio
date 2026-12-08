@@ -62,7 +62,7 @@ describe("생성", () => {
     expect((await authed("POST", "/api/projects", { body: { ...input(), id: "alpha" } })).status).toBe(409);
     expect((await authed("POST", "/api/projects", { body: { ...input(), techStack: ["nope"] } })).status).toBe(422);
     expect((await authed("POST", "/api/projects", { body: { ...input(), image: "/images/projects/missing.webp" } })).status).toBe(422);
-    // 기능 화면·설계 자료의 이미지도 저장소에 있어야 한다 (DD-022)
+    // 기능 화면·설계 문서의 이미지도 저장소에 있어야 한다 (DD-022)
     const figure = { title: "ERD", description: null, image: "/images/projects/missing.webp" };
     expect((await authed("POST", "/api/projects", { body: { ...input(), id: "fig", figures: [figure] } })).status).toBe(422);
     const feature = { title: "목록", description: "설명", image: "/images/projects/missing.webp", evidence: null };

@@ -164,7 +164,7 @@ export function visibleSections(p: ProjectBody): Set<ProjectSectionKey> {
   return new Set(sectionStates(p).filter((s) => s.state === "shown").map((s) => s.key));
 }
 
-/** 프로젝트가 참조하는 이미지 경로 전부: 대표 이미지, 기능 화면, 설계 자료 (중복 제거) */
+/** 프로젝트가 참조하는 이미지 경로 전부: 대표 이미지, 기능 화면, 설계 문서 (중복 제거) */
 export function projectImages(p: Pick<Project, "image" | "features" | "figures">): string[] {
   const paths = [p.image, ...p.features.map((f) => f.image), ...p.figures.map((f) => f.image)];
   return [...new Set(paths.filter((x): x is string => x !== null))];
