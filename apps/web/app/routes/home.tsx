@@ -1,5 +1,5 @@
 import { formatPeriod, type Profile, type Section } from "@portfolio/shared";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { CopyButton } from "../components/CopyButton";
 import { ProjectBrowser } from "../components/ProjectBrowser";
 import { SiteFooter } from "../components/SiteFooter";
@@ -98,6 +98,19 @@ function Frame({ section, aside, children }: { section: Section; aside?: ReactNo
 function SectionBlock({ section, content }: { section: Section; content: SiteContent }) {
   const { profile, techStack, projects, categories, icons, images } = content;
   switch (section.type) {
+    case "profile":
+      return (
+        <Frame section={section}>
+          <dl className="kv kv--ruled measure">
+            {section.items.map((item) => (
+              <Fragment key={`${item.label}-${item.value}`}>
+                <dt>{item.label}</dt>
+                <dd>{item.value}</dd>
+              </Fragment>
+            ))}
+          </dl>
+        </Frame>
+      );
     case "tech":
       return (
         <Frame section={section} aside={<p className="t-small t-muted">기술을 누르면 한 일과 사용한 프로젝트가 나옵니다</p>}>

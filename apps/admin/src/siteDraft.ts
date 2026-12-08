@@ -1,7 +1,7 @@
 /**
  * 사이트 화면(#/site)의 입력 상태 ↔ 저장 형식 (DD-021). 입력 칸은 문자열이라 비운 칸은 null로 바꾼다.
  */
-import type { LinkItem, Profile, Section, SectionList, SectionType, TimelineItem } from "@portfolio/shared";
+import type { LinkItem, Profile, ProfileItem, Section, SectionList, SectionType, TimelineItem } from "@portfolio/shared";
 
 const orNull = (value: string) => (value.trim() === "" ? null : value.trim());
 
@@ -48,11 +48,14 @@ export interface SectionDraft {
   items: TimelineItemDraft[];
   paragraphs: string[];
   links: LinkItemDraft[];
+  /** 프로필 항목 (항목명·내용) */
+  facts: ProfileItem[];
   /** 저장소에 이미 있던 섹션 (ID를 바꾸지 못하게) */
   saved: boolean;
 }
 
 export const SECTION_TYPE_LABELS: Record<SectionType, string> = {
+  profile: "프로필",
   tech: "기술",
   projects: "프로젝트",
   contact: "연락",
@@ -73,6 +76,7 @@ export function toSectionDraft(s: Section): SectionDraft {
         : [],
     paragraphs: s.type === "text" ? [...s.paragraphs] : [],
     links: s.type === "links" ? s.items.map((i) => ({ title: i.title, url: i.url, description: i.description ?? "" })) : [],
+    facts: s.type === "profile" ? s.items.map((i) => ({ ...i })) : [],
     saved: true,
   };
 }
@@ -80,12 +84,14 @@ export function toSectionDraft(s: Section): SectionDraft {
 export function newSection(type: SectionType, taken: string[]): SectionDraft {
   let id: string = type;
   for (let n = 2; taken.includes(id); n++) id = `${type}-${n}`;
-  return { id, type, title: SECTION_TYPE_LABELS[type], visible: true, items: [], paragraphs: type === "text" ? [""] : [], links: [], saved: false };
+  return { id, type, title: SECTION_TYPE_LABELS[type], visible: true, items: [], paragraphs: type === "text" ? [""] : [], links: [], facts: [], saved: false };
 }
 
 export function fromSectionDraft(d: SectionDraft): Section {
   const head = { id: d.id.trim(), title: d.title.trim(), visible: d.visible };
   switch (d.type) {
+    case "profile":
+      return { id: head.id, type: "profile", title: head.title, visible: head.visible, items: d.facts.map((f) => ({ label: f.label.trim(), value: f.value.trim() })) };
     case "timeline":
       return {
         id: head.id,

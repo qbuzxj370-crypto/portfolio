@@ -1,6 +1,26 @@
 {
   "sections": [
     {
+      "id": "profile",
+      "type": "profile",
+      "title": "프로필",
+      "visible": true,
+      "items": [
+        {
+          "label": "이름",
+          "value": "송승준"
+        },
+        {
+          "label": "학력",
+          "value": "[학교] Computer Science (2024.03~)"
+        },
+        {
+          "label": "희망 직무",
+          "value": "백엔드 개발자"
+        }
+      ]
+    },
+    {
       "id": "stack",
       "type": "tech",
       "title": "기술",

@@ -78,10 +78,11 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");
   });
 
-  it("홈의 섹션 종류 전부 (timeline·text·links와 메뉴)", () => {
+  it("홈의 섹션 종류 전부 (profile·timeline·text·links와 메뉴)", () => {
     const profile = { name: evil, headline: evil, introduction: evil, status: evil, email: null, github: null, notion: null, resume: null, blog: null };
     const sections = {
       sections: [
+        { id: "profile", type: "profile", title: "profile", visible: true, items: [{ label: "<i>l</i>", value: evil }] },
         { id: "timeline", type: "timeline", title: "<script>t</script>", visible: true, items: [{ title: evil, organization: evil, label: "<b>x</b>", period: { start: "2026-01", end: null }, description: evil }] },
         { id: "about", type: "text", title: "<img src=x>", visible: true, paragraphs: [evil] },
         { id: "links", type: "links", title: "links", visible: true, items: [{ title: evil, url: "https://example.com/?q=<script>", description: evil }] },
@@ -91,7 +92,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     const Stub = createRoutesStub([{ id: "home", path: "/", Component: Home as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { home: loaderData } }} />);
     expect(html).not.toMatch(dangerous);
-    for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;"]) expect(html).toContain(text);
+    for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;", "&lt;i&gt;l&lt;/i&gt;"]) expect(html).toContain(text);
   });
 
   it("프로젝트 상세 (모든 섹션)", () => {

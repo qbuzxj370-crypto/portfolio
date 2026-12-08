@@ -1,4 +1,4 @@
-import { profileSchema, REPEATABLE_SECTION_TYPES, SINGLE_SECTION_TYPES, sectionListSchema } from "@portfolio/shared";
+import { type ProfileItem, profileSchema, REPEATABLE_SECTION_TYPES, SINGLE_SECTION_TYPES, sectionListSchema } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, getProfile, getSections, putProfile, putSections } from "./api";
 import {
@@ -233,7 +233,7 @@ function SectionsEditor() {
             </span>
             <span className="cluster">
               <MoveButtons label={d.title || SECTION_TYPE_LABELS[d.type]} index={i} length={drafts.length} onMove={(by) => setDrafts(move(drafts, i, by))} />
-              {(REPEATABLE_SECTION_TYPES as readonly string[]).includes(d.type) && (
+              {d.type !== "tech" && d.type !== "projects" && d.type !== "contact" && (
                 <button type="button" className="chip" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
                   {open === d.id ? "내용 닫기" : "내용 편집"}
                 </button>
@@ -266,7 +266,7 @@ function SectionsEditor() {
             </button>
           ))}
         </div>
-        <span className="field__hint">기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 내용은 프로젝트·옵션·내 정보에서 옵니다.</span>
+        <span className="field__hint">프로필·기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 기술·프로젝트·연락의 내용은 옵션·프로젝트·내 정보에서 옵니다.</span>
       </div>
 
       <div className="savebar cluster">
@@ -284,9 +284,31 @@ function SectionsEditor() {
   );
 }
 
-/** 여러 개 만들 수 있는 종류의 내용 편집 */
+/** 섹션 안에 내용을 담는 종류(프로필·타임라인·텍스트·링크)의 내용 편집 */
 function SectionContent({ draft, onChange }: { draft: SectionDraft; onChange: (patch: Partial<SectionDraft>) => void }) {
   const id = (name: string, i: number) => `${draft.id}-${name}-${i}`;
+  if (draft.type === "profile") {
+    return (
+      <Repeat<ProfileItem>
+        legend="항목"
+        hint="예: 학력, 희망 직무, 병역. 화면에 이 순서로 보입니다"
+        items={draft.facts}
+        max={20}
+        blank={{ label: "", value: "" }}
+        onChange={(facts) => onChange({ facts })}
+        render={(fact, i, update) => (
+          <div className="form-grid">
+            <Field id={id("flabel", i)} label="항목명" hint="20자 이하">
+              <input id={id("flabel", i)} className="input" value={fact.label} onChange={(e) => update({ label: e.target.value })} />
+            </Field>
+            <Field id={id("fvalue", i)} label="내용" hint="100자 이하">
+              <input id={id("fvalue", i)} className="input" value={fact.value} onChange={(e) => update({ value: e.target.value })} />
+            </Field>
+          </div>
+        )}
+      />
+    );
+  }
   if (draft.type === "timeline") {
     return (
       <Repeat<TimelineItemDraft>
