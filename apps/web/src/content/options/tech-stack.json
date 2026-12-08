@@ -38,10 +38,19 @@
   ],
   "items": [
     {
+      "id": "java",
+      "label": "Java",
+      "active": true,
+      "order": 1,
+      "icon": "openjdk",
+      "group": "backend",
+      "summary": []
+    },
+    {
       "id": "fastapi",
       "label": "FastAPI",
       "active": true,
-      "order": 1,
+      "order": 2,
       "icon": "fastapi",
       "group": "backend",
       "summary": [
@@ -53,7 +62,7 @@
       "id": "postgresql",
       "label": "PostgreSQL",
       "active": true,
-      "order": 2,
+      "order": 3,
       "icon": "postgresql",
       "group": "data",
       "summary": []
@@ -62,7 +71,7 @@
       "id": "rag",
       "label": "RAG",
       "active": true,
-      "order": 3,
+      "order": 4,
       "icon": null,
       "group": "ai",
       "summary": []
@@ -71,7 +80,7 @@
       "id": "docker",
       "label": "Docker",
       "active": true,
-      "order": 4,
+      "order": 5,
       "icon": "docker",
       "group": "infra",
       "summary": []
@@ -80,7 +89,7 @@
       "id": "nextjs",
       "label": "Next.js",
       "active": false,
-      "order": 5,
+      "order": 6,
       "icon": "nextdotjs",
       "group": "frontend",
       "summary": []
@@ -89,7 +98,7 @@
       "id": "google-calendar-api",
       "label": "Google Calendar API",
       "active": false,
-      "order": 6,
+      "order": 7,
       "icon": "googlecalendar",
       "group": "external",
       "summary": []
@@ -98,18 +107,9 @@
       "id": "testcontainers",
       "label": "Testcontainers",
       "active": true,
-      "order": 7,
+      "order": 8,
       "icon": null,
       "group": "test",
-      "summary": []
-    },
-    {
-      "id": "java",
-      "label": "Java",
-      "active": true,
-      "order": 8,
-      "icon": "openjdk",
-      "group": "backend",
       "summary": []
     },
     {

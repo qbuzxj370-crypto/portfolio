@@ -27,7 +27,8 @@
     "flyway",
     "testcontainers",
     "github-actions",
-    "openrouteservice"
+    "openrouteservice",
+    "public-data-api"
   ],
   "projectTech": [
     "cordova",
