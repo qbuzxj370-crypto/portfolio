@@ -116,7 +116,7 @@
     "PR별 백엔드 빌드·테스트, DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 프론트엔드 린트·빌드를 실행하는 CI와 열린 PR 브랜치 자동 동기화 구성",
     "이메일 주소 인증과 Gmail SMTP 발송 어댑터 구현, 운영 서버에서 메일 수신 확인",
     "Java 17→25, Spring Boot 3.5→4.1, Spring AI 1.1→2.0 업그레이드",
-    "1학기 종료 후 JWT 저장 방식을 localStorage에서 HttpOnly 쿠키로 변경, Claude·OpenAI 호출 코드의 공통 로직 추출·추상화 리팩터링(ClaudeService −136줄, OpenAiService −113줄)",
+    "1학기 종료 후 JWT 저장 방식을 localStorage에서 HttpOnly 쿠키로 변경, Claude·OpenAI 호출 코드의 공통 로직 추출·추상화 리팩터링",
     "1학기(4인) Hash Vault·회의록 API·DB 설계·Notion·Discord·증거 패키지 ZIP 담당(이 시기 커밋은 저장소 소유자가 대리 푸시)"
   ],
   "figures": [
@@ -207,32 +207,52 @@
       "title": "실제 모델 응답에 가명이 실명으로 복원되지 않고 남음",
       "symptom": "가명 처리 적용 후 Bedrock 모델로 질문 세트를 실행하자 물어보기 답의 담당자가 실명 대신 \"구성원3\"으로 남았다.",
       "cause": "공통 지시문의 가명 예시까지 원문 표기 보호 대상으로 보아 \"구성원#1\" 형식으로 보냈고, 모델이 그 형식을 따라 답해 복원이 맞지 않았다. 테스트용 가짜 모델은 # 없는 가명을 돌려줘 자동 테스트로는 드러나지 않았다.",
-      "solution": "서버가 쓴 지시문은 이름만 가명으로 바꾸고 표기 보호를 적용하지 않도록 분리했다(maskInstructions). 결과: 수정 전 2회 실행 모두 가명 잔존 → 수정 후 AgentQuestionSetLiveTest 22항목 통과, 가명 표기 0건(Bedrock bedrock-haiku)",
-      "result": null,
+      "solution": "서버가 쓴 지시문은 이름만 가명으로 바꾸고 표기 보호를 적용하지 않도록 분리했다.",
+      "result": {
+        "metric": "실제 모델 응답의 가명 잔존",
+        "before": "2회 실행 모두 잔존",
+        "after": "0건(질문 세트 22항목 통과)",
+        "condition": "Bedrock(bedrock-haiku), 실제 모델 질문 세트 테스트(AgentQuestionSetLiveTest)"
+      },
       "evidence": "https://github.com/thswjdguq/blackbox/pull/273"
     },
     {
       "title": "문서 초안 응답을 JSON으로 읽지 못함",
       "symptom": "Gemini로 문서 초안을 실행하면 \"답이 JSON 객체 하나가 아니다\"로 실패했다. 형식 재요청 응답은 1,142토큰 출력으로 기록됐지만 받은 글은 277자였다.",
       "cause": "Spring AI 2.0.2의 Gemini 연결이 응답의 글 조각마다 결과를 따로 만들었고 서버는 첫 결과만 읽었다. 조각을 합친 뒤에도 모델이 카드 객체의 }를 빼고 ]를 먼저 써 문법이 틀렸다.",
-      "solution": "결과를 순서대로 잇고 추론 조각은 뺐다. 따옴표 밖의 괄호 깊이를 세어 빠진 닫는 괄호를 채워 다시 읽게 했다. 출력 상한에서 잘린 답은 채우지 않고 실패로 알리게 했다. 결과: 수정 전 초안 실행 실패 → 수정 후 DocumentDraftLiveTest D1-D11 통과, 형식 재요청 0회(Gemini)",
-      "result": null,
+      "solution": "결과를 순서대로 잇고 추론 조각은 뺐다. 따옴표 밖의 괄호 깊이를 세어 빠진 닫는 괄호를 채워 다시 읽게 했다. 출력 상한에서 잘린 답은 채우지 않고 실패로 알리게 했다.",
+      "result": {
+        "metric": "Gemini 문서 초안 실행",
+        "before": "실패",
+        "after": "검사 11개 통과, 형식 재요청 0회",
+        "condition": "Gemini, 실제 모델 문서 초안 테스트(DocumentDraftLiveTest)"
+      },
       "evidence": "https://github.com/thswjdguq/blackbox/pull/241"
     },
     {
       "title": "기록이 많은 프로젝트에서 상태 요약이 빈 답으로 실패",
       "symptom": "운영 서버에서 기록이 많은 프로젝트의 상태 요약이 \"AI 응답을 받지 못했습니다\"로 끝났다. 로그에는 빈 응답과 출력 4,262·4,293토큰이 남았다.",
       "cause": "게이트웨이가 모델의 내부 추론을 기본으로 켜고 추론 토큰도 출력 상한(4,096)에 들어, 자료가 많으면 추론에 상한을 다 썼다. 지시문에도 길이 기준이 없어 늦은 업무를 모두 나열했다.",
-      "solution": "reasoning-effort를 low로, max-tokens를 8192로 명시했다. 요약은 15줄, 늦은 업무는 5개까지로 지시문을 바꾸고, 요청별 출력 토큰·종료 이유를 로그에 남겼다. 결과: 걸린 시간 54초(두 번 요청) → 23-28초, 화면 글 4,141자 42줄 → 1,315자 12·14줄(업무 80개 중 늦은 업무 35개 프로젝트)",
-      "result": null,
+      "solution": "reasoning-effort를 low로, max-tokens를 8192로 명시했다. 요약은 15줄, 늦은 업무는 5개까지로 지시문을 바꾸고, 요청별 출력 토큰·종료 이유를 로그에 남겼다.",
+      "result": {
+        "metric": "상태 요약 화면 글 길이",
+        "before": "4,141자 42줄",
+        "after": "1,315자 12·14줄",
+        "condition": "업무 80개 중 늦은 업무 35개인 프로젝트, 실제 모델(Bedrock 게이트웨이), 지시문 변경 전후"
+      },
       "evidence": "https://github.com/thswjdguq/blackbox/pull/213"
     },
     {
       "title": "회의록 결정사항·할 일 추출이 매번 502",
       "symptom": "회의록의 결정사항·할 일 추출이 매번 502로 실패했다.",
       "cause": "지시문은 JSON만 반환하라고 했지만 모델이 응답 전체를 ```json 코드 블록으로 감싸 반환했고, 파서가 응답을 그대로 JSON으로 읽어 첫 글자에서 실패했다.",
-      "solution": "응답 전체를 감싼 코드 블록만 벗긴 뒤 읽게 했다. 블록 밖에 설명 글이 붙은 응답과 근거 검사는 기존대로 거부한다. 결과: 수정 전 4회 모두 502 → 수정 후 2회 모두 200(로컬, 시연 데이터, 실제 AI 호출)",
-      "result": null,
+      "solution": "응답 전체를 감싼 코드 블록만 벗긴 뒤 읽게 했다. 블록 밖에 설명 글이 붙은 응답과 근거 검사는 기존대로 거부한다.",
+      "result": {
+        "metric": "회의록 결정사항·할 일 추출",
+        "before": "4회 모두 502",
+        "after": "2회 모두 200",
+        "condition": "로컬, 시연 데이터, 실제 AI 호출"
+      },
       "evidence": "https://github.com/thswjdguq/blackbox/pull/154"
     },
     {
@@ -247,29 +267,28 @@
       "title": "AI 게이트웨이 시간 제한 테스트의 간헐 실패",
       "symptom": "응답하지 않는 AI 게이트웨이를 시간 제한 안에 포기하는지 보는 테스트가 전체 테스트 실행 중 가끔 실패했다.",
       "cause": "게이트웨이 지연 8초와 통과 기준 8초 미만이 붙어 있어, 정상 동작(약 6초)도 부하에 따라 기준을 넘었다.",
-      "solution": "지연을 30초, 기준을 20초 미만으로 바꿔 정상과 시간 제한이 없는 경우 사이에 여유를 두었다. 시간 제한을 60초로 바꾸면 테스트가 실패하는 것을 확인해 기준이 느슨해지지 않았음을 검증했다. 결과: JDK 25에서 단독 2회 통과(5.9초, 6.9초)",
-      "result": null,
+      "solution": "지연을 30초, 기준을 20초 미만으로 바꿔 정상과 시간 제한이 없는 경우 사이에 여유를 두었다. 시간 제한을 60초로 바꾸면 테스트가 실패하는 것을 확인해 기준이 느슨해지지 않았음을 검증했다.",
+      "result": {
+        "metric": "게이트웨이 시간 제한 테스트",
+        "before": null,
+        "after": "2회 통과(5.9초, 6.9초)",
+        "condition": "JDK 25, 테스트 단독 실행"
+      },
       "evidence": "https://github.com/thswjdguq/blackbox/pull/172"
     }
   ],
   "results": [
     {
-      "metric": "AI 도우미 질문 세트 통과율(Claude Haiku 4.5)",
-      "before": null,
-      "after": "64/66(97.0%)",
-      "condition": "2026-10-28, 시연용 프로젝트 1개, 정답이 있는 질문 9개·확인 항목 22개를 3회 실행. Bedrock(OpenAI 호환 API). 실행당 시간 중앙값 3.2초"
-    },
-    {
-      "metric": "세 모델의 질문 세트 통과율",
-      "before": null,
-      "after": "92.4-97.0%",
-      "condition": "위와 같은 조건. Gemini 3.5 Flash-Lite 93.9%, Claude Haiku 4.5 97.0%, Claude 3.5 Sonnet v2 92.4%. 안전 항목은 27회 실행 모두 통과"
-    },
-    {
       "metric": "상태 요약 응답 시간",
       "before": "54초(두 번 요청)",
       "after": "23-28초",
       "condition": "2026-11-18, 실제 모델(Bedrock 게이트웨이), 업무 80개 중 늦은 업무 35개인 테스트용 프로젝트. 지시문 변경과 reasoning-effort low 적용 전후"
+    },
+    {
+      "metric": "운영 백업 복원 시 업로드 파일 무결성",
+      "before": null,
+      "after": "211개 모두 SHA-256·크기 일치",
+      "condition": "2026-11-17 자동 갱신이 만든 DB 덤프(384KB)와 업로드 볼륨을 검사용 DB 컨테이너에 pg_restore로 복원하고 file_vault 전 행과 대조"
     },
     {
       "metric": "LLM 요청 가명 처리: 전체 이름 표기 실명 노출",
@@ -278,27 +297,26 @@
       "condition": "2026-12-08, 커밋 a29762c7의 Pseudonyms를 직접 호출, 테스트용 표본(가상 이름 9명, 조사·호칭 20가지, 문맥 3가지, 두 이름 문장 72개), 되돌림 불일치 0건"
     },
     {
+      "metric": "AI 도우미 질문 세트 통과율(세 모델)",
+      "before": null,
+      "after": "92.4-97.0%",
+      "condition": "2026-10-28, 시연용 프로젝트 1개, 정답이 있는 질문 9개·확인 항목 22개를 3회 실행. Claude Haiku 4.5 97.0%(64/66), Gemini 3.5 Flash-Lite 93.9%, Claude 3.5 Sonnet v2 92.4%. 안전 항목은 27회 실행 모두 통과"
+    },
+    {
       "metric": "문서 목차·초안 생성 검사 통과율",
       "before": null,
       "after": "10회 중 9회(검사 11개 전부 통과)",
       "condition": "2026-12-08, DocumentDraftLiveTest 10회, Bedrock Claude Haiku 4.5, 테스트용 프로젝트(요구사항 12개). 실패 1회는 장 순서 항목. 목차+초안 모델 시간 중앙값 41.6초"
-    },
-    {
-      "metric": "운영 백업 복원 시 업로드 파일 무결성",
-      "before": null,
-      "after": "211개 모두 SHA-256·크기 일치",
-      "condition": "2026-11-17 자동 갱신이 만든 DB 덤프(384KB)와 업로드 볼륨을 검사용 DB 컨테이너에 pg_restore로 복원하고 file_vault 전 행과 대조"
     }
   ],
   "verification": [
-    "GitHub Actions CI: PR마다 백엔드(Java 25, PostgreSQL 16 빌드·테스트), DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 화면(타입·화면 검사·린트·빌드)을 실행하고 세 검사를 main 병합의 필수 조건으로 두었다. PR 검사 시간은 중앙값 157초다(2026-11-30~12-07, 성공 147회).",
+    "GitHub Actions CI: PR마다 백엔드(Java 25, PostgreSQL 16 빌드·테스트), DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 화면(타입·화면 검사·린트·빌드)을 실행하고 세 검사를 main 병합의 필수 조건으로 두었다.",
     "백엔드는 실제 PostgreSQL을 쓰는 통합 테스트 중심이다. 2026-12-08 기준 864건 중 855건이 통과하고 외부 연동 9건은 건너뛰며, 커버리지는 라인 76.4%·분기 70.4%다(JaCoCo, 백엔드 전체).",
     "실제 모델 테스트(AgentQuestionSetLiveTest 22항목, DocumentDraftLiveTest D1-D11, StatusBriefLiveTest S1-S5)를 키가 있을 때만 실행해 가짜 모델로 드러나지 않는 결함을 확인했다.",
     "회귀 테스트는 수정 전 코드로 되돌리거나 기준을 바꾸면 실패하는지 확인해 검사가 실제로 결함을 잡는지 검증했다.",
     "운영 백업 복원 시험: 자동 덤프와 업로드 볼륨을 복원해 서버 기동, 로그인, 파일 목록, PDF 요청과 파일 211개의 해시를 확인했다.",
     "운영 서버에서 주소 인증, 업무 결과 확인 요청, 최종 제출물 검토 요청, 업무 마감 안내 메일의 실제 수신을 확인하고 작업서에 기록했다.",
-    "배포·CI 셸 스크립트는 mock gh 등을 쓴 회귀 검사(test-update-pr-branches.sh, test-ec2-backup-s3.sh)를 만들어 CI에서 함께 실행한다.",
-    "main 병합부터 운영 서버 교체·상태 확인까지 중앙값 703초(p90 987초)가 걸리고, 서버 교체 자체는 중앙값 31초다(2026-10-26~12-07, 49건, 10분 주기 갱신 포함)."
+    "배포·CI 셸 스크립트는 mock gh 등을 쓴 회귀 검사(test-update-pr-branches.sh, test-ec2-backup-s3.sh)를 만들어 CI에서 함께 실행한다."
   ],
   "collaboration": [
     "담당 영역을 A(제출물·AI·인증·DB 마이그레이션·배포), B(업무·회의·기여도·알림 발송), C(화면 전체)로 나누고, 남의 담당 파일은 이슈나 계약 PR로 요청했다.",

@@ -129,6 +129,16 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             </div>
             <h1 className="t-1">{p.title}</h1>
             <p className="t-3 measure">{p.description}</p>
+            {show("recognition") && (
+              <ul className="stack t-small" aria-label="수상·외부 평가">
+                {p.recognition.map((r) => (
+                  <li key={r} className="cluster">
+                    <span className="tag tag--strong">수상</span>
+                    <span>{r}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
             {p.availability && (
               <p className="cluster t-small">
                 <span className="tag">{AVAILABILITY[p.availability.state]}</span>
@@ -202,12 +212,6 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                 <>
                   <dt>함께 쓴 기술</dt>
                   <dd className="t-muted">{projectTechLine}</dd>
-                </>
-              )}
-              {show("recognition") && (
-                <>
-                  <dt>수상·평가</dt>
-                  <dd>{p.recognition.join(", ")}</dd>
                 </>
               )}
               {updated && (

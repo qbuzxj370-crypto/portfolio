@@ -115,9 +115,9 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);
     const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { detail: loaderData } }} />);
     expect(html).not.toMatch(dangerous);
-    // 켜고 끌 수 있는 섹션이 모두 그려졌는지 (수상·외부 평가는 개요의 한 줄)
+    // 켜고 끌 수 있는 섹션이 모두 그려졌는지 (수상·외부 평가는 제목 아래 목록)
     const titles = PROJECT_SECTIONS.filter((x) => x.key !== "recognition").map((x) => x.label);
-    for (const text of [...titles, "수상·평가", "함께 쓴 기술", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
+    for (const text of [...titles, "수상", "함께 쓴 기술", "&lt;script&gt;x&lt;/script&gt;", "&lt;b&gt;1&lt;/b&gt;"]) {
       expect(html).toContain(text);
     }
   });

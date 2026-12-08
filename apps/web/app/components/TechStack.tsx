@@ -85,14 +85,12 @@ export function TechStack({ techStack, projects, icons }: Props) {
           {groupLabel} · {flat.indexOf(selected) + 1} / {flat.length}
         </p>
         <h3 className="t-2">{selected.label}</h3>
-        {selected.summary.length > 0 ? (
+        {selected.summary.length > 0 && (
           <ul className="bullets t-body">
             {selected.summary.map((text) => (
               <li key={text}>{text}</li>
             ))}
           </ul>
-        ) : (
-          <p className="t-small t-muted">아직 정리한 내용이 없습니다.</p>
         )}
         <div className="stack tech-detail__projects">
           <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>

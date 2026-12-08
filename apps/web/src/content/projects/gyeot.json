@@ -33,7 +33,7 @@
   ],
   "availability": {
     "state": "archived",
-    "note": "공개 서버에 배포하지 않았다. 개발과 시연 모두 로컬 실행 기준이며, 동작은 시연 영상으로 확인할 수 있다."
+    "note": "공개 서버에 배포하지 않았다. 개발과 시연 모두 로컬 실행 기준이다."
   },
   "problems": [
     {
@@ -213,15 +213,20 @@
       "title": "Gemini 인식이 400 invalid argument로 전부 실패",
       "symptom": "사진 인식 요청이 모두 실패해 unknown 폴백만 반환됐다. Spring AI가 원본 오류 본문을 뭉개 로그에는 400 invalid argument만 남았다.",
       "cause": "gemini-flash-latest 별칭이 Gemini 3.x 계열로 이동했고, 3.x는 thinkingBudget 0(thinking 끄기)을 거부한다. 코드는 그대로인데 외부 모델이 바뀌었다.",
-      "solution": "검증된 스파이크 요청과 다른 부분(MIME, 구조화 출력, 옵션)을 하나씩 제거해 thinkingBudget으로 원인을 좁히고 1로 바꿨다. 이후 같은 설정으로 골드셋 20장을 재측정했다. 결과: 재측정에서 안전 필터 차단 0/20, 분류 일치 14/16, 응답 p95 4.3초로 합격선을 모두 통과했다.",
-      "result": null,
+      "solution": "검증된 스파이크 요청과 다른 부분(MIME, 구조화 출력, 옵션)을 하나씩 제거해 thinkingBudget으로 원인을 좁히고 1로 바꿨다. 이후 같은 설정으로 골드셋 20장을 재측정했다.",
+      "result": {
+        "metric": "골드셋 재측정",
+        "before": null,
+        "after": "합격선 모두 통과",
+        "condition": "골드셋 20장, 안전 필터 차단 0/20, 분류 일치 14/16, 응답 p95 4.3초"
+      },
       "evidence": "https://github.com/soldesk7/gyeot/commit/b3b3a16"
     },
     {
       "title": "응급실 조회 결과가 시간대에 따라 줄어들다 18시 이후 0건",
       "symptom": "같은 좌표인데 15시에는 60건, 17시 56분에는 12.7km 밖 4건, 18시 5분에는 0건이 반환됐다.",
       "cause": "좌표 기반 오퍼레이션(getEgytLcinfoInqire)이 기관 진료시간으로 결과를 걸렀다. 활용가이드에는 이 조건이 적혀 있지 않았다.",
-      "solution": "시간 필터가 없는 전국 목록 오퍼레이션으로 바꾸고 하버사인 거리 계산·정렬, 좌표 결측 제외, 실측 기반 타임아웃(10초)을 넣었다. 공공데이터포털에 오류를 신고했다. 결과: 제공기관이 조회 조건을 수정했고, 수정 후 마감한 기관과 24시간 기관이 함께 나오는 것을 실측으로 확인했다.",
+      "solution": "시간 필터가 없는 전국 목록 오퍼레이션으로 바꾸고 하버사인 거리 계산·정렬, 좌표 결측 제외, 실측 기반 타임아웃(10초)을 넣었다. 공공데이터포털에 오류를 신고했고 제공기관이 조회 조건을 수정했다. 수정 후 마감한 기관과 24시간 기관이 함께 나오는 것을 실측으로 확인했다.",
       "result": null,
       "evidence": "https://github.com/soldesk7/gyeot/pull/29"
     },
@@ -229,8 +234,13 @@
       "title": "Gemini 호출 타임아웃을 걸어도 응답이 상한을 넘김",
       "symptom": "타임아웃을 1ms로 낮춰 실패를 재현했는데도 응답에 24.8초가 걸렸고 오류 로그가 여러 번 찍혔다.",
       "cause": "google-genai SDK 기본값이 5회 재시도이고 시도 사이에 블로킹 대기한다. 이 대기는 OkHttp callTimeout이 덮지 못한다.",
-      "solution": "SDK 클라이언트 빈을 직접 등록해 재시도를 끄고, 3.6KB 사진의 정상 인식이 8.15초에 잘리던 8초 상한을 20초로 조정했다. 결과: 같은 1ms 재현 조건에서 응답이 0.35초로 줄고 오류 로그가 한 번만 출력됐다.",
-      "result": null,
+      "solution": "SDK 클라이언트 빈을 직접 등록해 재시도를 끄고, 3.6KB 사진의 정상 인식이 8.15초에 잘리던 8초 상한을 20초로 조정했다.",
+      "result": {
+        "metric": "1ms 강제 타임아웃 시 응답 시간",
+        "before": "24.8초",
+        "after": "0.35초",
+        "condition": "로컬 BFF, 같은 재현 조건. 오류 로그도 여러 번에서 한 번으로 줄었다"
+      },
       "evidence": "https://github.com/soldesk7/gyeot/commit/4211773"
     },
     {
@@ -276,12 +286,6 @@
       "before": null,
       "after": "14/16 = 88%",
       "condition": "골드셋 20장(화상 11·출혈 3·의식저하 2·대조군 4) 중 부상 16장, gemini-flash-latest(3.x)·thinkingBudget 1, spike/vision_spike.py, 2026-07-23. 합격선 70%."
-    },
-    {
-      "metric": "사진 인식 응답 시간 p95(G1)",
-      "before": "18.7초",
-      "after": "4.3초",
-      "condition": "2026-07 스파이크 스크립트로 Gemini를 직접 호출한 값이다. 같은 골드셋 20장, spike/vision_spike.py. 이전은 별칭 이동 전 모델(2026-07-21), 이후는 3.x 모델·thinkingBudget 1(2026-07-23). 모델 교체에 따른 변화다."
     },
     {
       "metric": "대조군 오탐(부상 아닌 사진을 응급으로 판정)",

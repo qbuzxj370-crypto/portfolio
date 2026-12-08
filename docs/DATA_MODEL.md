@@ -319,7 +319,7 @@ team
 - `verification`: 테스트 종류, CI, 측정 방법처럼 "어떻게 확인했나"
 - `collaboration`: 브랜치 전략, 코드 리뷰, 일정 관리 방식. 팀 프로젝트에서 쓴다
 - `aiUsage`: 도구(`tool`), 쓴 곳(`usage`), 결과를 어떻게 검증했는지(`verification`)
-- `recognition`: 수상·외부 평가. 실제로 있는 사실만 쓴다. 상세 개요의 한 줄로 보인다
+- `recognition`: 수상·외부 평가. 실제로 있는 사실만 쓴다. 상세 제목 아래에 보이고 목록 카드에 "수상" 표시가 붙는다
 
 #### availability
 
