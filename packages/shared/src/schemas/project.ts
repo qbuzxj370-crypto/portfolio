@@ -132,7 +132,10 @@ const projectObject = z
   .object({
     id: idSchema,
     title: textSchema,
-    description: textSchema,
+    /** 한 줄 소개: 무엇인지 명사구로. 카드·상세 제목 아래·공유 미리보기에 쓴다 */
+    description: textSchema.max(40),
+    /** 상세 소개: 어떻게 동작하는지 2~3문장. 동기는 problems가 맡는다. 상세 개요의 첫 줄 */
+    overview: textSchema.max(300).nullable(),
     period: periodSchema,
     type: z.enum(["personal", "team"]),
     teamSize: z.number().int().min(2).nullable(),

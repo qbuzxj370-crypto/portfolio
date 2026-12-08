@@ -124,7 +124,14 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
     expect(projectSchema.safeParse({ ...base, results: [{ ...result, condition: "" }] }).success).toBe(false);
   });
 
-  it("기술적 의사결정는 이유가 필수", () => {
+  it("한 줄 소개는 40자, 상세 소개는 300자까지 (상세 소개는 비워도 된다)", () => {
+    const base = projectData(fixtureContent(), 0);
+    expect(projectSchema.safeParse({ ...base, description: "가".repeat(40), overview: "나".repeat(300) }).success).toBe(true);
+    expect(projectSchema.safeParse({ ...base, description: "가".repeat(41) }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...base, overview: "나".repeat(301) }).success).toBe(false);
+  });
+
+  it("기술적 의사결정은 이유가 필수", () => {
     const base = projectData(fixtureContent(), 0);
     const decision = { choice: "PostgreSQL", alternatives: ["MongoDB"], reason: "관계형 조회가 많다", evidence: null };
     expect(projectSchema.safeParse({ ...base, decisions: [decision] }).success).toBe(true);

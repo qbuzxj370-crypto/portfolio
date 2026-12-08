@@ -47,6 +47,7 @@ export const project = (id: string, order: number, extra: Record<string, unknown
   id,
   title: `Project ${id}`,
   description: "설명",
+  overview: null,
   period: { start: "2026-01", end: null },
   type: "personal",
   teamSize: null,

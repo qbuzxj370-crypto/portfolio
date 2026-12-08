@@ -6,6 +6,7 @@ export function fixtureContent(): RawContent {
     id,
     title: `Project ${id}`,
     description: "설명",
+    overview: null,
     period: { start: "2026-01", end: null },
     type: "personal",
     teamSize: null,

@@ -16,7 +16,8 @@ const evil = PAYLOADS.join(" ");
 const project: Project = projectSchema.parse({
   id: "evil",
   title: evil,
-  description: evil,
+  description: PAYLOADS[1],
+  overview: evil,
   period: { start: "2026-01", end: null },
   type: "team",
   teamSize: 3,
