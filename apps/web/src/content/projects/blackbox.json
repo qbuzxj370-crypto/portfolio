@@ -60,19 +60,19 @@
     {
       "title": "최종본 확정 흐름",
       "description": "검토 회차마다 파일 버전 하나를 고정하고, 업로더는 자기 파일을 승인할 수 없다. 확정 순간 서버가 필수 요구사항 충족, 최신 회차 승인, 미해결 피드백 0건을 다시 확인한다. 확정 취소와 제출 기록을 지원한다.",
-      "image": null,
+      "image": "/images/projects/blackbox-eb58c7.png",
       "evidence": "https://github.com/thswjdguq/blackbox/pull/48"
     },
     {
       "title": "AI 도우미 실행과 제안 카드",
       "description": "Spring AI의 Tool Calling으로 모델이 읽기 도구 7개 중 필요한 기록만 조회한다. 결과는 제안 카드로 저장되고 사람이 채택해야 업무·요구사항에 반영된다. 실행마다 120초, 도구 호출 12회 상한을 둔다.",
-      "image": null,
+      "image": "/images/projects/blackbox-2cd3b9.png",
       "evidence": "https://github.com/thswjdguq/blackbox/pull/98"
     },
     {
       "title": "과제 안내문 기반 계획과 요구사항 찾기",
       "description": "과제 안내문을 저장하고 제출물에 연결한다. AI 도우미가 안내문에서 제출물·기한·요구사항을 뽑아 계획 카드로 제안하고, 빠졌거나 모호한 요구사항을 근거와 함께 찾는다. 서버가 확인할 수 없는 근거는 카드에서 뺀다.",
-      "image": null,
+      "image": "/images/projects/blackbox-38328d.png",
       "evidence": "https://github.com/thswjdguq/blackbox/pull/162"
     },
     {
@@ -118,7 +118,38 @@
     "1학기 종료 후 JWT 저장을 localStorage에서 HttpOnly 쿠키로 옮기고, Claude·OpenAI 호출 코드의 공통 로직을 추출했다(ClaudeService −136줄, OpenAiService −113줄).",
     "1학기(4인)에는 Hash Vault, 회의록 API, DB 설계, Notion, Discord, 증거 패키지 ZIP을 맡았다(팀 문서 기준). 이 시기의 커밋은 저장소 관리자가 대신 올렸다."
   ],
-  "figures": [],
+  "figures": [
+    {
+      "title": "시스템 아키텍처",
+      "description": "nginx, Next.js 화면, Spring Boot 서버의 컴포넌트와 Amazon Bedrock·Google Calendar API·Gmail SMTP·PostgreSQL 연결을 그린 UML 컴포넌트 다이어그램이다.",
+      "image": "/images/projects/blackbox-34528a.png"
+    },
+    {
+      "title": "배포 아키텍처",
+      "description": "EC2 한 대의 Docker Compose 컨테이너 4개와 10분마다 도는 갱신·백업 스크립트, GitHub Actions·GHCR와 외부 서비스 연결을 그린 UML 배포 다이어그램이다.",
+      "image": "/images/projects/blackbox-13c6dc.png"
+    },
+    {
+      "title": "자동 배포 절차",
+      "description": "PR 작성부터 CI 검사, 병합, 이미지 빌드, 서버의 DB 백업과 컨테이너 교체, 실패 시 이전 이미지로 되돌리기까지의 UML 활동 다이어그램이다.",
+      "image": "/images/projects/blackbox-737ada.png"
+    },
+    {
+      "title": "전체 ERD",
+      "description": "사용자·프로젝트를 중심으로 제출물·검토 회차, 업무·파일, 회의, AI 실행·제안, 알림·메일 테이블의 관계를 IE 표기로 그렸다.",
+      "image": "/images/projects/blackbox-e35368.webp"
+    },
+    {
+      "title": "AI 도우미 유즈케이스",
+      "description": "상태 살펴보기, 과제 안내문으로 계획 만들기, 요구사항 찾기, 문서 목차·초안 쓰기, 제안 채택·거절 등 유즈케이스 8개를 그렸다.",
+      "image": "/images/projects/blackbox-81d746.png"
+    },
+    {
+      "title": "AI 도우미 실행 흐름",
+      "description": "권한·한도 확인, 읽기 도구 호출 반복(최대 12회), 응답 검사, 제안 카드 저장과 SSE 전달, 채택 시 기록 생성까지의 UML 활동 다이어그램이다.",
+      "image": "/images/projects/blackbox-af030f.png"
+    }
+  ],
   "decisions": [
     {
       "choice": "모델 호출을 Spring AI(ChatClient)로 감싸 공급자를 설정으로 교체",
@@ -318,7 +349,7 @@
     "video": null,
     "extra": []
   },
-  "image": null,
+  "image": "/images/projects/blackbox-deb4ff.png",
   "diagram": null,
   "featured": false,
   "order": 2
