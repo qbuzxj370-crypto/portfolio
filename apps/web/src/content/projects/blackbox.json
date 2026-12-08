@@ -116,7 +116,7 @@
     "PR별 백엔드 빌드·테스트, DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 프론트엔드 린트·빌드를 실행하는 CI와 열린 PR 브랜치 자동 동기화 구성",
     "이메일 주소 인증과 Gmail SMTP 발송 어댑터 구현, 운영 서버에서 메일 수신 확인",
     "Java 17→25, Spring Boot 3.5→4.1, Spring AI 1.1→2.0 업그레이드",
-    "1학기 종료 후 JWT 저장 방식을 localStorage에서 HttpOnly 쿠키로 변경, Claude·OpenAI 호출 코드의 공통 로직 추출·추상화 리팩터링(ClaudeService −136줄, OpenAiService −113줄)",
+    "1학기 종료 후 JWT 저장 방식을 localStorage에서 HttpOnly 쿠키로 변경, Claude·OpenAI 호출 코드의 공통 로직 추출·추상화 리팩터링",
     "1학기(4인) Hash Vault·회의록 API·DB 설계·Notion·Discord·증거 패키지 ZIP 담당(이 시기 커밋은 저장소 소유자가 대리 푸시)"
   ],
   "figures": [
@@ -279,22 +279,16 @@
   ],
   "results": [
     {
-      "metric": "AI 도우미 질문 세트 통과율(Claude Haiku 4.5)",
-      "before": null,
-      "after": "64/66(97.0%)",
-      "condition": "2026-10-28, 시연용 프로젝트 1개, 정답이 있는 질문 9개·확인 항목 22개를 3회 실행. Bedrock(OpenAI 호환 API). 실행당 시간 중앙값 3.2초"
-    },
-    {
-      "metric": "세 모델의 질문 세트 통과율",
-      "before": null,
-      "after": "92.4-97.0%",
-      "condition": "위와 같은 조건. Gemini 3.5 Flash-Lite 93.9%, Claude Haiku 4.5 97.0%, Claude 3.5 Sonnet v2 92.4%. 안전 항목은 27회 실행 모두 통과"
-    },
-    {
       "metric": "상태 요약 응답 시간",
       "before": "54초(두 번 요청)",
       "after": "23-28초",
       "condition": "2026-11-18, 실제 모델(Bedrock 게이트웨이), 업무 80개 중 늦은 업무 35개인 테스트용 프로젝트. 지시문 변경과 reasoning-effort low 적용 전후"
+    },
+    {
+      "metric": "운영 백업 복원 시 업로드 파일 무결성",
+      "before": null,
+      "after": "211개 모두 SHA-256·크기 일치",
+      "condition": "2026-11-17 자동 갱신이 만든 DB 덤프(384KB)와 업로드 볼륨을 검사용 DB 컨테이너에 pg_restore로 복원하고 file_vault 전 행과 대조"
     },
     {
       "metric": "LLM 요청 가명 처리: 전체 이름 표기 실명 노출",
@@ -303,27 +297,26 @@
       "condition": "2026-12-08, 커밋 a29762c7의 Pseudonyms를 직접 호출, 테스트용 표본(가상 이름 9명, 조사·호칭 20가지, 문맥 3가지, 두 이름 문장 72개), 되돌림 불일치 0건"
     },
     {
+      "metric": "AI 도우미 질문 세트 통과율(세 모델)",
+      "before": null,
+      "after": "92.4-97.0%",
+      "condition": "2026-10-28, 시연용 프로젝트 1개, 정답이 있는 질문 9개·확인 항목 22개를 3회 실행. Claude Haiku 4.5 97.0%(64/66), Gemini 3.5 Flash-Lite 93.9%, Claude 3.5 Sonnet v2 92.4%. 안전 항목은 27회 실행 모두 통과"
+    },
+    {
       "metric": "문서 목차·초안 생성 검사 통과율",
       "before": null,
       "after": "10회 중 9회(검사 11개 전부 통과)",
       "condition": "2026-12-08, DocumentDraftLiveTest 10회, Bedrock Claude Haiku 4.5, 테스트용 프로젝트(요구사항 12개). 실패 1회는 장 순서 항목. 목차+초안 모델 시간 중앙값 41.6초"
-    },
-    {
-      "metric": "운영 백업 복원 시 업로드 파일 무결성",
-      "before": null,
-      "after": "211개 모두 SHA-256·크기 일치",
-      "condition": "2026-11-17 자동 갱신이 만든 DB 덤프(384KB)와 업로드 볼륨을 검사용 DB 컨테이너에 pg_restore로 복원하고 file_vault 전 행과 대조"
     }
   ],
   "verification": [
-    "GitHub Actions CI: PR마다 백엔드(Java 25, PostgreSQL 16 빌드·테스트), DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 화면(타입·화면 검사·린트·빌드)을 실행하고 세 검사를 main 병합의 필수 조건으로 두었다. PR 검사 시간은 중앙값 157초다(2026-11-30~12-07, 성공 147회).",
+    "GitHub Actions CI: PR마다 백엔드(Java 25, PostgreSQL 16 빌드·테스트), DB 마이그레이션(빈 DB 생성과 기존 데이터 업그레이드), 화면(타입·화면 검사·린트·빌드)을 실행하고 세 검사를 main 병합의 필수 조건으로 두었다.",
     "백엔드는 실제 PostgreSQL을 쓰는 통합 테스트 중심이다. 2026-12-08 기준 864건 중 855건이 통과하고 외부 연동 9건은 건너뛰며, 커버리지는 라인 76.4%·분기 70.4%다(JaCoCo, 백엔드 전체).",
     "실제 모델 테스트(AgentQuestionSetLiveTest 22항목, DocumentDraftLiveTest D1-D11, StatusBriefLiveTest S1-S5)를 키가 있을 때만 실행해 가짜 모델로 드러나지 않는 결함을 확인했다.",
     "회귀 테스트는 수정 전 코드로 되돌리거나 기준을 바꾸면 실패하는지 확인해 검사가 실제로 결함을 잡는지 검증했다.",
     "운영 백업 복원 시험: 자동 덤프와 업로드 볼륨을 복원해 서버 기동, 로그인, 파일 목록, PDF 요청과 파일 211개의 해시를 확인했다.",
     "운영 서버에서 주소 인증, 업무 결과 확인 요청, 최종 제출물 검토 요청, 업무 마감 안내 메일의 실제 수신을 확인하고 작업서에 기록했다.",
-    "배포·CI 셸 스크립트는 mock gh 등을 쓴 회귀 검사(test-update-pr-branches.sh, test-ec2-backup-s3.sh)를 만들어 CI에서 함께 실행한다.",
-    "main 병합부터 운영 서버 교체·상태 확인까지 중앙값 703초(p90 987초)가 걸리고, 서버 교체 자체는 중앙값 31초다(2026-10-26~12-07, 49건, 10분 주기 갱신 포함)."
+    "배포·CI 셸 스크립트는 mock gh 등을 쓴 회귀 검사(test-update-pr-branches.sh, test-ec2-backup-s3.sh)를 만들어 CI에서 함께 실행한다."
   ],
   "collaboration": [
     "담당 영역을 A(제출물·AI·인증·DB 마이그레이션·배포), B(업무·회의·기여도·알림 발송), C(화면 전체)로 나누고, 남의 담당 파일은 이슈나 계약 PR로 요청했다.",
