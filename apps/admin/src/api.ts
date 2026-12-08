@@ -73,6 +73,8 @@ export const translate = (message: string) => MESSAGES[message] ?? message;
 
 let csrf: string | null = null;
 let head: string | null = null;
+/** 마지막으로 성공한 쓰기의 커밋. 공개 사이트 반영 확인의 기준이다 */
+let saved: string | null = null;
 
 async function request<T>(method: string, path: string, body?: BodyInit): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -87,10 +89,29 @@ async function request<T>(method: string, path: string, body?: BodyInit): Promis
     const error = (await res.json().catch(() => null)) as { error?: { code: string; message: string; details: unknown } } | null;
     throw new ApiFailure(res.status, error?.error?.code ?? "UNKNOWN", error?.error?.message ?? res.statusText, error?.error?.details ?? null);
   }
+  if (method !== "GET") saved = head?.replaceAll('"', "") ?? saved;
   return (res.status === 204 ? null : ((await res.json()) as { data: T }).data) as T;
 }
 
 const json = (value: unknown) => JSON.stringify(value);
+
+export const lastSavedCommit = () => saved;
+
+/** 공개 사이트. 관리자 CSP의 connect-src에도 같은 출처가 있다 (security-headers.ts) */
+export const SITE_URL = "https://qbuzxj370-crypto.github.io/portfolio/";
+
+/**
+ * 공개 사이트에 배포된 커밋 (DD-020 version.json). Pages CDN 캐시(max-age=600)는 쿼리로 피한다.
+ * 요청 헤더를 붙이면 CORS 사전 요청이 생겨 Pages가 거절하므로 cache 옵션만 쓴다. 실패는 null
+ */
+export async function deployedCommit(): Promise<string | null> {
+  try {
+    const res = await fetch(`${SITE_URL}version.json?t=${Date.now()}`, { cache: "no-store" });
+    return res.ok ? (((await res.json()) as { commit?: string }).commit ?? null) : null;
+  } catch {
+    return null;
+  }
+}
 
 export async function fetchMe(): Promise<Me> {
   const me = await request<Me>("GET", "/auth/me");
