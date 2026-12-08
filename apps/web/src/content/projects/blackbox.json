@@ -351,6 +351,6 @@
   },
   "image": "/images/projects/blackbox-deb4ff.png",
   "diagram": null,
-  "featured": false,
+  "featured": true,
   "order": 1
 }
