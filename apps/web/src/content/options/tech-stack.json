@@ -54,8 +54,8 @@
       "icon": "fastapi",
       "group": "backend",
       "summary": [
-        "6개 노드 상태 기계로 워크플로를 구현했습니다.",
-        "SSE 기반 스트리밍 API를 구현했습니다."
+        "6개 노드 상태 기계(FSM) 기반 워크플로 구현",
+        "SSE 기반 스트리밍 API 구현"
       ]
     },
     {
@@ -70,7 +70,7 @@
     {
       "id": "rag",
       "label": "RAG",
-      "active": true,
+      "active": false,
       "order": 4,
       "icon": null,
       "group": "ai",

@@ -52,7 +52,7 @@
       "id": "experience",
       "type": "timeline",
       "title": "경험",
-      "visible": true,
+      "visible": false,
       "items": [
         {
           "title": "Computer Science",
