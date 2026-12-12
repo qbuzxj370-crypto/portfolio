@@ -75,7 +75,9 @@ export function loadContent(): SiteContent {
     profile,
     sections,
   });
-  cached = { ...content, icons: iconPaths(content), images: readImageManifest() };
+  // 검증(ID·order·참조)은 숨긴 프로젝트까지 포함한 전체로 하고 화면에는 표시하는 것만 넘긴다
+  const shown = { ...content, projects: content.projects.filter((p) => p.visible) };
+  cached = { ...shown, icons: iconPaths(shown), images: readImageManifest() };
   return cached;
 }
 

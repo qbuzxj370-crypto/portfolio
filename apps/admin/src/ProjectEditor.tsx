@@ -31,6 +31,7 @@ const LABELS: Record<string, string> = {
   "links.extra": "기타 자료",
   image: "대표 이미지",
   diagram: "구조도",
+  visible: "표시",
   featured: "대표",
   "links.github": "GitHub 링크",
   "links.demo": "데모 링크",
@@ -224,6 +225,10 @@ export function ProjectEditor({ id }: { id: string | null }) {
             </Field>
           )}
         </div>
+        <label className="check">
+          <input type="checkbox" checked={draft.visible} onChange={(e) => set("visible", e.target.checked)} />
+          공개 사이트에 표시 (끄면 목록·상세 페이지에서 빠지고 내용은 남음)
+        </label>
         <label className="check">
           <input type="checkbox" checked={draft.featured} onChange={(e) => set("featured", e.target.checked)} />
           대표 프로젝트 (조건 없는 목록의 앞자리 최대 3개)

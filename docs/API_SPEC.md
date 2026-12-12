@@ -452,6 +452,7 @@ ETag: "repository-head-sha"
         },
         "image": "/images/projects/plotter.webp",
         "diagram": null,
+        "visible": true,
         "featured": true,
         "order": 1
       }
@@ -532,6 +533,7 @@ ETag: "repository-head-sha"
     },
     "image": null,
     "diagram": null,
+    "visible": true,
     "featured": false,
     "order": 1
   },

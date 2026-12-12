@@ -79,6 +79,7 @@ export function ProjectList() {
                 <span className="row__meta">
                   {project.id} · {formatPeriod(project.period)}
                   {project.featured && " · 대표"}
+                  {!project.visible && " · 숨김"}
                 </span>
               </span>
               <span className="cluster">

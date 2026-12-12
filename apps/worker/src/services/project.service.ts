@@ -35,6 +35,7 @@ const FIELD_ORDER: (keyof Project)[] = [
   "links",
   "image",
   "diagram",
+  "visible",
   "featured",
   "order",
 ];

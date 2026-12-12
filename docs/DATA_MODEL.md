@@ -177,6 +177,7 @@ apps/web/src/content/projects/{id}.json
       { "label": "스트리밍 API", "sub": "SSE", "emphasis": false }
     ]
   },
+  "visible": true,
   "featured": true,
   "order": 1
 }
@@ -219,6 +220,7 @@ apps/web/src/content/projects/{id}.json
 | links.extra | object[] | O | 그 밖의 자료 `{label, url}`. 발표자료·보고서·기술 글 등 0~6개 |
 | image | string \| null | O | 대표 이미지 공개 경로 |
 | diagram | object \| null | O | 이미지가 없을 때 카드에 그리는 구조도 |
+| visible | boolean | O | 공개 사이트 표시 여부 |
 | featured | boolean | O | 대표 프로젝트 여부 |
 | order | integer | O | 사용자 지정 정렬 순서 |
 
@@ -379,6 +381,12 @@ team
 
 - KPT 형식. `keep`(유지할 점), `problem`(아쉬운 점), `try`(다음에 해 볼 것)를 각 0~5개
 - 이미 시도해 해결한 일은 `troubleshooting`에 쓴다. 세 목록이 모두 비면 섹션을 숨긴다
+
+#### visible
+
+- 공개 사이트 표시 여부
+- `false`면 홈 프로젝트 목록·상세 페이지·다음 프로젝트 링크·기술 섹션의 사용 프로젝트에서 모두 빠진다. 상세 페이지도 생성하지 않는다
+- 내용을 지우지 않고 잠시 내릴 때 쓴다. ID·`order`·참조 검증은 숨긴 프로젝트까지 포함해 한다
 
 #### featured
 

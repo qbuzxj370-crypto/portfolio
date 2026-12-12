@@ -107,6 +107,7 @@ export interface Draft {
   extraLinks: LinkDraft[];
   image: string | null;
   nodes: NodeDraft[];
+  visible: boolean;
   featured: boolean;
 }
 
@@ -147,6 +148,7 @@ export const emptyDraft = (): Draft => ({
   extraLinks: [],
   image: null,
   nodes: [],
+  visible: true,
   featured: false,
 });
 
@@ -205,6 +207,7 @@ export function toDraft(project: Project): Draft {
     extraLinks: project.links.extra,
     image: project.image,
     nodes: (project.diagram?.nodes ?? []).map((n) => ({ label: n.label, sub: n.sub ?? "", emphasis: n.emphasis })),
+    visible: project.visible,
     featured: project.featured,
   };
 }
@@ -260,6 +263,7 @@ export function fromDraft(draft: Draft): ProjectCreate {
     },
     image: draft.image,
     diagram: nodes.length === 0 ? null : { nodes },
+    visible: draft.visible,
     featured: draft.featured,
   };
 }
