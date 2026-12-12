@@ -16,7 +16,7 @@ import {
 import { DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction, useDragSort } from "./ui";
 
 /**
- * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락)와 홈 섹션 목록 (DD-021).
+ * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락), 프로필 항목, 홈 섹션 목록 (DD-021).
  * 둘 다 파일 전체를 한 번에 저장한다. 섹션 순서는 화면 위치로 정한다.
  */
 export function Site() {
@@ -179,86 +179,100 @@ function SectionsEditor() {
     setOpen(section.id);
   };
 
+  const profileIndex = drafts.findIndex((d) => d.type === "profile");
+  const profile = drafts[profileIndex];
+
   return (
-    <section className="fieldset" aria-labelledby="sections-title">
-      <h2 className="fieldset__legend" id="sections-title">
-        홈 섹션
-      </h2>
-      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 손잡이(⠿)를 끌어 옮기거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮기세요.</p>
-      <ErrorSummary fields={fields} labels={labelOf} />
+    <>
+      {profile && (
+        <section className="fieldset" aria-labelledby="profile-items-title">
+          <h2 className="fieldset__legend" id="profile-items-title">
+            프로필
+          </h2>
+          <p className="field__hint">{`"${profile.title}" 섹션에 보이는 항목입니다. 홈 섹션과 같은 파일이라 아래의 저장 버튼으로 함께 저장합니다.`}</p>
+          <SectionContent draft={profile} onChange={(patch) => update(profileIndex, patch)} />
+        </section>
+      )}
+      <section className="fieldset" aria-labelledby="sections-title">
+        <h2 className="fieldset__legend" id="sections-title">
+          홈 섹션
+        </h2>
+        <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 손잡이(⠿)를 끌어 옮기거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮기세요.</p>
+        <ErrorSummary fields={fields} labels={labelOf} />
 
-      <ol className="rows">
-        {drafts.map((d, i) => (
-          <li key={d.saved ? d.id : `new-${i}`} className={drag.dragging === i ? "row is-dragging" : "row"} {...drag.target(i)}>
-            <DragHandle label={d.title || SECTION_TYPE_LABELS[d.type]} {...drag.source(i)} />
-            <span className="row__num">{String(i + 1).padStart(2, "0")}</span>
-            <span className="stack row__main">
-              <span className="cluster">
-                <span className="tag">{SECTION_TYPE_LABELS[d.type]}</span>
-                <input className="input" aria-label={`${SECTION_TYPE_LABELS[d.type]} 섹션 제목`} value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
-                <label className="check">
-                  <input type="checkbox" checked={d.visible} onChange={(e) => update(i, { visible: e.target.checked })} />
-                  표시
-                </label>
+        <ol className="rows">
+          {drafts.map((d, i) => (
+            <li key={d.saved ? d.id : `new-${i}`} className={drag.dragging === i ? "row is-dragging" : "row"} {...drag.target(i)}>
+              <DragHandle label={d.title || SECTION_TYPE_LABELS[d.type]} {...drag.source(i)} />
+              <span className="row__num">{String(i + 1).padStart(2, "0")}</span>
+              <span className="stack row__main">
+                <span className="cluster">
+                  <span className="tag">{SECTION_TYPE_LABELS[d.type]}</span>
+                  <input className="input" aria-label={`${SECTION_TYPE_LABELS[d.type]} 섹션 제목`} value={d.title} onChange={(e) => update(i, { title: e.target.value })} />
+                  <label className="check">
+                    <input type="checkbox" checked={d.visible} onChange={(e) => update(i, { visible: e.target.checked })} />
+                    표시
+                  </label>
+                </span>
+                <span className="cluster">
+                  <label className="field__hint" htmlFor={`section-id-${i}`}>
+                    주소 #
+                  </label>
+                  <input id={`section-id-${i}`} className="input" value={d.id} readOnly={d.saved} onChange={(e) => update(i, { id: e.target.value })} />
+                </span>
+                {open === d.id && <SectionContent draft={d} onChange={(patch) => update(i, patch)} />}
               </span>
               <span className="cluster">
-                <label className="field__hint" htmlFor={`section-id-${i}`}>
-                  주소 #
-                </label>
-                <input id={`section-id-${i}`} className="input" value={d.id} readOnly={d.saved} onChange={(e) => update(i, { id: e.target.value })} />
-              </span>
-              {open === d.id && <SectionContent draft={d} onChange={(patch) => update(i, patch)} />}
-            </span>
-            <span className="cluster">
-              <MoveButtons label={d.title || SECTION_TYPE_LABELS[d.type]} index={i} length={drafts.length} onMove={(by) => setDrafts(move(drafts, i, by))} />
-              {d.type !== "tech" && d.type !== "projects" && d.type !== "contact" && (
-                <button type="button" className="chip" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
-                  {open === d.id ? "내용 닫기" : "내용 편집"}
+                <MoveButtons label={d.title || SECTION_TYPE_LABELS[d.type]} index={i} length={drafts.length} onMove={(by) => setDrafts(move(drafts, i, by))} />
+                {d.type !== "tech" && d.type !== "projects" && d.type !== "contact" && d.type !== "profile" && (
+                  <button type="button" className="chip" aria-expanded={open === d.id} onClick={() => setOpen(open === d.id ? null : d.id)}>
+                    {open === d.id ? "내용 닫기" : "내용 편집"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  className="chip"
+                  onClick={() => {
+                    if (window.confirm(`"${d.title}" 섹션을 목록에서 뺄까요? 저장해야 반영됩니다.`)) setDrafts(drafts.filter((_, j) => j !== i));
+                  }}
+                >
+                  빼기
                 </button>
-              )}
-              <button
-                type="button"
-                className="chip"
-                onClick={() => {
-                  if (window.confirm(`"${d.title}" 섹션을 목록에서 뺄까요? 저장해야 반영됩니다.`)) setDrafts(drafts.filter((_, j) => j !== i));
-                }}
-              >
-                빼기
+              </span>
+            </li>
+          ))}
+        </ol>
+
+        <div className="stack">
+          <span className="field__label">섹션 추가</span>
+          <div className="cluster">
+            {REPEATABLE_SECTION_TYPES.map((type) => (
+              <button key={type} type="button" className="chip" onClick={() => add(type)}>
+                {SECTION_TYPE_LABELS[type]}
               </button>
-            </span>
-          </li>
-        ))}
-      </ol>
-
-      <div className="stack">
-        <span className="field__label">섹션 추가</span>
-        <div className="cluster">
-          {REPEATABLE_SECTION_TYPES.map((type) => (
-            <button key={type} type="button" className="chip" onClick={() => add(type)}>
-              {SECTION_TYPE_LABELS[type]}
-            </button>
-          ))}
-          {SINGLE_SECTION_TYPES.filter((type) => !present.has(type)).map((type) => (
-            <button key={type} type="button" className="chip" onClick={() => add(type)}>
-              {SECTION_TYPE_LABELS[type]}
-            </button>
-          ))}
+            ))}
+            {SINGLE_SECTION_TYPES.filter((type) => !present.has(type)).map((type) => (
+              <button key={type} type="button" className="chip" onClick={() => add(type)}>
+                {SECTION_TYPE_LABELS[type]}
+              </button>
+            ))}
+          </div>
+          <span className="field__hint">프로필·기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 프로필 항목은 위의 프로필에서 고치고 기술·프로젝트·연락의 내용은 옵션·프로젝트·내 정보에서 옵니다.</span>
         </div>
-        <span className="field__hint">프로필·기술·프로젝트·연락은 하나씩만 둘 수 있습니다. 기술·프로젝트·연락의 내용은 옵션·프로젝트·내 정보에서 옵니다.</span>
-      </div>
 
-      <div className="savebar cluster">
-        <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
-          홈 섹션 저장
-        </button>
-        {dirty && (
-          <button type="button" className="btn" disabled={action.busy} onClick={load}>
-            되돌리기
+        <div className="savebar cluster">
+          <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
+            홈 섹션 저장
           </button>
-        )}
-      </div>
-      <Status action={action} conflict={<Reload onClick={() => { action.reset(); load(); }} />} />
-    </section>
+          {dirty && (
+            <button type="button" className="btn" disabled={action.busy} onClick={load}>
+              되돌리기
+            </button>
+          )}
+        </div>
+        <Status action={action} conflict={<Reload onClick={() => { action.reset(); load(); }} />} />
+      </section>
+    </>
   );
 }
 
