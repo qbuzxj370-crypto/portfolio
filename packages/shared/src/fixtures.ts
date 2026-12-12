@@ -31,6 +31,7 @@ export function fixtureContent(): RawContent {
     links: { notion: null, github: null, demo: null, video: null, extra: [] },
     image: null,
     diagram: null,
+    visible: true,
     featured: false,
     order,
     ...extra,

@@ -57,6 +57,7 @@ const project: Project = projectSchema.parse({
   },
   image: null,
   diagram: { nodes: [{ label: "<script>", sub: "<img src=x>", emphasis: true }, { label: "b", sub: null, emphasis: false }] },
+  visible: true,
   featured: true,
   order: 1,
 });

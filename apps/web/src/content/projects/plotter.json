@@ -72,6 +72,7 @@
       }
     ]
   },
+  "visible": false,
   "featured": false,
   "order": 4
 }

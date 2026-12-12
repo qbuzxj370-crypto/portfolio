@@ -348,6 +348,7 @@
   },
   "image": null,
   "diagram": null,
+  "visible": true,
   "featured": false,
   "order": 2
 }

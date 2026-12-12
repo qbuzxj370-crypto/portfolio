@@ -72,6 +72,7 @@ export const project = (id: string, order: number, extra: Record<string, unknown
   links: { notion: null, github: null, demo: null, video: null, extra: [] },
   image: null,
   diagram: null,
+  visible: true,
   featured: false,
   order,
   ...extra,
