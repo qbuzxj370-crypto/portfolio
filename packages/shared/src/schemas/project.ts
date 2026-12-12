@@ -172,6 +172,8 @@ const projectObject = z
       .strict(),
     image: imagePathSchema.nullable(),
     diagram: diagramSchema.nullable(),
+    /** 공개 사이트 표시 여부. false면 목록·상세 페이지·기술 섹션에서 모두 빠진다. 내용은 저장소에 남는다 */
+    visible: z.boolean(),
     featured: z.boolean(),
     order: z.number().int().positive(),
   })

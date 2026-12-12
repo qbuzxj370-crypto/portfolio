@@ -50,15 +50,15 @@ interface Props {
   icons: Record<string, string>;
 }
 
-/** 기술 섹션: 그룹 행 목록 + 화면을 따라 내려오는 상세 패널 (DD-015) */
+/** 기술 섹션: 그룹 행 목록 + 화면을 따라 내려오는 상세 패널 (DD-015). 공개 중인 프로젝트에서 쓴 기술만 보인다 */
 export function TechStack({ techStack, projects, icons }: Props) {
   const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+  const usage = projectsByTech(projects);
   const groups = [...techStack.groups]
     .sort(byOrder)
-    .map((g) => ({ ...g, items: techStack.items.filter((t) => t.active && t.group === g.id).sort(byOrder) }))
+    .map((g) => ({ ...g, items: techStack.items.filter((t) => t.active && t.group === g.id && usage.has(t.id)).sort(byOrder) }))
     .filter((g) => g.items.length > 0);
   const flat = groups.flatMap((g) => g.items);
-  const usage = projectsByTech(projects);
   const [selectedId, setSelectedId] = useState(flat[0]?.id ?? "");
   const selected = flat.find((t) => t.id === selectedId);
   if (!selected) return null;
@@ -94,15 +94,11 @@ export function TechStack({ techStack, projects, icons }: Props) {
         )}
         <div className="stack tech-detail__projects">
           <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>
-          {used.length > 0 ? (
-            used.map((p) => (
-              <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
-                {p.title} →
-              </Link>
-            ))
-          ) : (
-            <p className="t-small t-muted">아직 이 기술을 쓴 프로젝트가 없습니다.</p>
-          )}
+          {used.map((p) => (
+            <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
+              {p.title} →
+            </Link>
+          ))}
         </div>
       </aside>
     </div>

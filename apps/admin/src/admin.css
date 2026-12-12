@@ -20,9 +20,10 @@
   /* 저장 막대: 화면 아래에 붙어 긴 폼에서도 저장 버튼과 상태가 보인다 */
   .savebar { position: sticky; bottom: 0; z-index: 5; padding: var(--sp-3) 0; background: var(--color-bg); border-top: var(--bw-strong) solid var(--color-text); }
 
-  /* 정렬 목록: 끌고 있는 행은 점선 */
-  .row[draggable="true"] { cursor: grab; }
-  .row--dragging { opacity: 0.5; outline: var(--bw-strong) dashed var(--color-text); }
+  /* 정렬 목록: 끄는 요소는 잡는 손 모양, 끌고 있는 항목은 점선. 입력 칸이 있는 행은 손잡이로만 끈다 */
+  .row[draggable="true"], .drag-handle[draggable="true"] { cursor: grab; }
+  .drag-handle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); color: var(--color-muted); user-select: none; }
+  .is-dragging { opacity: 0.5; outline: var(--bw-strong) dashed var(--color-text); }
   .fieldset { scroll-margin-top: var(--header); }
   /* 다이어그램은 원래 크기(글자 12px)로 보이고, 화면보다 넓으면 가로로 넘긴다 */
   .diagram-figure { margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); overflow-x: auto; }

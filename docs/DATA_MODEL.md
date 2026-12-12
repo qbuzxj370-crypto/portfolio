@@ -177,6 +177,7 @@ apps/web/src/content/projects/{id}.json
       { "label": "스트리밍 API", "sub": "SSE", "emphasis": false }
     ]
   },
+  "visible": true,
   "featured": true,
   "order": 1
 }
@@ -219,6 +220,7 @@ apps/web/src/content/projects/{id}.json
 | links.extra | object[] | O | 그 밖의 자료 `{label, url}`. 발표자료·보고서·기술 글 등 0~6개 |
 | image | string \| null | O | 대표 이미지 공개 경로 |
 | diagram | object \| null | O | 이미지가 없을 때 카드에 그리는 구조도 |
+| visible | boolean | O | 공개 사이트 표시 여부 |
 | featured | boolean | O | 대표 프로젝트 여부 |
 | order | integer | O | 사용자 지정 정렬 순서 |
 
@@ -380,6 +382,12 @@ team
 - KPT 형식. `keep`(유지할 점), `problem`(아쉬운 점), `try`(다음에 해 볼 것)를 각 0~5개
 - 이미 시도해 해결한 일은 `troubleshooting`에 쓴다. 세 목록이 모두 비면 섹션을 숨긴다
 
+#### visible
+
+- 공개 사이트 표시 여부
+- `false`면 홈 프로젝트 목록·상세 페이지·다음 프로젝트 링크·기술 섹션의 사용 프로젝트에서 모두 빠진다. 상세 페이지도 생성하지 않는다
+- 내용을 지우지 않고 잠시 내릴 때 쓴다. ID·`order`·참조 검증은 숨긴 프로젝트까지 포함해 한다
+
 #### featured
 
 - 대표 프로젝트 여부
@@ -504,7 +512,7 @@ team
 - 비활성 옵션은 신규 프로젝트에서 선택할 수 없음
 - 기존 프로젝트에서는 기존 값과 표시 이름을 유지
 
-옵션의 `active`는 신규 입력 가능 여부를 의미한다. 기존 프로젝트의 참조 유효성을 의미하지 않는다. 비활성 기술은 Home 기술 섹션과 프로젝트 필터에서도 제외한다.
+옵션의 `active`는 신규 입력 가능 여부를 의미한다. 기존 프로젝트의 참조 유효성을 의미하지 않는다. 비활성 기술은 Home 기술 섹션과 프로젝트 필터에서도 제외한다. 활성 기술이라도 공개 중인(`visible`) 프로젝트가 쓰지 않으면 Home 기술 섹션에 보이지 않는다. 근거가 되는 프로젝트 없이 기술만 나열되지 않게 하기 위해서다.
 
 #### 기술 그룹
 

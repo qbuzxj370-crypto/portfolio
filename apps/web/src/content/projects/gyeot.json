@@ -356,6 +356,7 @@
   },
   "image": "/images/projects/gyeot-3416cc.png",
   "diagram": null,
+  "visible": true,
   "featured": false,
   "order": 3
 }

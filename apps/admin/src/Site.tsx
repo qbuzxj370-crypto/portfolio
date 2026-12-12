@@ -13,7 +13,7 @@ import {
   toProfileDraft,
   toSectionDraft,
 } from "./siteDraft";
-import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction } from "./ui";
+import { DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction, useDragSort } from "./ui";
 
 /**
  * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락)와 홈 섹션 목록 (DD-021).
@@ -131,10 +131,10 @@ function SectionsEditor() {
   const [saved, setSaved] = useState<string>("");
   const [drafts, setDrafts] = useState<SectionDraft[] | null>(null);
   const [open, setOpen] = useState<string | null>(null);
-  const [dragging, setDragging] = useState<number | null>(null);
   const [fields, setFields] = useState<FieldError[]>([]);
   const [loadError, setLoadError] = useState(false);
   const action = useAction();
+  const drag = useDragSort(drafts ?? [], setDrafts, !action.busy);
 
   const load = useCallback(() => {
     setLoadError(false);
@@ -184,24 +184,13 @@ function SectionsEditor() {
       <h2 className="fieldset__legend" id="sections-title">
         홈 섹션
       </h2>
-      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 드래그 앤 드롭하거나 ↑↓로 옮기세요.</p>
+      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 손잡이(⠿)를 끌어 옮기거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮기세요.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
 
       <ol className="rows">
         {drafts.map((d, i) => (
-          <li
-            key={d.saved ? d.id : `new-${i}`}
-            className={dragging === i ? "row row--dragging" : "row"}
-            draggable={!action.busy && open === null}
-            onDragStart={() => setDragging(i)}
-            onDragEnd={() => setDragging(null)}
-            onDragOver={(event) => {
-              event.preventDefault();
-              if (dragging === null || dragging === i) return;
-              setDrafts(move(drafts, dragging, i - dragging));
-              setDragging(i);
-            }}
-          >
+          <li key={d.saved ? d.id : `new-${i}`} className={drag.dragging === i ? "row is-dragging" : "row"} {...drag.target(i)}>
+            <DragHandle label={d.title || SECTION_TYPE_LABELS[d.type]} {...drag.source(i)} />
             <span className="row__num">{String(i + 1).padStart(2, "0")}</span>
             <span className="stack row__main">
               <span className="cluster">

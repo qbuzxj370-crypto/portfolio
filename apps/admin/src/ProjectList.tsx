@@ -1,15 +1,15 @@
 import { formatPeriod, type Project } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { deleteProject, listProjects, reorderProjects } from "./api";
-import { MoveButtons, move, Status, useAction } from "./ui";
+import { MoveButtons, move, Status, useAction, useDragSort } from "./ui";
 
 /** 프로젝트 목록 (#/projects). 드래그 앤 드롭이나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다 */
 export function ProjectList() {
   const [saved, setSaved] = useState<Project[] | null>(null);
   const [items, setItems] = useState<Project[]>([]);
   const [loadError, setLoadError] = useState(false);
-  const [dragging, setDragging] = useState<number | null>(null);
   const action = useAction();
+  const drag = useDragSort(items, setItems, !action.busy);
 
   const load = useCallback(() => {
     setLoadError(false);
@@ -58,7 +58,7 @@ export function ProjectList() {
     <div className="stack stack--lg">
       <div className="spread">
         <p className="t-small t-muted">
-          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 드래그 앤 드롭하거나 ↑↓로 옮긴 뒤 순서를 저장하세요.
+          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 드래그 앤 드롭하거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮긴 뒤 순서를 저장하세요.
         </p>
         <a className="btn btn--primary" href="#/projects/new">
           새 프로젝트
@@ -70,19 +70,7 @@ export function ProjectList() {
       ) : (
         <ol className="rows">
           {items.map((project, index) => (
-            <li
-              key={project.id}
-              className={dragging === index ? "row row--dragging" : "row"}
-              draggable={!action.busy}
-              onDragStart={() => setDragging(index)}
-              onDragEnd={() => setDragging(null)}
-              onDragOver={(event) => {
-                event.preventDefault();
-                if (dragging === null || dragging === index) return;
-                setItems((list) => move(list, dragging, index - dragging));
-                setDragging(index);
-              }}
-            >
+            <li key={project.id} className={drag.dragging === index ? "row is-dragging" : "row"} {...drag.source(index)} {...drag.target(index)}>
               <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
               <span className="row__main">
                 <a className="row__title" href={`#/projects/${project.id}`}>
@@ -91,6 +79,7 @@ export function ProjectList() {
                 <span className="row__meta">
                   {project.id} · {formatPeriod(project.period)}
                   {project.featured && " · 대표"}
+                  {!project.visible && " · 숨김"}
                 </span>
               </span>
               <span className="cluster">

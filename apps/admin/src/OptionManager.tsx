@@ -1,7 +1,7 @@
 import { optionListSchema, type TechGroup, type TechStackItem, techStackListSchema } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, getOptions, type OptionType, putOptions } from "./api";
-import { ErrorSummary, issuesToFields, MoveButtons, move, Status, useAction } from "./ui";
+import { DragHandle, ErrorSummary, issuesToFields, MoveButtons, move, Status, useAction, useDragSort } from "./ui";
 
 /**
  * 옵션 관리 (#/options). 목록 전체를 한 번에 저장한다 (API_SPEC 8.2).
@@ -73,6 +73,8 @@ function Section({ type, title }: { type: OptionType; title: string }) {
   const [loadError, setLoadError] = useState(false);
   const [fields, setFields] = useState<FieldError[]>([]);
   const action = useAction();
+  const groupDrag = useDragSort(state?.groups ?? [], (groups) => setState((s) => s && { ...s, groups }));
+  const rowDrag = useDragSort(state?.rows ?? [], (rows) => setState((s) => s && { ...s, rows }));
   const tech = type === "tech-stack";
 
   const load = useCallback(() => {
@@ -129,7 +131,8 @@ function Section({ type, title }: { type: OptionType; title: string }) {
           <span className="field__hint">기술 섹션의 줄. 항목이 쓰는 그룹은 지울 수 없습니다</span>
           <ul className="rows">
             {state.groups.map((g, i) => (
-              <li key={g.saved ? g.id : `new-${i}`} className="row">
+              <li key={g.saved ? g.id : `new-${i}`} className={groupDrag.dragging === i ? "row is-dragging" : "row"} {...groupDrag.target(i)}>
+                <DragHandle label={g.label || "새 그룹"} {...groupDrag.source(i)} />
                 <input className="input" aria-label="그룹 ID" value={g.id} readOnly={g.saved} onChange={(e) => setGroup(i, { id: e.target.value })} />
                 <input className="input" aria-label="그룹 이름" value={g.label} onChange={(e) => setGroup(i, { label: e.target.value })} />
                 <span className="cluster">
@@ -159,7 +162,8 @@ function Section({ type, title }: { type: OptionType; title: string }) {
         <span className="field__hint">ID는 영문 소문자·숫자·하이픈이며 저장 후 바꿀 수 없습니다. 프로젝트가 쓰는 항목은 비활성으로 두세요</span>
         <ul className="rows">
           {state.rows.map((r, i) => (
-            <li key={r.saved ? r.id : `new-${i}`} className="row">
+            <li key={r.saved ? r.id : `new-${i}`} className={rowDrag.dragging === i ? "row is-dragging" : "row"} {...rowDrag.target(i)}>
+              <DragHandle label={r.label || "새 항목"} {...rowDrag.source(i)} />
               <span className="stack row__main">
                 <span className="cluster">
                   <input className="input" aria-label="ID" value={r.id} readOnly={r.saved} onChange={(e) => setRow(i, { id: e.target.value })} />
