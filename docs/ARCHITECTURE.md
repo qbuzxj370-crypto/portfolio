@@ -250,7 +250,7 @@ GitHub Pages는 임의의 하위 페이지 경로에 대해 서버 측 라우팅
 
     ├── Options
 
-    ├── Site (내 정보, 홈 섹션)
+    ├── Site (내 정보, 프로필 항목, 홈 섹션)
 
     └── Architecture (구조 설명)
 
