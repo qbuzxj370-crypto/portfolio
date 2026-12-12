@@ -1,4 +1,4 @@
-import { type ReactNode, useCallback, useEffect, useRef, useState } from "react";
+import { type DragEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
 import { ApiFailure, deployedCommit, describeFailure, type FieldError, lastSavedCommit, SITE_URL, translate } from "./api";
 
 /** 라벨·도움말·오류를 붙인 입력 칸. 도움말을 입력 아래에 둬 한 줄의 입력 칸 높이가 맞는다. 입력 요소는 children으로 받고 id로 연결한다 */
@@ -183,6 +183,46 @@ export function MoveButtons({ label, index, length, onMove }: { label: string; i
   );
 }
 
+/**
+ * 드래그 앤 드롭 정렬. source는 끌기 시작하는 요소(행 전체나 손잡이), target은 놓을 수 있는 영역에 붙인다.
+ * 끄는 항목이 다른 항목 위로 지나가면 그 자리로 옮긴다. 다른 목록에서 끌어온 것은 무시한다
+ */
+export function useDragSort<T>(items: T[], onChange: (next: T[]) => void, enabled = true) {
+  const [dragging, setDragging] = useState<number | null>(null);
+  return {
+    dragging,
+    source: (index: number) => ({
+      draggable: enabled,
+      onDragStart: (e: DragEvent) => {
+        e.stopPropagation();
+        e.dataTransfer.effectAllowed = "move";
+        e.dataTransfer.setData("text/plain", String(index));
+        setDragging(index);
+      },
+      onDragEnd: () => setDragging(null),
+    }),
+    target: (index: number) => ({
+      onDragOver: (e: DragEvent) => {
+        if (dragging === null) return;
+        e.preventDefault();
+        e.stopPropagation();
+        if (dragging === index) return;
+        onChange(move(items, dragging, index - dragging));
+        setDragging(index);
+      },
+    }),
+  };
+}
+
+/** 드래그 손잡이: 입력 칸이 있는 행에서 글자 선택과 끌기가 섞이지 않게 손잡이로만 끈다. 키보드 사용자는 MoveButtons를 쓴다 */
+export function DragHandle({ label, ...props }: { label: string } & ReturnType<ReturnType<typeof useDragSort>["source"]>) {
+  return (
+    <span className="drag-handle" title={`${label} 끌어서 옮기기`} aria-hidden="true" {...props}>
+      ⠿
+    </span>
+  );
+}
+
 /** 반복 입력 그룹: 추가·삭제·위아래 이동 */
 export function Repeat<T>({
   legend,
@@ -201,15 +241,17 @@ export function Repeat<T>({
   onChange: (next: T[]) => void;
   render: (item: T, index: number, update: (patch: Partial<T>) => void) => ReactNode;
 }) {
+  const drag = useDragSort(items, onChange);
   return (
     <fieldset className="stack stack--md">
       <legend className="field__label">{legend}</legend>
       <span className="field__hint">{hint}</span>
       {items.map((item, i) => (
         // biome-ignore lint/suspicious/noArrayIndexKey: 항목에 고유 ID가 없고, 옮길 때는 내용이 같이 옮겨진다
-        <div key={i} className="subform">
+        <div key={i} className={drag.dragging === i ? "subform is-dragging" : "subform"} {...drag.target(i)}>
           <div className="spread">
-            <span className="t-small t-strong">
+            <span className="cluster t-small t-strong">
+              <DragHandle label={`${legend} ${i + 1}`} {...drag.source(i)} />
               {legend} {i + 1}
             </span>
             <span className="cluster">
