@@ -1,9 +1,9 @@
 import { formatPeriod, type Project } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
-import { deleteProject, listProjects, reorderProjects } from "./api";
+import { deleteProject, listProjects, reorderProjects, updateProject } from "./api";
 import { MoveButtons, move, Status, useAction, useDragSort } from "./ui";
 
-/** 프로젝트 목록 (#/projects). 드래그 앤 드롭이나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다 */
+/** 프로젝트 목록 (#/projects). 드래그 앤 드롭이나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다. 공개 여부는 누르는 즉시 저장한다 */
 export function ProjectList() {
   const [saved, setSaved] = useState<Project[] | null>(null);
   const [items, setItems] = useState<Project[]>([]);
@@ -29,6 +29,21 @@ export function ProjectList() {
       await reorderProjects(items.map((p) => p.id));
       setSaved(items);
     }, "순서를 저장했습니다.");
+
+  /** 공개 여부만 바꿔 바로 저장한다. 생성·수정 요청에는 order가 없다 */
+  const toggleVisible = (project: Project) => {
+    const { order: _, ...rest } = project;
+    const next = { ...rest, visible: !project.visible };
+    action.run(
+      async () => {
+        await updateProject(next);
+        const swap = (list: Project[]) => list.map((p) => (p.id === project.id ? { ...p, visible: next.visible } : p));
+        setItems(swap);
+        setSaved((prev) => prev && swap(prev));
+      },
+      next.visible ? `"${project.title}"을(를) 공개 사이트에 다시 표시합니다.` : `"${project.title}"을(를) 공개 사이트에서 숨겼습니다.`,
+    );
+  };
 
   const remove = (project: Project) => {
     if (!window.confirm(`"${project.title}" 프로젝트를 삭제할까요? 저장소에서 파일이 지워지고 나머지 순서가 당겨집니다. 이미지는 남습니다.`)) return;
@@ -84,6 +99,15 @@ export function ProjectList() {
               </span>
               <span className="cluster">
                 <MoveButtons label={project.title} index={index} length={items.length} onMove={(by) => setItems((list) => move(list, index, by))} />
+                <button
+                  type="button"
+                  className="chip"
+                  aria-label={`${project.title} ${project.visible ? "숨기기" : "공개하기"}`}
+                  disabled={action.busy || reordered}
+                  onClick={() => toggleVisible(project)}
+                >
+                  {project.visible ? "숨기기" : "공개하기"}
+                </button>
                 <button type="button" className="chip" disabled={action.busy || reordered} onClick={() => remove(project)}>
                   삭제
                 </button>
