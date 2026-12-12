@@ -28,8 +28,8 @@
   "problems": [],
   "features": [],
   "highlights": [
-    "6-node FSM 기반 워크플로 구현",
-    "SSE 기반 스트리밍 API 구현"
+    "6개 노드 상태 기계(FSM) 기반 워크플로 구현",
+    "SSE(Server-Sent Events) 기반 스트리밍 API 구현"
   ],
   "figures": [],
   "decisions": [],
