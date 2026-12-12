@@ -169,14 +169,28 @@ export function move<T>(items: T[], index: number, by: number): T[] {
   return next;
 }
 
-/** 위·아래 버튼. 드래그 앤 드롭을 못 쓰는 키보드·스크린 리더 사용자를 위한 정렬 수단 */
+/** 위·아래 버튼. 드래그 앤 드롭을 못 쓰는 키보드·스크린 리더 사용자를 위한 정렬 수단. Shift+클릭은 맨 위·맨 아래로 보낸다 */
 export function MoveButtons({ label, index, length, onMove }: { label: string; index: number; length: number; onMove: (by: number) => void }) {
   return (
     <span className="cluster">
-      <button type="button" className="chip" aria-label={`${label} 위로`} disabled={index === 0} onClick={() => onMove(-1)}>
+      <button
+        type="button"
+        className="chip"
+        aria-label={`${label} 위로`}
+        title="위로 (Shift+클릭: 맨 위로)"
+        disabled={index === 0}
+        onClick={(e) => onMove(e.shiftKey ? -index : -1)}
+      >
         ↑
       </button>
-      <button type="button" className="chip" aria-label={`${label} 아래로`} disabled={index === length - 1} onClick={() => onMove(1)}>
+      <button
+        type="button"
+        className="chip"
+        aria-label={`${label} 아래로`}
+        title="아래로 (Shift+클릭: 맨 아래로)"
+        disabled={index === length - 1}
+        onClick={(e) => onMove(e.shiftKey ? length - 1 - index : 1)}
+      >
         ↓
       </button>
     </span>

@@ -184,7 +184,7 @@ function SectionsEditor() {
       <h2 className="fieldset__legend" id="sections-title">
         홈 섹션
       </h2>
-      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 손잡이(⠿)를 끌어 옮기거나 ↑↓로 옮기세요.</p>
+      <p className="field__hint">맨 위 첫 화면 아래에 이 순서로 보이고, 머리글 메뉴도 이 순서입니다. 손잡이(⠿)를 끌어 옮기거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮기세요.</p>
       <ErrorSummary fields={fields} labels={labelOf} />
 
       <ol className="rows">

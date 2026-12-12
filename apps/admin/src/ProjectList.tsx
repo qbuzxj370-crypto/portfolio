@@ -58,7 +58,7 @@ export function ProjectList() {
     <div className="stack stack--lg">
       <div className="spread">
         <p className="t-small t-muted">
-          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 드래그 앤 드롭하거나 ↑↓로 옮긴 뒤 순서를 저장하세요.
+          {items.length}개. 공개 사이트에 이 순서대로 보입니다. 드래그 앤 드롭하거나 ↑↓(Shift+클릭은 맨 위·맨 아래)로 옮긴 뒤 순서를 저장하세요.
         </p>
         <a className="btn btn--primary" href="#/projects/new">
           새 프로젝트
