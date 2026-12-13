@@ -53,7 +53,7 @@ const MESSAGES: Record<string, string> = {
   "Duplicate category.": "같은 카테고리가 두 번 있습니다",
   "Duplicate role.": "같은 역할이 두 번 있습니다",
   "Duplicate tech.": "같은 기술이 두 번 있습니다",
-  "Invalid image path.": "이미지를 올리세요",
+  "Invalid image path.": "이미지를 업로드하세요",
   "A tech cannot be both mine and project-only.": "내 기술과 함께 쓴 기술에 같은 기술이 있습니다",
   "Duplicate section.": "같은 섹션이 두 번 있습니다",
   "At most one node can be emphasized.": "강조는 하나만 할 수 있습니다",
@@ -165,7 +165,7 @@ export function describeFailure(error: unknown): string {
   if (error.conflict) return "다른 곳에서 저장소가 바뀌어 저장하지 않았습니다. 입력은 그대로 있습니다.";
   if (error.status === 401) return "로그인이 끝났습니다. 다른 탭에서 다시 로그인한 뒤 저장하세요. 입력은 그대로 있습니다.";
   if (error.status === 413) return "파일이 너무 큽니다(최대 2MB).";
-  if (error.status === 415) return "JPEG, PNG, WebP만 올릴 수 있습니다.";
+  if (error.status === 415) return "JPEG, PNG, WebP만 업로드할 수 있습니다.";
   if (error.status === 422 && error.fields.length === 0) return `저장하지 않았습니다: ${error.message}`;
   if (error.status === 422) return "입력을 확인하세요.";
   return `저장하지 못했습니다 (${error.status} ${error.code}). 입력은 그대로 있습니다.`;
