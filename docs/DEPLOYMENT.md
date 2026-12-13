@@ -447,6 +447,10 @@ Pull Request에서는 Pages 배포를 실행하지 않는다.
 - 토큰 권한은 이 저장소 하나에 Contents·Pull requests·Workflows 쓰기만 준다. Workflows는 `main`에서 바뀐 워크플로 파일을 PR 브랜치에 병합할 때 필요하다. 토큰은 로컬(`.dev.vars`)에 두지 않고 GitHub 저장소 Settings → Secrets and variables → Actions에서 직접 등록·교체한다. 만료일이 오면 새로 만들어 같은 이름으로 바꾼다. 현재 토큰은 2027-12-03에 만료된다.
 - 워크플로는 저장소 코드를 내려받지 않고 GitHub API만 부른다. 수동 실행도 `main`에서 고른 실행만 돈다.
 
+### 5.5 외부 링크 점검
+
+`check-links.yml`이 콘텐츠의 외부 링크를 연다(`scripts/check-links.ts`). `main`에 콘텐츠가 바뀌어 푸시될 때, 매주 월요일, 수동 실행으로 돈다. 외부 사이트의 봇 차단·일시 장애로 결과가 흔들리므로 PR 필수 검사(`check`)에는 넣지 않는다. 실패하면 GitHub의 워크플로 실패 알림으로 안다.
+
 ## 6. Cloudflare Workers 배포
 
 ### 6.1 배포 방식
