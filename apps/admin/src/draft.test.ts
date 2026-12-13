@@ -25,7 +25,8 @@ describe("편집 폼 입력 상태", () => {
   it("상세 섹션 필드도 폼으로 바꿨다가 되돌리면 같다 (DD-022)", () => {
     const project = projectSchema.parse({
       ...sampleProject,
-      overview: "AI가 계획을 제안하고 팀이 채택한다.",
+      flow: ["안내문을 올린다", "AI가 계획을 제안하고 팀이 채택한다"],
+      glossary: [{ term: "제안 카드", meaning: "AI 도우미가 만든 제안" }],
       projectTech: ["java"],
       availability: { state: "offline", note: "시연 영상 참고" },
       features: [{ title: "목록", description: "설명", image: "/images/projects/a.png", evidence: null }],
