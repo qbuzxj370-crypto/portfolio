@@ -32,12 +32,14 @@ interface Props {
 /**
  * 프로젝트 섹션: 검색, 조건 필터(카테고리 → 유형 → 상태 → 기술 그룹별), 격자·목록, 더 보기 (DD-015).
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
+ * 처음에는 첫 조건(카테고리)만 보이고 나머지는 "조건 더 보기"로 펼친다. 카드가 필터에 밀려 화면 아래로 내려가지 않게 하기 위해서다.
  */
 export function ProjectBrowser({ title, headingId, projects, categories, techStack, images }: Props) {
   const [picked, setPicked] = useState<Picked>({});
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
   const [limit, setLimit] = useState(PAGE_SIZE);
+  const [expanded, setExpanded] = useState(false);
 
   const techLabels = new Map(techStack.items.map((t) => [t.id, t.label]));
   const categoryLabels = new Map(categories.items.map((c) => [c.id, c.label]));
@@ -48,6 +50,8 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
     filtered,
   );
   const visible = shown.slice(0, limit);
+  const rest = facets.slice(1);
+  const restPicked = rest.filter((f) => picked[f.key] && f.options.some((o) => o.id === picked[f.key])).length;
 
   const pick = (key: FacetKey, id: string) => {
     setPicked((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
@@ -107,7 +111,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
             </button>
           </fieldset>
         </div>
-        {facets.map((facet) => (
+        {(expanded ? facets : facets.slice(0, 1)).map((facet) => (
           <fieldset key={`${facet.key}-${facet.label}`} className="filter-row" aria-label={facet.label}>
             <span className="filter-row__label">{facet.label}</span>
             <div className="cluster">
@@ -128,6 +132,14 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
             </div>
           </fieldset>
         ))}
+        {rest.length > 0 && (
+          <div className="cluster">
+            <button type="button" className="chip" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+              {expanded ? "조건 접기" : `조건 더 보기 (${rest.length}개)`}
+              {!expanded && restPicked > 0 && <span className="chip__count">{restPicked}개 선택됨</span>}
+            </button>
+          </div>
+        )}
       </section>
 
       {shown.length === 0 ? (

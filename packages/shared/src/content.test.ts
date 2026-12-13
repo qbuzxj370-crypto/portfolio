@@ -91,6 +91,14 @@ describe("계산 값", () => {
     expect(facets[3]?.options.map((o) => o.id)).toEqual(["fastapi"]);
   });
 
+  it("모든 프로젝트가 같은 값 하나뿐인 조건은 거르는 효과가 없어 빠진다", () => {
+    const team = content.projects.filter((p) => p.type === "team");
+    const labelsOf = (projects: typeof content.projects) => buildFacets(projects, content.categories, content.techStack).map((f) => f.label);
+    expect(team.length).toBeGreaterThan(0);
+    expect(labelsOf(team)).not.toContain("유형");
+    expect(labelsOf(content.projects)).toContain("유형");
+  });
+
   it("칩의 수는 다른 조건을 유지한 채 계산한다", () => {
     const picked = { type: "team" };
     expect(chipCount(content.projects, picked, "", labels, "tech", "fastapi")).toBe(1);

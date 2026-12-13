@@ -86,7 +86,8 @@ export function buildFacets(projects: readonly Project[], categories: OptionList
       ...f,
       options: f.options.filter((o) => used(f.key, o.id)).map(({ id, label }) => ({ id, label })),
     }))
-    .filter((f) => f.options.length > 0);
+    // 어떤 선택지를 골라도 모든 프로젝트가 남는 조건(예: 전부 팀 프로젝트인 "유형")은 거르는 효과가 없어 숨긴다
+    .filter((f) => f.options.some((o) => !projects.every((p) => facetTests[f.key](p, o.id))));
 }
 
 /** 검색어: 제목·설명·기술 이름. 대소문자 무시 */
