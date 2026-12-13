@@ -106,7 +106,7 @@ function SymptomIndex({ projects }: { projects: Project[] }) {
   const rest = all.filter((x) => x.i >= SYMPTOMS_PER_PROJECT);
   return (
     <div className="stack stack--md">
-      <h2 className="t-3">막혔던 문제와 푼 방법</h2>
+      <h2 className="t-3">트러블슈팅</h2>
       <ul className="rows">{all.filter((x) => x.i < SYMPTOMS_PER_PROJECT).map(row)}</ul>
       {rest.length > 0 && (
         <details className="stack stack--md">
