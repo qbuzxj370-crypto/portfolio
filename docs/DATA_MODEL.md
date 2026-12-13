@@ -134,7 +134,8 @@ apps/web/src/content/projects/{id}.json
   "id": "plotter",
   "title": "Plotter",
   "description": "AI 기반 영상 기획 도구",
-  "overview": null,
+  "flow": [],
+  "glossary": [],
   "period": { "start": "2026-01", "end": null },
   "type": "personal",
   "teamSize": null,
@@ -190,7 +191,9 @@ apps/web/src/content/projects/{id}.json
 | id | string | O | 프로젝트 고유 ID |
 | title | string | O | 프로젝트 이름 |
 | description | string | O | 한 줄 소개. 무엇인지 명사구로, 40자 이하, 마침표 없음. 카드·상세 제목 아래·공유 미리보기에 쓴다 |
-| overview | string | null | O | 상세 소개. 어떻게 동작하는지 2~3문장, 300자 이하. 만든 이유는 `problems`가 맡는다. 상세 개요의 첫 줄("소개")에 보이고, null이면 숨긴다 |
+| flow | string[] | O | 사용 흐름. 사용자가 하는 일을 순서대로 한 문장씩, 최대 5개, 항목마다 100자 이하. 상세 개요의 첫 줄에 번호 목록으로 보이고 비면 숨긴다. 팀 구성·개발 경위는 쓰지 않는다 |
+| glossary[].term | string | O | 핵심 용어. 주요 기능을 읽기 전에 알아야 할 서비스 고유 용어, 20자 이하. 최대 5개, 비면 상세 개요에서 숨긴다 |
+| glossary[].meaning | string | O | 용어 풀이, 100자 이하 |
 | period.start | string | O | 시작 월 |
 | period.end | string \| null | O | 종료 월 |
 | type | enum | O | personal 또는 team |

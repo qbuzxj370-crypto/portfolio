@@ -1,7 +1,7 @@
 import { type OptionList, PROJECT_SECTIONS, projectCreateSchema, sectionStates, type TechStackList } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
-import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, toDraft } from "./draft";
+import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, type TermDraft, toDraft } from "./draft";
 import { ProjectSections } from "./ProjectSections";
 import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, Repeat, Status, useAction } from "./ui";
 
@@ -9,7 +9,8 @@ const LABELS: Record<string, string> = {
   id: "ID",
   title: "제목",
   description: "한 줄 소개",
-  overview: "상세 소개",
+  flow: "사용 흐름",
+  glossary: "핵심 용어",
   period: "기간",
   type: "유형",
   teamSize: "팀 인원",
@@ -203,9 +204,27 @@ export function ProjectEditor({ id }: { id: string | null }) {
         <Field id="description" label="한 줄 소개" hint="무엇인지 명사구로. 40자 이하, 마침표 없이" error={errors.description}>
           <input {...text("description")} {...describedBy("description", errors.description, true)} />
         </Field>
-        <Field id="overview" label="상세 소개" hint="어떻게 동작하는지 2~3문장, 300자 이하. 만든 이유는 배경과 목표에. 비우면 표시하지 않음" error={errors.overview}>
-          <textarea className="input input--area" value={draft.overview} onChange={(e) => set("overview", e.target.value)} {...describedBy("overview", errors.overview, true)} />
+        <Field id="flow" label="사용 흐름" hint="사용자가 하는 일을 순서대로 한 줄에 하나, 최대 5개, 줄마다 100자 이하. 팀 구성·개발 경위는 쓰지 않음. 비우면 표시하지 않음" error={errors.flow}>
+          <textarea className="input input--area" value={draft.flow} onChange={(e) => set("flow", e.target.value)} {...describedBy("flow", errors.flow, true)} />
         </Field>
+        <Repeat<TermDraft>
+          legend="핵심 용어"
+          hint="주요 기능을 읽기 전에 알아야 할 서비스 고유 용어. 최대 5개, 용어 20자·풀이 100자 이하"
+          items={draft.glossary}
+          max={5}
+          blank={{ term: "", meaning: "" }}
+          onChange={(v) => set("glossary", v)}
+          render={(item, i, update) => (
+            <div className="form-grid">
+              <Field id={`term-${i}`} label="용어" error={errors[`glossary.${i}.term`]}>
+                <input className="input" value={item.term} onChange={(e) => update({ term: e.target.value })} {...describedBy(`term-${i}`, errors[`glossary.${i}.term`])} />
+              </Field>
+              <Field id={`term-${i}-meaning`} label="풀이" error={errors[`glossary.${i}.meaning`]}>
+                <input className="input" value={item.meaning} onChange={(e) => update({ meaning: e.target.value })} {...describedBy(`term-${i}-meaning`, errors[`glossary.${i}.meaning`])} />
+              </Field>
+            </div>
+          )}
+        />
         <div className="form-grid">
           <Field id="start" label="시작 월" error={errors["period.start"] ?? errors.period}>
             <input type="month" {...text("start")} {...describedBy("start", errors["period.start"] ?? errors.period)} />

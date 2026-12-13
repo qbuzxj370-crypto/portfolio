@@ -202,10 +202,31 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             <div className="detail-body">
               <Section id="overview" title="개요">
                 <dl className="kv kv--ruled">
-                  {p.overview && (
+                  {p.flow.length > 0 && (
                     <>
-                      <dt>소개</dt>
-                      <dd>{p.overview}</dd>
+                      <dt>사용 흐름</dt>
+                      <dd>
+                        <ol className="steps">
+                          {p.flow.map((text) => (
+                            <li key={text}>{text}</li>
+                          ))}
+                        </ol>
+                      </dd>
+                    </>
+                  )}
+                  {p.glossary.length > 0 && (
+                    <>
+                      <dt>핵심 용어</dt>
+                      <dd>
+                        <dl className="terms">
+                          {p.glossary.map((t) => (
+                            <div key={t.term}>
+                              <dt>{t.term}</dt>
+                              <dd>{t.meaning}</dd>
+                            </div>
+                          ))}
+                        </dl>
+                      </dd>
                     </>
                   )}
                   <dt>기간</dt>
