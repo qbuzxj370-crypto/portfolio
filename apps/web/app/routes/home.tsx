@@ -41,7 +41,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ))}
         </main>
       </div>
-      <SiteFooter name={profile.name} sourceUrl={profile.github} />
+      <SiteFooter name={profile.name} />
     </div>
   );
 }
@@ -180,32 +180,32 @@ function SectionBlock({ section, content }: { section: Section; content: SiteCon
 }
 
 function Contact({ profile }: { profile: Profile }) {
-  const emailHref = profile.email ? `mailto:${profile.email}` : null;
+  // 값이 없는 줄은 숨긴다. 자리 표시([이력서] 등)를 공개 화면에 내보내지 않는다
   return (
     <dl className="kv kv--ruled measure">
-      <dt>이메일</dt>
-      <dd>
-        {emailHref && profile.email ? (
-          <span className="cluster">
-            <a className="link" href={emailHref}>
-              {profile.email}
+      {profile.email && (
+        <>
+          <dt>이메일</dt>
+          <dd>
+            <span className="cluster">
+              <a className="link" href={`mailto:${profile.email}`}>
+                {profile.email}
+              </a>
+              <CopyButton text={profile.email} label="주소 복사" />
+            </span>
+          </dd>
+        </>
+      )}
+      {profile.github && (
+        <>
+          <dt>GitHub</dt>
+          <dd>
+            <a className="link" href={profile.github}>
+              {profile.github} ↗
             </a>
-            <CopyButton text={profile.email} label="주소 복사" />
-          </span>
-        ) : (
-          "[이메일]"
-        )}
-      </dd>
-      <dt>GitHub</dt>
-      <dd>
-        {profile.github ? (
-          <a className="link" href={profile.github}>
-            {profile.github} ↗
-          </a>
-        ) : (
-          "[GitHub]"
-        )}
-      </dd>
+          </dd>
+        </>
+      )}
       {profile.blog && (
         <>
           <dt>글</dt>
@@ -226,16 +226,16 @@ function Contact({ profile }: { profile: Profile }) {
           </dd>
         </>
       )}
-      <dt>이력서</dt>
-      <dd>
-        {profile.resume ? (
-          <a className="link" href={profile.resume}>
-            이력서 PDF ↗
-          </a>
-        ) : (
-          "[이력서]"
-        )}
-      </dd>
+      {profile.resume && (
+        <>
+          <dt>이력서</dt>
+          <dd>
+            <a className="link" href={profile.resume}>
+              이력서 PDF ↗
+            </a>
+          </dd>
+        </>
+      )}
     </dl>
   );
 }

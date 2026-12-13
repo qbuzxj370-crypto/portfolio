@@ -12,19 +12,28 @@ export function useCurrentSection(enabled: boolean, ids: string): string | null 
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) setCurrent(entry.target.id);
-        }
-      },
-      { rootMargin: "-50% 0px -50% 0px" },
-    );
-    for (const id of ids.split(" ")) {
-      const el = id ? document.getElementById(id) : null;
-      if (el) observer.observe(el);
-    }
-    return () => observer.disconnect();
+    const sections = ids.split(" ").flatMap((id) => document.getElementById(id) ?? []);
+    let frame = 0;
+    // 화면 위에서 3분의 1 지점을 지난 마지막 섹션이 현재 섹션이다. 그 위(히어로·페이지 머리)면 없다.
+    // 맨 아래까지 내리면 기준선에 닿지 못하는 짧은 마지막 섹션을 현재로 본다.
+    // 위치로 매번 다시 계산해 앵커 이동·새로고침처럼 스크롤이 한 번에 건너뛰어도 맞다
+    const update = () => {
+      frame = 0;
+      const atBottom = scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+      const passed = sections.filter((el) => el.getBoundingClientRect().top <= innerHeight / 3);
+      setCurrent((atBottom ? sections.at(-1) : passed.at(-1))?.id ?? null);
+    };
+    const schedule = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", schedule);
+    return () => {
+      removeEventListener("scroll", schedule);
+      removeEventListener("resize", schedule);
+      cancelAnimationFrame(frame);
+    };
   }, [enabled, ids]);
   return current;
 }

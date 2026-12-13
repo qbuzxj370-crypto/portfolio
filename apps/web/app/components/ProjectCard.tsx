@@ -64,7 +64,7 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo,
       {p.techStack.length > 0 && (
         <ul className="card__foot" aria-label="사용 기술">
           {p.techStack.map((id) => (
-            <li key={id} className="tag">
+            <li key={id} className="tag tag--quiet">
               {techLabels.get(id) ?? id}
             </li>
           ))}

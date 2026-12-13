@@ -37,7 +37,7 @@ export default function NotFound() {
           </div>
         </main>
       </div>
-      <SiteFooter name={profile.name} sourceUrl={profile.github} />
+      <SiteFooter name={profile.name} />
     </div>
   );
 }
