@@ -1,5 +1,6 @@
-import { formatPeriod, type Profile, type Section } from "@portfolio/shared";
+import { formatPeriod, type Profile, type Project, type Section, visibleSections } from "@portfolio/shared";
 import { Fragment, type ReactNode } from "react";
+import { Link } from "react-router";
 import { CopyButton } from "../components/CopyButton";
 import { ProjectBrowser } from "../components/ProjectBrowser";
 import { SiteFooter } from "../components/SiteFooter";
@@ -26,14 +27,14 @@ export function meta({ loaderData }: Route.MetaArgs) {
  * 섹션 종류마다 화면 컴포넌트가 하나다. 새 종류는 스키마와 이 switch에 같이 더한다.
  */
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { profile, sections, menu } = loaderData;
+  const { profile, projects, sections, menu } = loaderData;
 
   return (
     <div className="page" id="top">
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
         <main>
-          <Hero profile={profile} />
+          <Hero profile={profile} projects={projects} />
           {sections.sections
             .filter((s) => s.visible)
             .map((section) => (
@@ -46,7 +47,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function Hero({ profile }: { profile: Profile }) {
+function Hero({ profile, projects }: { profile: Profile; projects: Project[] }) {
   return (
     <section className="hero">
       <h1 className="stack measure">
@@ -75,7 +76,45 @@ function Hero({ profile }: { profile: Profile }) {
           )}
         </div>
       )}
+      <SymptomIndex projects={projects} />
     </section>
+  );
+}
+
+/** 첫 화면에 보이는 프로젝트당 트러블슈팅 수. 나머지는 펼쳐서 본다 */
+const SYMPTOMS_PER_PROJECT = 2;
+
+/**
+ * 증상 색인: 프로젝트의 트러블슈팅 제목(증상)을 첫 화면에 모아 상세의 해당 항목으로 잇는다 (DD-023).
+ * 기술 이름보다 실제로 부딪힌 문제가 이 사람을 더 잘 보여 준다. 새 입력 없이 기존 트러블슈팅 순서를 쓴다
+ */
+function SymptomIndex({ projects }: { projects: Project[] }) {
+  const all = projects
+    .filter((p) => visibleSections(p).has("troubleshooting"))
+    .flatMap((p) => p.troubleshooting.map((t, i) => ({ p, t, i })));
+  if (all.length === 0) return null;
+  const row = ({ p, t, i }: (typeof all)[number]) => (
+    <li key={`${p.id}-${i}`} className="row">
+      <span className="row__main">
+        <Link className="cover-link row__title" to={`/projects/${p.id}/#troubleshooting-${i + 1}`}>
+          {t.title}
+        </Link>
+        <span className="row__meta">{p.title} · 원인과 해결 →</span>
+      </span>
+    </li>
+  );
+  const rest = all.filter((x) => x.i >= SYMPTOMS_PER_PROJECT);
+  return (
+    <div className="stack stack--md">
+      <h2 className="t-3">막혔던 문제와 푼 방법</h2>
+      <ul className="rows">{all.filter((x) => x.i < SYMPTOMS_PER_PROJECT).map(row)}</ul>
+      {rest.length > 0 && (
+        <details className="stack stack--md">
+          <summary className="btn btn--start">나머지 {rest.length}건 보기</summary>
+          <ul className="rows">{rest.map(row)}</ul>
+        </details>
+      )}
+    </div>
   );
 }
 
