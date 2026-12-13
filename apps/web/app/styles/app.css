@@ -172,6 +172,8 @@
   .btn:hover { transform: translate(-1px, -1px); box-shadow: 5px 5px 0 var(--color-text); }
   .btn:active { transform: translate(4px, 4px); box-shadow: none; }
   .btn--primary { background: var(--color-text); color: var(--color-on-text); }
+  /* 세로 쌓기(.stack) 안에서 버튼이 줄 전체로 늘어나지 않게 */
+  .btn--start { align-self: flex-start; }
   .chip__count { font-size: var(--fs-caption); font-weight: 500; color: var(--color-muted); }
 
   /* 스포트라이트: 포인터 위치(--mx, --my)에 강조색 원. 위치는 root.tsx의 문서 리스너 하나가 넘긴다. 없으면 가운데 */
