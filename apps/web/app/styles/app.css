@@ -111,6 +111,8 @@
   /* 강조색은 선택·현재 위치 전용이라(DEVELOPMENT 11장) 대표 표시는 검은 칸으로 */
   .tag--strong { background: var(--color-text); color: var(--color-on-text); }
   .tag { display: inline-block; padding: 2px 8px; font-size: var(--fs-caption); font-weight: 600; border: var(--bw) solid var(--color-text); }
+  /* 누를 수 없는 표시용 태그(카드의 기술). 검은 테두리의 필터 칩과 모양을 갈라 버튼으로 보이지 않게 한다 */
+  .tag--quiet { border-color: var(--color-line); color: var(--color-muted); font-weight: 500; }
 
   /* ---------- 배치 ---------- */
 

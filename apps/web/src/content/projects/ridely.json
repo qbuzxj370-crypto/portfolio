@@ -350,7 +350,30 @@
     "extra": []
   },
   "image": null,
-  "diagram": null,
+  "diagram": {
+    "nodes": [
+      {
+        "label": "후보 수집",
+        "sub": "TourAPI·자전거 인프라",
+        "emphasis": false
+      },
+      {
+        "label": "LLM 경유지 선택",
+        "sub": "실패 시 규칙 기반 대체",
+        "emphasis": true
+      },
+      {
+        "label": "경로 생성",
+        "sub": "OpenRouteService",
+        "emphasis": false
+      },
+      {
+        "label": "거리 보정",
+        "sub": "목표 90% 미만 시 연장",
+        "emphasis": false
+      }
+    ]
+  },
   "visible": true,
   "featured": false,
   "order": 2
