@@ -484,7 +484,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
         </main>
       </div>
       {viewer}
-      <SiteFooter name={profile.name} sourceUrl={profile.github} />
+      <SiteFooter name={profile.name} />
     </div>
   );
 }

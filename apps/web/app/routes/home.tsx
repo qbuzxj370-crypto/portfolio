@@ -41,7 +41,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
             ))}
         </main>
       </div>
-      <SiteFooter name={profile.name} sourceUrl={profile.github} />
+      <SiteFooter name={profile.name} />
     </div>
   );
 }
