@@ -248,6 +248,26 @@
   .more { display: flex; justify-content: center; padding-top: var(--sp-2); }
   .empty { padding: var(--sp-7) var(--sp-5); border: var(--bw-strong) dashed var(--color-text); background: var(--color-surface); text-align: center; }
 
+  /* ---------- 상세 페이지 목차 ---------- */
+
+  /* 넓은 화면: 본문 오른쪽에 따라 내려오는 목차. 좁은 화면: 본문 앞의 두 줄 목록. 목차는 DOM에서 본문 앞에 있어 키보드·스크린 리더가 먼저 만난다 */
+  .detail-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--sp-6); }
+  .toc { padding: var(--sp-4); background: var(--color-surface); border: var(--bw-strong) solid var(--color-text); }
+  .toc__title { margin: 0 0 var(--sp-2); font-size: var(--fs-small); font-weight: 800; }
+  .toc__list { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .toc__list a { display: flex; align-items: center; min-height: var(--tap); padding: 0 var(--sp-3); font-size: var(--fs-small); font-weight: 600; }
+  .toc__list a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  /* 현재 위치: 강조색 채움 + 왼쪽 검은 막대 (색만으로 구별하지 않는다) */
+  .ui .toc__list a[aria-current="true"] { background: var(--color-accent); font-weight: 800; box-shadow: inset 4px 0 0 var(--color-text); }
+  @media (min-width: 1100px) {
+    .detail-layout { grid-template-columns: minmax(0, 1fr) 200px; }
+    .toc { grid-column: 2; grid-row: 1; align-self: start; position: sticky; top: calc(var(--header) + var(--sp-5)); margin-top: var(--sp-8); max-height: calc(100vh - var(--header) - var(--sp-7)); overflow-y: auto; }
+    .toc__list { grid-template-columns: minmax(0, 1fr); }
+    .toc__list a { min-height: 36px; }
+    .detail-body { grid-column: 1; grid-row: 1; min-width: 0; }
+  }
+  @media (max-width: 1099px) { .toc { margin-top: var(--sp-5); } }
+
   /* ---------- 기술 구역 ---------- */
 
   .tech-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-5); align-items: start; }
@@ -289,6 +309,12 @@
   .kv--wide > div { padding: var(--sp-3) var(--sp-4) var(--sp-3) 0; border-bottom: var(--bw) solid var(--color-line); }
   .kv--wide dt, .kv--wide dd { padding: 0; border: 0; }
   .kv--ruled > dt, .kv--ruled > dd { border-bottom-color: var(--color-text); }
+  /* 개요의 사용 흐름(번호 목록)과 핵심 용어(용어: 풀이). 값 칸 안에 들어가 본문 굵기로 되돌린다 */
+  .steps { margin: 0; padding-left: 1.4em; list-style: decimal; display: flex; flex-direction: column; gap: var(--sp-1); font-weight: 500; }
+  .terms { margin: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-weight: 500; }
+  .terms dt { display: inline; font-weight: 700; }
+  .terms dt::after { content: " — "; font-weight: 500; color: var(--color-muted); }
+  .terms dd { display: inline; margin: 0; }
 
   /* ---------- 행 목록 ---------- */
 

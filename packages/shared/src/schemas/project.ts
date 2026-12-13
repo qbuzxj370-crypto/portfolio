@@ -100,6 +100,9 @@ const aiUsageSchema = z
   .object({ tool: textSchema.max(40), usage: textSchema.max(200), verification: textSchema.max(200) })
   .strict();
 
+/** 핵심 용어: 처음 보는 사람이 주요 기능을 읽기 전에 알아야 할 서비스 고유 용어 */
+const termSchema = z.object({ term: textSchema.max(20), meaning: textSchema.max(100) }).strict();
+
 /** 서비스 상태. null이면 표시하지 않는다. 진행 중/완료(기간에서 계산)와 다른 값이다 */
 const availabilitySchema = z
   .object({ state: z.enum(["live", "offline", "archived"]), note: textSchema.max(120).nullable() })
@@ -134,8 +137,10 @@ const projectObject = z
     title: textSchema,
     /** 한 줄 소개: 무엇인지 명사구로. 카드·상세 제목 아래·공유 미리보기에 쓴다 */
     description: textSchema.max(40),
-    /** 상세 소개: 어떻게 동작하는지 2~3문장. 동기는 problems가 맡는다. 상세 개요의 첫 줄 */
-    overview: textSchema.max(300).nullable(),
+    /** 사용 흐름: 사용자가 하는 일을 순서대로 한 문장씩. 상세 개요에 번호 목록으로 보인다 */
+    flow: z.array(textSchema.max(100)).max(5),
+    /** 핵심 용어와 풀이. 상세 개요에 보인다 */
+    glossary: z.array(termSchema).max(5),
     period: periodSchema,
     type: z.enum(["personal", "team"]),
     teamSize: z.number().int().min(2).nullable(),

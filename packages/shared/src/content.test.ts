@@ -132,11 +132,14 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
     expect(projectSchema.safeParse({ ...base, results: [{ ...result, condition: "" }] }).success).toBe(false);
   });
 
-  it("한 줄 소개는 40자, 상세 소개는 300자까지 (상세 소개는 비워도 된다)", () => {
+  it("한 줄 소개는 40자, 사용 흐름과 핵심 용어는 5개까지", () => {
     const base = projectData(fixtureContent(), 0);
-    expect(projectSchema.safeParse({ ...base, description: "가".repeat(40), overview: "나".repeat(300) }).success).toBe(true);
+    const term = { term: "회차", meaning: "검토 한 차례" };
+    expect(projectSchema.safeParse({ ...base, description: "가".repeat(40), flow: Array(5).fill("나".repeat(100)), glossary: Array(5).fill(term) }).success).toBe(true);
     expect(projectSchema.safeParse({ ...base, description: "가".repeat(41) }).success).toBe(false);
-    expect(projectSchema.safeParse({ ...base, overview: "나".repeat(301) }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...base, flow: Array(6).fill("나") }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...base, flow: ["나".repeat(101)] }).success).toBe(false);
+    expect(projectSchema.safeParse({ ...base, glossary: Array(6).fill(term) }).success).toBe(false);
   });
 
   it("기술적 의사결정은 이유가 필수", () => {

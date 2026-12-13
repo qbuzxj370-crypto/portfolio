@@ -51,6 +51,11 @@ export interface TroubleshootingDraft {
   condition: string;
 }
 
+export interface TermDraft {
+  term: string;
+  meaning: string;
+}
+
 export interface AiUsageDraft {
   tool: string;
   usage: string;
@@ -74,7 +79,8 @@ export interface Draft {
   id: string;
   title: string;
   description: string;
-  overview: string;
+  flow: string;
+  glossary: TermDraft[];
   start: string;
   end: string;
   type: "personal" | "team";
@@ -115,7 +121,8 @@ export const emptyDraft = (): Draft => ({
   id: "",
   title: "",
   description: "",
-  overview: "",
+  flow: "",
+  glossary: [],
   start: "",
   end: "",
   type: "personal",
@@ -164,7 +171,8 @@ export function toDraft(project: Project): Draft {
     id: project.id,
     title: project.title,
     description: project.description,
-    overview: project.overview ?? "",
+    flow: project.flow.join("\n"),
+    glossary: project.glossary,
     start: project.period.start,
     end: project.period.end ?? "",
     type: project.type,
@@ -222,7 +230,8 @@ export function fromDraft(draft: Draft): ProjectCreate {
     id: draft.id.trim(),
     title: draft.title.trim(),
     description: draft.description.trim(),
-    overview: orNull(draft.overview),
+    flow: lines(draft.flow),
+    glossary: draft.glossary.map((t) => ({ term: t.term.trim(), meaning: t.meaning.trim() })),
     period: { start: draft.start, end: orNull(draft.end) },
     type: draft.type,
     teamSize: draft.type === "team" && draft.teamSize.trim() !== "" ? Number(draft.teamSize) : null,

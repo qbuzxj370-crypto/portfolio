@@ -404,8 +404,10 @@ ETag: "repository-head-sha"
         "id": "plotter",
         "title": "Plotter",
         "description": "AI 기반 영상 기획 도구",
-    "overview": null,
-        "overview": null,
+    "flow": [],
+    "glossary": [],
+        "flow": [],
+        "glossary": [],
         "period": {
           "start": "2026-01",
           "end": null
