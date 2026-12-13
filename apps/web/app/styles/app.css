@@ -146,6 +146,8 @@
 
   .hero { padding: var(--sp-8) 0 80px; border-bottom: var(--bw-strong) solid var(--color-text); display: flex; flex-direction: column; gap: var(--sp-5); }
   .page-head { padding: var(--sp-8) 0 var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-4); }
+  /* 요약 표는 위의 버튼 묶음과 다른 묶음이라 간격을 한 번 더 띄운다 */
+  .page-head__summary { margin-top: var(--sp-4); }
   .section { padding: var(--sp-8) 0 var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-6); }
   .section { scroll-margin-top: var(--header); }
   .measure { max-width: 40em; }

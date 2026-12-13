@@ -163,7 +163,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               </div>
             )}
             {(firstProblem || firstResult) && (
-              <dl className="kv kv--ruled" aria-label="요약">
+              <dl className="kv kv--ruled page-head__summary" aria-label="요약">
                 {firstProblem && (
                   <>
                     <dt>문제</dt>
