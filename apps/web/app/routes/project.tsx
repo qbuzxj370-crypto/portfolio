@@ -365,8 +365,9 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               {show("troubleshooting") && (
                 <Section id="troubleshooting" title={TITLE.troubleshooting}>
                   <ul className="rows">
-                    {p.troubleshooting.map((t) => (
-                      <li key={t.title} className="row">
+                    {p.troubleshooting.map((t, i) => (
+                      // 첫 화면 증상 색인이 이 번호로 바로 온다
+                      <li key={t.title} id={`troubleshooting-${i + 1}`} className="row">
                         <span className="row__main stack">
                           <span className="row__title">{t.title}</span>
                           <dl className="kv">
