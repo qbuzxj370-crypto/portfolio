@@ -17,6 +17,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <Links />
       </head>
       <body className="ui">
+        {/* 키보드 사용자가 머리글 메뉴를 매번 지나지 않게. 각 화면의 <main id="main">으로 간다 */}
+        <a className="skip-link" href="#main">
+          본문으로 건너뛰기
+        </a>
         {children}
         <ScrollRestoration />
         <Scripts />

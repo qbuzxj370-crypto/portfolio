@@ -129,7 +129,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
     <div className="page">
       <SiteHeader name={profile.name} menu={menu} onHome={false} current={projectsSectionId} />
       <div className="wrap">
-        <main>
+        <main id="main">
           <div className="page-head">
             <div className="cluster">
               <Link className="link" to={projectsSectionId ? `/#${projectsSectionId}` : "/"}>

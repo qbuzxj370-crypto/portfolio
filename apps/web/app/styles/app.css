@@ -82,6 +82,13 @@
   }
   /* :where()는 우선순위를 0으로 만들어 .btn--primary 같은 클래스 색을 덮지 않는다 */
   :where(.ui) a { color: inherit; text-decoration: none; }
+  /* 본문 바로가기: 평소에는 화면 밖, 키보드 포커스를 받으면 왼쪽 위에 보인다 */
+  .skip-link {
+    position: absolute; left: var(--sp-3); top: var(--sp-3); z-index: 100; transform: translateY(-200%);
+    padding: var(--sp-2) var(--sp-4); background: var(--color-text); color: var(--color-on-text); font-weight: 700;
+  }
+  .skip-link:focus { transform: none; }
+  #main { scroll-margin-top: var(--header); }
   /* 내용이 짧은 화면(404 등)에서도 바닥글이 화면 아래에 붙는다 */
   .page {
     display: flex; flex-direction: column;

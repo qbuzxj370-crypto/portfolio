@@ -33,7 +33,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
     <div className="page" id="top">
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
-        <main>
+        <main id="main">
           <Hero profile={profile} projects={projects} />
           {sections.sections
             .filter((s) => s.visible)
