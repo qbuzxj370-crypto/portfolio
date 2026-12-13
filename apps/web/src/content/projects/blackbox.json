@@ -150,7 +150,7 @@
       "alternatives": [
         "Anthropic SDK를 직접 사용"
       ],
-      "reason": "개발은 Gemini, 운영은 Bedrock으로 공급자가 바뀌는 일이 예정되어 있었다. SDK를 직접 쓰면 코드가 한 공급자에 묶여 옮길 때 코드를 고쳐야 한다. 모델 호출 코드를 한 곳에 모으고 공급자·모델명·상한은 설정에 두었다.",
+      "reason": "개발은 Gemini, 운영은 Bedrock으로 공급자가 바뀔 예정이었다. SDK를 직접 쓰면 코드가 한 공급자에 묶여 옮길 때 코드를 고쳐야 한다. 모델 호출 코드를 한 곳에 모으고 공급자·모델명·상한은 설정에 두었다.",
       "evidence": "https://github.com/thswjdguq/blackbox/pull/92"
     },
     {
