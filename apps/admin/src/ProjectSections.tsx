@@ -20,7 +20,7 @@ interface Props {
   errors: Errors;
   errorAt: (errors: Errors, prefix: string) => string | undefined;
   states: Record<ProjectSectionKey, SectionState>;
-  /** 이미지 파일을 저장소에 올리고 공개 경로를 돌려준다 */
+  /** 이미지 파일을 저장소에 업로드하고 공개 경로를 돌려준다 */
   uploadImage: (file: File, done: (path: string) => void) => void;
   uploading: boolean;
 }
@@ -41,7 +41,7 @@ function TextArea({ id, label, hint, error, value, onChange }: { id: string; lab
   );
 }
 
-/** 이미지 한 장 고르기: 고르면 바로 저장소에 올리고 경로를 칸에 넣는다 */
+/** 이미지 한 장 고르기: 고르면 바로 저장소에 업로드하고 경로를 칸에 넣는다 */
 function ImagePick({ id, label, hint, error, value, uploading, onPick, onClear }: { id: string; label: string; hint: string; error?: string; value: string | null; uploading: boolean; onPick: (file: File) => void; onClear?: () => void }) {
   return (
     <Field id={id} label={label} hint={hint} error={error}>
@@ -131,7 +131,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
               <ImagePick
                 id={`feature-${i}-image`}
                 label="화면 캡처"
-                hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 올라갑니다"
+                hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 업로드됩니다"
                 error={e(`features.${i}.image`)}
                 value={item.image}
                 uploading={uploading}
@@ -163,7 +163,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
               <ImagePick
                 id={`figure-${i}-image`}
                 label="이미지 (필수)"
-                hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 올라갑니다"
+                hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 업로드됩니다"
                 error={e(`figures.${i}.image`)}
                 value={item.image}
                 uploading={uploading}

@@ -160,18 +160,18 @@ export function ProjectEditor({ id }: { id: string | null }) {
     await submit();
   };
 
-  /** 이미지를 저장소에 올리고 경로를 넘긴다. 대표 이미지·기능 화면·설계 문서가 같이 쓴다 */
+  /** 이미지를 저장소에 업로드하고 경로를 넘긴다. 대표 이미지·기능 화면·설계 문서가 같이 쓴다 */
   const uploadTo = (file: File, done: (path: string) => void) => {
     const projectId = draft.id.trim();
     if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(projectId)) {
-      setFields([{ path: "id", message: "이미지를 올리기 전에 ID를 먼저 정하세요. 파일 이름에 쓰입니다." }]);
+      setFields([{ path: "id", message: "이미지를 업로드하기 전에 ID를 먼저 정하세요. 파일 이름에 쓰입니다." }]);
       return;
     }
     save.reset();
     upload.run(async () => {
       const { image } = await uploadImage(file, projectId);
       done(image);
-    }, "이미지를 저장소에 올렸습니다. 프로젝트를 저장해야 연결됩니다.");
+    }, "이미지를 저장소에 업로드했습니다. 프로젝트를 저장해야 연결됩니다.");
   };
   const pickImage = (file: File) =>
     uploadTo(file, (image) => {
@@ -366,7 +366,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
             </div>
           )}
         />
-        <Field id="image" label="대표 이미지" hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 올라갑니다" error={errors.image}>
+        <Field id="image" label="대표 이미지" hint="JPEG·PNG·WebP, 2MB 이하. 고르면 바로 저장소에 업로드됩니다" error={errors.image}>
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -379,7 +379,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
             {...describedBy("image", errors.image, true)}
           />
         </Field>
-        {preview && <img className="preview" src={preview} alt="올린 이미지 미리보기" />}
+        {preview && <img className="preview" src={preview} alt="업로드한 이미지 미리보기" />}
         <div className="cluster">
           <span className="t-small">{draft.image ?? "이미지 없음"}</span>
           {draft.image && (
