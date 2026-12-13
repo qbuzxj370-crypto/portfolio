@@ -7,8 +7,8 @@ export interface MenuItem {
   label: string;
 }
 
-/** 화면 세로 가운데를 지나는 섹션을 현재 섹션으로 본다 */
-function useCurrentSection(enabled: boolean, ids: string): string | null {
+/** 화면 세로 가운데를 지나는 섹션을 현재 섹션으로 본다. 머리글 메뉴와 상세 페이지 목차가 같이 쓴다 */
+export function useCurrentSection(enabled: boolean, ids: string): string | null {
   const [current, setCurrent] = useState<string | null>(null);
   useEffect(() => {
     if (!enabled) return;

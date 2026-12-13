@@ -4,7 +4,7 @@ import { Diagram } from "../components/Diagram";
 import { useImageViewer, type ViewerImage } from "../components/ImageViewer";
 import { ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
-import { SiteHeader } from "../components/SiteHeader";
+import { SiteHeader, useCurrentSection } from "../components/SiteHeader";
 import { lastUpdated, loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
 
@@ -61,10 +61,10 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
-/** 섹션 머리: 모든 상세 섹션이 같은 모양을 쓴다 */
-function Section({ title, note, children }: { title: string; note?: string; children: React.ReactNode }) {
+/** 섹션 머리: 모든 상세 섹션이 같은 모양을 쓴다. id는 목차가 가리키는 주소 */
+function Section({ id, title, note, children }: { id?: string; title: string; note?: string; children: React.ReactNode }) {
   return (
-    <section className="section">
+    <section className="section" id={id}>
       <div className="spread section__head">
         <h2 className="t-2">{title}</h2>
         {note && <p className="t-small t-muted">{note}</p>}
@@ -98,6 +98,14 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
     ...(show("figures") ? p.figures.map((f) => ({ src: f.image, title: f.title })) : []),
   ];
   const { trigger, viewer } = useImageViewer(viewable, images);
+  // 목차: 화면에 나오는 섹션만, 나오는 순서대로. 수상은 제목 아래에 있어 넣지 않는다
+  const screenTitle = p.image ? "화면" : "구조";
+  const toc = [
+    { id: "overview", title: "개요" },
+    ...(p.image || p.diagram ? [{ id: "screen", title: screenTitle }] : []),
+    ...PROJECT_SECTIONS.filter((s) => s.key !== "recognition" && show(s.key)).map((s) => ({ id: s.key, title: s.label })),
+  ];
+  const current = useCurrentSection(true, toc.map((t) => t.id).join(" "));
   // 근거 링크: 직접 써 볼 수 있는 데모를 맨 앞(주요 버튼)에
   const links = [
     { label: "데모", href: p.links.demo, primary: true },
@@ -178,248 +186,265 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             )}
           </div>
 
-          <Section title="개요">
-            <dl className="kv kv--ruled">
-              {p.overview && (
-                <>
-                  <dt>소개</dt>
-                  <dd>{p.overview}</dd>
-                </>
-              )}
-              <dt>기간</dt>
-              <dd>{formatPeriod(p.period)}</dd>
-              <dt>유형</dt>
-              <dd>{typeLine}</dd>
-              {categoryLine && (
-                <>
-                  <dt>카테고리</dt>
-                  <dd>{categoryLine}</dd>
-                </>
-              )}
-              {p.role.length > 0 && (
-                <>
-                  <dt>역할</dt>
-                  <dd>{p.role.join(", ")}</dd>
-                </>
-              )}
-              {techLine && (
-                <>
-                  <dt>사용 기술</dt>
-                  <dd>{techLine}</dd>
-                </>
-              )}
-              {projectTechLine && (
-                <>
-                  <dt>함께 쓴 기술</dt>
-                  <dd className="t-muted">{projectTechLine}</dd>
-                </>
-              )}
-              {updated && (
-                <>
-                  <dt>최종 수정일</dt>
-                  <dd>{updated.replaceAll("-", ".")}</dd>
-                </>
-              )}
-            </dl>
-          </Section>
-
-          {(p.image || p.diagram) && (
-            <Section title={p.image ? "화면" : "구조"}>
-              {p.image ? (
-                trigger(
-                  p.image,
-                  <ProjectImage
-                    src={p.image}
-                    alt={`${p.title} 대표 이미지`}
-                    info={images[p.image]}
-                    sizes="(max-width: 1200px) 100vw, 1120px"
-                    eager
-                  />,
-                )
-              ) : (
-                p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
-              )}
-            </Section>
-          )}
-
-          {show("problems") && (
-            <Section title={TITLE.problems}>
-              <ul className="rows">
-                {p.problems.map((x) => (
-                  <li key={x.title} className="row">
-                    <span className="row__main">
-                      <span className="row__title">{x.title}</span>
-                      <span className="t-body">{x.detail}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
-
-          {show("features") && (
-            <Section title={TITLE.features}>
-              <div className="grid-cards">
-                {p.features.map((f) => (
-                  <article key={f.title} className="panel stack stack--md">
-                    {f.image &&
-                      trigger(f.image, <ProjectImage src={f.image} alt={`${f.title} 화면`} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
-                    <h3 className="t-3">{f.title}</h3>
-                    <p className="t-body">{f.description}</p>
-                    <Evidence href={f.evidence} />
-                  </article>
-                ))}
-              </div>
-            </Section>
-          )}
-
-          {show("highlights") && (
-            <Section title={TITLE.highlights}>
-              <ol className="rows">
-                {p.highlights.map((text, index) => (
-                  <li key={text} className="row">
-                    <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
-                    <span className="row__main t-body">{text}</span>
+          <div className="detail-layout">
+            <nav className="toc" aria-label="이 페이지의 목차">
+              <p className="toc__title">목차</p>
+              <ol className="toc__list">
+                {toc.map((t) => (
+                  <li key={t.id}>
+                    <a href={`#${t.id}`} aria-current={current === t.id ? "true" : undefined}>
+                      {t.title}
+                    </a>
                   </li>
                 ))}
               </ol>
-            </Section>
-          )}
+            </nav>
+            <div className="detail-body">
+              <Section id="overview" title="개요">
+                <dl className="kv kv--ruled">
+                  {p.overview && (
+                    <>
+                      <dt>소개</dt>
+                      <dd>{p.overview}</dd>
+                    </>
+                  )}
+                  <dt>기간</dt>
+                  <dd>{formatPeriod(p.period)}</dd>
+                  <dt>유형</dt>
+                  <dd>{typeLine}</dd>
+                  {categoryLine && (
+                    <>
+                      <dt>카테고리</dt>
+                      <dd>{categoryLine}</dd>
+                    </>
+                  )}
+                  {p.role.length > 0 && (
+                    <>
+                      <dt>역할</dt>
+                      <dd>{p.role.join(", ")}</dd>
+                    </>
+                  )}
+                  {techLine && (
+                    <>
+                      <dt>사용 기술</dt>
+                      <dd>{techLine}</dd>
+                    </>
+                  )}
+                  {projectTechLine && (
+                    <>
+                      <dt>함께 쓴 기술</dt>
+                      <dd className="t-muted">{projectTechLine}</dd>
+                    </>
+                  )}
+                  {updated && (
+                    <>
+                      <dt>최종 수정일</dt>
+                      <dd>{updated.replaceAll("-", ".")}</dd>
+                    </>
+                  )}
+                </dl>
+              </Section>
 
-          {show("figures") && (
-            <Section title={TITLE.figures} note="그림을 누르면 크게 봅니다">
-              <div className="grid-cards">
-                {p.figures.map((f) => (
-                  <figure key={f.title} className="panel stack stack--md figure">
-                    {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
-                    <figcaption className="stack">
-                      <span className="t-3">{f.title}</span>
-                      {f.description && <span className="t-body">{f.description}</span>}
-                    </figcaption>
-                  </figure>
-                ))}
-              </div>
-            </Section>
-          )}
+              {(p.image || p.diagram) && (
+                <Section id="screen" title={screenTitle}>
+                  {p.image ? (
+                    trigger(
+                      p.image,
+                      <ProjectImage
+                        src={p.image}
+                        alt={`${p.title} 대표 이미지`}
+                        info={images[p.image]}
+                        sizes="(max-width: 1200px) 100vw, 1120px"
+                        eager
+                      />,
+                    )
+                  ) : (
+                    p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
+                  )}
+                </Section>
+              )}
 
-          {show("decisions") && (
-            <Section title={TITLE.decisions}>
-              <ul className="rows">
-                {p.decisions.map((d) => (
-                  <li key={d.choice} className="row">
-                    <span className="row__main">
-                      <span className="row__title">{d.choice}</span>
-                      {d.alternatives.length > 0 && <span className="row__meta">검토한 대안: {d.alternatives.join(", ")}</span>}
-                      <span className="t-body">{d.reason}</span>
-                      <Evidence href={d.evidence} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("problems") && (
+                <Section id="problems" title={TITLE.problems}>
+                  <ul className="rows">
+                    {p.problems.map((x) => (
+                      <li key={x.title} className="row">
+                        <span className="row__main">
+                          <span className="row__title">{x.title}</span>
+                          <span className="t-body">{x.detail}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
 
-          {show("troubleshooting") && (
-            <Section title={TITLE.troubleshooting}>
-              <ul className="rows">
-                {p.troubleshooting.map((t) => (
-                  <li key={t.title} className="row">
-                    <span className="row__main stack">
-                      <span className="row__title">{t.title}</span>
-                      <dl className="kv">
-                        <dt>증상</dt>
-                        <dd>{t.symptom}</dd>
-                        <dt>원인</dt>
-                        <dd>{t.cause}</dd>
-                        <dt>해결</dt>
-                        <dd>{t.solution}</dd>
-                        {t.result && (
-                          <>
-                            <dt>결과</dt>
-                            <dd>
-                              {resultText(t.result)}
-                              <span className="row__meta"> (조건: {t.result.condition})</span>
-                            </dd>
-                          </>
-                        )}
-                      </dl>
-                      <Evidence href={t.evidence} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("features") && (
+                <Section id="features" title={TITLE.features}>
+                  <div className="grid-cards">
+                    {p.features.map((f) => (
+                      <article key={f.title} className="panel stack stack--md">
+                        {f.image &&
+                          trigger(f.image, <ProjectImage src={f.image} alt={`${f.title} 화면`} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
+                        <h3 className="t-3">{f.title}</h3>
+                        <p className="t-body">{f.description}</p>
+                        <Evidence href={f.evidence} />
+                      </article>
+                    ))}
+                  </div>
+                </Section>
+              )}
 
-          {show("results") && (
-            <Section title={TITLE.results} note="측정 조건을 함께 적습니다">
-              <ul className="rows">
-                {p.results.map((r) => (
-                  <li key={r.metric} className="row">
-                    <span className="row__main">
-                      <span className="row__title">{resultText(r)}</span>
-                      <span className="row__meta">조건: {r.condition}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("highlights") && (
+                <Section id="highlights" title={TITLE.highlights}>
+                  <ol className="rows">
+                    {p.highlights.map((text, index) => (
+                      <li key={text} className="row">
+                        <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
+                        <span className="row__main t-body">{text}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </Section>
+              )}
 
-          {show("verification") && (
-            <Section title={TITLE.verification}>
-              <ul className="bullets t-body">
-                {p.verification.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("figures") && (
+                <Section id="figures" title={TITLE.figures} note="그림을 누르면 크게 봅니다">
+                  <div className="grid-cards">
+                    {p.figures.map((f) => (
+                      <figure key={f.title} className="panel stack stack--md figure">
+                        {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
+                        <figcaption className="stack">
+                          <span className="t-3">{f.title}</span>
+                          {f.description && <span className="t-body">{f.description}</span>}
+                        </figcaption>
+                      </figure>
+                    ))}
+                  </div>
+                </Section>
+              )}
 
-          {show("collaboration") && (
-            <Section title={TITLE.collaboration}>
-              <ul className="bullets t-body">
-                {p.collaboration.map((text) => (
-                  <li key={text}>{text}</li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("decisions") && (
+                <Section id="decisions" title={TITLE.decisions}>
+                  <ul className="rows">
+                    {p.decisions.map((d) => (
+                      <li key={d.choice} className="row">
+                        <span className="row__main">
+                          <span className="row__title">{d.choice}</span>
+                          {d.alternatives.length > 0 && <span className="row__meta">검토한 대안: {d.alternatives.join(", ")}</span>}
+                          <span className="t-body">{d.reason}</span>
+                          <Evidence href={d.evidence} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
 
-          {show("retrospective") && (
-            <Section title={TITLE.retrospective}>
-              <div className="grid-cards">
-                {retro.map((x) => (
-                  <section key={x.label} className="panel stack" aria-label={`${x.label} ${x.note}`}>
-                    <h3 className="t-3">
-                      {x.label} <span className="t-small t-muted">{x.note}</span>
-                    </h3>
-                    <ul className="bullets t-body">
-                      {x.items.map((text) => (
-                        <li key={text}>{text}</li>
-                      ))}
-                    </ul>
-                  </section>
-                ))}
-              </div>
-            </Section>
-          )}
+              {show("troubleshooting") && (
+                <Section id="troubleshooting" title={TITLE.troubleshooting}>
+                  <ul className="rows">
+                    {p.troubleshooting.map((t) => (
+                      <li key={t.title} className="row">
+                        <span className="row__main stack">
+                          <span className="row__title">{t.title}</span>
+                          <dl className="kv">
+                            <dt>증상</dt>
+                            <dd>{t.symptom}</dd>
+                            <dt>원인</dt>
+                            <dd>{t.cause}</dd>
+                            <dt>해결</dt>
+                            <dd>{t.solution}</dd>
+                            {t.result && (
+                              <>
+                                <dt>결과</dt>
+                                <dd>
+                                  {resultText(t.result)}
+                                  <span className="row__meta"> (조건: {t.result.condition})</span>
+                                </dd>
+                              </>
+                            )}
+                          </dl>
+                          <Evidence href={t.evidence} />
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
 
-          {show("aiUsage") && (
-            <Section title={TITLE.aiUsage}>
-              <ul className="rows">
-                {p.aiUsage.map((a) => (
-                  <li key={`${a.tool}-${a.usage}`} className="row">
-                    <span className="row__main">
-                      <span className="row__title">{a.tool}</span>
-                      <span className="t-body">{a.usage}</span>
-                      <span className="row__meta">검증: {a.verification}</span>
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Section>
-          )}
+              {show("results") && (
+                <Section id="results" title={TITLE.results} note="측정 조건을 함께 적습니다">
+                  <ul className="rows">
+                    {p.results.map((r) => (
+                      <li key={r.metric} className="row">
+                        <span className="row__main">
+                          <span className="row__title">{resultText(r)}</span>
+                          <span className="row__meta">조건: {r.condition}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {show("verification") && (
+                <Section id="verification" title={TITLE.verification}>
+                  <ul className="bullets t-body">
+                    {p.verification.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {show("collaboration") && (
+                <Section id="collaboration" title={TITLE.collaboration}>
+                  <ul className="bullets t-body">
+                    {p.collaboration.map((text) => (
+                      <li key={text}>{text}</li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+              {show("retrospective") && (
+                <Section id="retrospective" title={TITLE.retrospective}>
+                  <div className="grid-cards">
+                    {retro.map((x) => (
+                      <section key={x.label} className="panel stack" aria-label={`${x.label} ${x.note}`}>
+                        <h3 className="t-3">
+                          {x.label} <span className="t-small t-muted">{x.note}</span>
+                        </h3>
+                        <ul className="bullets t-body">
+                          {x.items.map((text) => (
+                            <li key={text}>{text}</li>
+                          ))}
+                        </ul>
+                      </section>
+                    ))}
+                  </div>
+                </Section>
+              )}
+
+              {show("aiUsage") && (
+                <Section id="aiUsage" title={TITLE.aiUsage}>
+                  <ul className="rows">
+                    {p.aiUsage.map((a) => (
+                      <li key={`${a.tool}-${a.usage}`} className="row">
+                        <span className="row__main">
+                          <span className="row__title">{a.tool}</span>
+                          <span className="t-body">{a.usage}</span>
+                          <span className="row__meta">검증: {a.verification}</span>
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </Section>
+              )}
+
+            </div>
+          </div>
 
           {next && (
             <Section title="다음 프로젝트">
