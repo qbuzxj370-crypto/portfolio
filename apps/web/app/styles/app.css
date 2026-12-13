@@ -219,6 +219,8 @@
   /* ---------- 면 ---------- */
 
   .panel { padding: var(--sp-5); background: var(--color-surface); border: var(--bw-strong) solid var(--color-text); box-shadow: var(--shadow-hard); }
+  /* 도구 패널(필터 등): 그림자를 빼 콘텐츠(카드)보다 한 단계 가볍게 */
+  .panel--tool { box-shadow: none; }
   .card {
     position: relative;
     height: 100%;
