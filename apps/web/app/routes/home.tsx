@@ -1,7 +1,7 @@
 import { formatPeriod, type Profile, type Project, type Section, visibleSections } from "@portfolio/shared";
 import { Fragment, type ReactNode } from "react";
 import { Link } from "react-router";
-import { CopyButton } from "../components/CopyButton";
+import { Contact } from "../components/Contact";
 import { ProjectBrowser } from "../components/ProjectBrowser";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
@@ -218,63 +218,3 @@ function SectionBlock({ section, content }: { section: Section; content: SiteCon
   }
 }
 
-function Contact({ profile }: { profile: Profile }) {
-  // 값이 없는 줄은 숨긴다. 자리 표시([이력서] 등)를 공개 화면에 내보내지 않는다
-  return (
-    <dl className="kv kv--ruled measure">
-      {profile.email && (
-        <>
-          <dt>이메일</dt>
-          <dd>
-            <span className="cluster">
-              <a className="link" href={`mailto:${profile.email}`}>
-                {profile.email}
-              </a>
-              <CopyButton text={profile.email} label="주소 복사" />
-            </span>
-          </dd>
-        </>
-      )}
-      {profile.github && (
-        <>
-          <dt>GitHub</dt>
-          <dd>
-            <a className="link" href={profile.github}>
-              {profile.github} ↗
-            </a>
-          </dd>
-        </>
-      )}
-      {profile.blog && (
-        <>
-          <dt>글</dt>
-          <dd>
-            <a className="link" href={profile.blog}>
-              기술 글 ↗
-            </a>
-          </dd>
-        </>
-      )}
-      {profile.notion && (
-        <>
-          <dt>Notion</dt>
-          <dd>
-            <a className="link" href={profile.notion}>
-              Notion ↗
-            </a>
-          </dd>
-        </>
-      )}
-      {profile.resume && (
-        <>
-          <dt>이력서</dt>
-          <dd>
-            <a className="link" href={profile.resume}>
-              이력서 PDF ↗
-            </a>
-          </dd>
-        </>
-      )}
-    </dl>
-  );
-}

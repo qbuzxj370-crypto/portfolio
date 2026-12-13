@@ -81,7 +81,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
         </p>
       </div>
 
-      <section className="panel stack stack--md" aria-label="프로젝트 찾기">
+      <section className="panel panel--tool stack stack--md" aria-label="프로젝트 찾기">
         <div className="spread">
           <div className="cluster">
             <label htmlFor="project-search" className="sr-only">

@@ -1,5 +1,6 @@
 import { formatPeriod, PROJECT_SECTIONS, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
 import { data, Link } from "react-router";
+import { Contact } from "../components/Contact";
 import { Diagram } from "../components/Diagram";
 import { useImageViewer, type ViewerImage } from "../components/ImageViewer";
 import { ProjectImage } from "../components/ProjectImage";
@@ -163,7 +164,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               </div>
             )}
             {(firstProblem || firstResult) && (
-              <dl className="kv kv--ruled" aria-label="요약">
+              <dl className="kv kv--ruled page-head__summary" aria-label="요약">
                 {firstProblem && (
                   <>
                     <dt>문제</dt>
@@ -482,6 +483,10 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               </ul>
             </Section>
           )}
+          {/* 다 읽은 뒤 연락하려고 홈으로 돌아가지 않게 */}
+          <Section title="연락처">
+            <Contact profile={profile} />
+          </Section>
         </main>
       </div>
       {viewer}
