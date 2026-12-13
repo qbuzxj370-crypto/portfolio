@@ -1,5 +1,5 @@
 import { type Project, projectsByTech, type TechStackItem, type TechStackList } from "@portfolio/shared";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { TechIcon } from "./TechIcon";
 
@@ -33,7 +33,7 @@ function TechGroup({ label, items, usage, icons, selectedId, onPick }: GroupProp
             >
               <TechIcon path={item.icon ? icons[item.icon] : undefined} label={item.label} />
               <span className="tile__text">
-                <span className="tile__label">{item.label}</span>
+                <span className="tile__label">{softBreaks(item.label)}</span>
                 {count > 0 && <span className="tile__sub">프로젝트 {count}건</span>}
               </span>
             </button>
@@ -103,4 +103,15 @@ export function TechStack({ techStack, projects, icons }: Props) {
       </aside>
     </div>
   );
+}
+
+/** 붙여 쓴 영문 이름(OpenRouteService)은 낱말 경계에서만 줄을 바꾼다. 없으면 글자 중간에서 끊긴다 */
+function softBreaks(label: string): ReactNode[] {
+  let at = 0;
+  return label.split(/(?<=[a-z])(?=[A-Z])/).flatMap((part) => {
+    const start = at;
+    at += part.length;
+    // 키는 글자 위치: 같은 이름 안에서 겹치지 않는다
+    return start === 0 ? [part] : [<wbr key={start} />, part];
+  });
 }
