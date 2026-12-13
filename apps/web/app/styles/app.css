@@ -33,11 +33,12 @@
   :root {
     --fs-display: clamp(2.125rem, 4.4vw, 3.375rem);
     --fs-1: clamp(2rem, 4vw, 3rem);
-    --fs-2: 2rem;
-    --fs-3: 1.3125rem;
-    --fs-body: 0.9375rem;
-    --fs-small: 0.875rem;
-    --fs-caption: 0.75rem;
+    /* 375px에서 1440px까지 화면 폭에 비례해 커진다. rem 항을 섞어 브라우저 글자 확대가 그대로 적용된다 (WCAG 1.4.4) */
+    --fs-2: clamp(1.5rem, 1.324rem + 0.751vw, 2rem);
+    --fs-3: clamp(1.1875rem, 1.1435rem + 0.188vw, 1.3125rem);
+    --fs-body: clamp(0.9375rem, 0.8935rem + 0.188vw, 1.0625rem);
+    --fs-small: clamp(0.875rem, 0.853rem + 0.094vw, 0.9375rem);
+    --fs-caption: clamp(0.8125rem, 0.7905rem + 0.094vw, 0.875rem);
 
     --sp-1: 4px;
     --sp-2: 8px;
