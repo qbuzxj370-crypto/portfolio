@@ -203,9 +203,10 @@
     border: var(--bw-strong) solid var(--color-text);
   }
 
-  /* 선택됨 · 현재 위치: 크림 옐로우 채움 + 검은 그림자 (색만으로 구별하지 않는다) */
+  /* 선택됨 · 현재 위치: 크림 옐로우 채움 + 안쪽 테두리로 두 배 굵은 선 + 검은 그림자 (색만으로 구별하지 않는다).
+     크림 옐로우는 흰 면과 명도 차가 작아(1.12:1) 굵은 선이 주된 신호다 */
   /* 앞에 .ui를 붙여 .tile, .chip 같은 단일 클래스보다 항상 우선한다 */
-  .ui [aria-pressed="true"] { background: var(--color-accent); color: var(--color-text); box-shadow: var(--shadow-hard-sm); }
+  .ui [aria-pressed="true"] { background: var(--color-accent); color: var(--color-text); font-weight: 800; box-shadow: inset 0 0 0 var(--bw-strong) var(--color-text), var(--shadow-hard-sm); }
   .ui .site-nav a[aria-current="page"],
   .ui .site-nav a[aria-current="true"] { color: var(--color-on-text); font-weight: 700; box-shadow: inset 0 -4px 0 var(--color-accent); }
 
