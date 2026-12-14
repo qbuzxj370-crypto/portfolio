@@ -341,7 +341,9 @@
     }
   ],
   "recognition": [],
-  "hiddenSections": [],
+  "hiddenSections": [
+    "aiUsage"
+  ],
   "links": {
     "notion": null,
     "github": "https://github.com/soldesk7/gyeot",
