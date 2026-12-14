@@ -339,7 +339,9 @@
   "recognition": [
     "한국인공지능융합기술학회 2026 추계학술대회 우수 발표 논문상(「PM 관리 업무 분석에 기반한 대학생 팀 프로젝트 지원 AI 에이전트 설계 및 구현」, 제1저자)"
   ],
-  "hiddenSections": [],
+  "hiddenSections": [
+    "aiUsage"
+  ],
   "links": {
     "notion": null,
     "github": "https://github.com/thswjdguq/blackbox",
