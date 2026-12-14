@@ -74,7 +74,7 @@ const render = (node: React.ReactNode) => renderToString(<MemoryRouter>{node}</M
 describe("저장된 문자열은 공개 화면에서 글자로만 나온다", () => {
   it("프로젝트 카드", () => {
     const html = render(
-      <ProjectCard project={project} techLabels={new Map([["fastapi", evil]])} categoryLabels={new Map([["side", evil]])} imageInfo={undefined} featured />,
+      <ProjectCard project={project} techLabels={new Map([["fastapi", evil]])} categoryLabels={new Map([["side", evil]])} images={{}} featured />,
     );
     expect(html).not.toMatch(dangerous);
     expect(html).toContain("&lt;script&gt;alert(1)&lt;/script&gt;");

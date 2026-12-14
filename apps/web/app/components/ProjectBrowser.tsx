@@ -182,7 +182,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
               featured={featured}
               techLabels={techLabels}
               categoryLabels={categoryLabels}
-              imageInfo={p.image ? images[p.image] : undefined}
+              images={images}
             />
           ))}
         </div>
