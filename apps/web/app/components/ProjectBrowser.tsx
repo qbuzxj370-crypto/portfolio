@@ -56,6 +56,9 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
   // 기술 분야와 세부 기술은 늘 보이고 나머지는 접는다
   const lead = facets.filter((f) => f.key === "group" || f.key === "tech");
   const rest = facets.filter((f) => !lead.includes(f));
+  // 접을 조건이 한 줄뿐이면 "조건 더 보기" 버튼이 그 줄만큼 자리를 차지해 접는 의미가 없다
+  const collapsible = rest.length > 1;
+  const shownFacets = expanded || !collapsible ? [...lead, ...rest] : lead;
   const restPicked = rest.filter((f) => picked[f.key] && f.options.some((o) => o.id === picked[f.key])).length;
 
   const pick = (key: FacetKey, id: string) => {
@@ -92,27 +95,28 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
       </div>
 
       <section className="panel panel--tool stack stack--md" aria-label="프로젝트 찾기">
-        <div className="spread">
-          <div className="cluster">
-            <label htmlFor="project-search" className="sr-only">
-              프로젝트 검색
-            </label>
-            <input
-              id="project-search"
-              className="input"
-              type="search"
+        <div className="tool-bar">
+          <label htmlFor="project-search" className="sr-only">
+            프로젝트 검색
+          </label>
+          <input
+            id="project-search"
+            className="input tool-bar__search"
+            type="search"
               value={query}
-              onChange={(e) => {
-                setQuery(e.target.value);
-                setLimit(PAGE_SIZE);
-              }}
-              placeholder="제목, 설명, 기술 검색"
-            />
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setLimit(PAGE_SIZE);
+            }}
+            placeholder="제목, 설명, 기술 검색"
+          />
+          {/* 고른 조건이 없으면 초기화할 것이 없다 */}
+          {filtered && (
             <button type="button" className="chip" onClick={reset}>
               조건 초기화
             </button>
-          </div>
-          <fieldset className="cluster" aria-label="보기 방식">
+          )}
+          <fieldset className="cluster tool-bar__end" aria-label="보기 방식">
             <button type="button" className="chip" aria-pressed={view === "grid"} onClick={() => setView("grid")}>
               격자
             </button>
@@ -121,9 +125,17 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
             </button>
           </fieldset>
         </div>
-        {(expanded ? [...lead, ...rest] : lead).map((facet) => (
-          <fieldset key={`${facet.key}-${facet.label}`} className="filter-row" aria-label={facet.label}>
-            <span className="filter-row__label">{facet.label}</span>
+        {shownFacets.map((facet) => (
+          <fieldset
+            key={`${facet.key}-${facet.label}`}
+            // 세부 기술은 기술 분야에서 열린 하위 단계라 구분선 없이 바로 붙인다
+            className={facet.key === "tech" ? "filter-row filter-row--sub" : "filter-row"}
+            aria-label={facet.label}
+          >
+            <span className="filter-row__label">
+              {facet.key === "tech" && <span aria-hidden="true">↳ </span>}
+              {facet.label}
+            </span>
             <div className="cluster">
               {facet.options.map((option) => (
                 <button
@@ -142,7 +154,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
             </div>
           </fieldset>
         ))}
-        {rest.length > 0 && (
+        {collapsible && (
           <div className="cluster">
             <button type="button" className="chip" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
               {expanded ? "조건 접기" : `조건 더 보기 (${rest.length}개)`}
