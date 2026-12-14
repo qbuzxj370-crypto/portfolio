@@ -121,8 +121,8 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
   const firstResult = show("results") ? p.results[0] : undefined;
   const retro = [
     { label: "Keep", note: "유지할 점", items: p.retrospective.keep },
-    { label: "Problem", note: "아쉬운 점", items: p.retrospective.problem },
-    { label: "Try", note: "다음에 해 볼 것", items: p.retrospective.try },
+    { label: "Problem", note: "문제점", items: p.retrospective.problem },
+    { label: "Try", note: "시도할 점", items: p.retrospective.try },
   ].filter((x) => x.items.length > 0);
 
   return (
@@ -331,7 +331,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               )}
 
               {show("figures") && (
-                <Section id="figures" title={TITLE.figures} note="그림을 누르면 크게 봅니다">
+                <Section id="figures" title={TITLE.figures} note="그림을 선택하면 확대해 표시합니다">
                   <div className="grid-cards">
                     {p.figures.map((f) => (
                       <figure key={f.title} className="panel stack stack--md figure">
@@ -397,7 +397,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               )}
 
               {show("results") && (
-                <Section id="results" title={TITLE.results} note="측정 조건을 함께 적습니다">
+                <Section id="results" title={TITLE.results} note="모든 수치에 측정 조건을 함께 표기합니다">
                   <ul className="rows">
                     {p.results.map((r) => (
                       <li key={r.metric} className="row">
