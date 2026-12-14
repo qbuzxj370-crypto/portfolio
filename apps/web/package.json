@@ -8,6 +8,7 @@
     "build": "node scripts/images.ts && react-router build && node scripts/flatten-base.ts && node scripts/not-found.ts && node scripts/write-version.ts",
     "typecheck": "react-router typegen && tsc -p tsconfig.json",
     "images": "node scripts/images.ts",
+    "pdf": "node scripts/pdf.ts",
     "test": "vitest run",
     "test:e2e": "playwright test"
   },
