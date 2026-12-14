@@ -214,6 +214,14 @@
   ],
   "troubleshooting": [
     {
+      "title": "응급실 조회 결과가 시간대에 따라 줄어들다 18시 이후 0건",
+      "symptom": "같은 좌표인데 15시에는 60건, 17시 56분에는 12.7km 밖 4건, 18시 5분에는 0건이 반환됐다.",
+      "cause": "처음에는 앱이 요청 URL을 잘못 조립한다고 의심했으나 같은 조건으로 공공데이터를 직접 호출해도 결과가 같아 배제했다. 17시 56분 조회에서 남은 4곳의 종료 시각(endTime)이 모두 1800인 점에서 진료시간 필터를 가정했고 18시 이후 0건으로 확정했다. 좌표 기반 오퍼레이션(getEgytLcinfoInqire)이 기관 진료시간으로 결과를 필터링했다. 활용가이드에는 이 조건이 적혀 있지 않았다.",
+      "solution": "시간 필터가 없는 전국 목록 오퍼레이션으로 바꾸고 하버사인 거리 계산·정렬, 좌표 결측 제외, 실측 기반 타임아웃(10초)을 넣었다. 공공데이터포털에 오류를 신고했고 제공기관이 조회 조건을 수정했다. 수정 후 마감한 기관과 24시간 기관이 함께 나오는 것을 실측으로 확인했다.",
+      "result": null,
+      "evidence": "https://github.com/soldesk7/gyeot/pull/29"
+    },
+    {
       "title": "Gemini 인식이 400 invalid argument로 전부 실패",
       "symptom": "사진 인식 요청이 모두 실패해 unknown 폴백만 반환됐다. Spring AI가 원본 오류 본문을 뭉개 로그에는 400 invalid argument만 남았다.",
       "cause": "이미지가 아닌 MIME 전송과 구조화 출력(responseSchema)을 차례로 의심했으나 MIME을 명시해도, 구조화 출력을 빼도 400이 유지돼 배제했다. 옵션을 통째로 제거하자 정상 응답이 와 원인을 옵션으로 좁혔다. gemini-flash-latest 별칭이 Gemini 3.x 계열로 이동했고 3.x는 thinkingBudget 0(thinking 끄기)을 거부한다. 코드는 그대로인데 외부 모델이 바뀌었다.",
@@ -225,14 +233,6 @@
         "condition": "골드셋 20장, 안전 필터 차단 0/20, 분류 일치 14/16, 응답 p95 4.3초"
       },
       "evidence": "https://github.com/soldesk7/gyeot/commit/b3b3a16"
-    },
-    {
-      "title": "응급실 조회 결과가 시간대에 따라 줄어들다 18시 이후 0건",
-      "symptom": "같은 좌표인데 15시에는 60건, 17시 56분에는 12.7km 밖 4건, 18시 5분에는 0건이 반환됐다.",
-      "cause": "처음에는 앱이 요청 URL을 잘못 조립한다고 의심했으나 같은 조건으로 공공데이터를 직접 호출해도 결과가 같아 배제했다. 17시 56분 조회에서 남은 4곳의 종료 시각(endTime)이 모두 1800인 점에서 진료시간 필터를 가정했고 18시 이후 0건으로 확정했다. 좌표 기반 오퍼레이션(getEgytLcinfoInqire)이 기관 진료시간으로 결과를 필터링했다. 활용가이드에는 이 조건이 적혀 있지 않았다.",
-      "solution": "시간 필터가 없는 전국 목록 오퍼레이션으로 바꾸고 하버사인 거리 계산·정렬, 좌표 결측 제외, 실측 기반 타임아웃(10초)을 넣었다. 공공데이터포털에 오류를 신고했고 제공기관이 조회 조건을 수정했다. 수정 후 마감한 기관과 24시간 기관이 함께 나오는 것을 실측으로 확인했다.",
-      "result": null,
-      "evidence": "https://github.com/soldesk7/gyeot/pull/29"
     },
     {
       "title": "Gemini 호출 타임아웃을 걸어도 응답이 상한을 넘김",
@@ -248,28 +248,12 @@
       "evidence": "https://github.com/soldesk7/gyeot/commit/4211773"
     },
     {
-      "title": "브라우저로 API를 열면 JSON 대신 XML이 응답",
-      "symptom": "PR 리뷰 스크린샷에서 API 응답이 XML로 보였다. 프론트는 fetch 기본 헤더로 인해 JSON을 받아 화면에서는 드러나지 않았다.",
-      "cause": "공공데이터 XML 파싱용 jackson-dataformat-xml 의존성만으로 XML 응답 변환기가 자동 등록됐고 브라우저 Accept 헤더가 XML에 높은 우선순위를 줬다.",
-      "solution": "응답 형식을 고르는 단계에서 JSON만 남겨 고정했다. 예외 핸들러와 404 응답까지 덮기 위해 컨트롤러별 produces 지정은 쓰지 않았다.",
-      "result": null,
-      "evidence": "https://github.com/soldesk7/gyeot/pull/72"
-    },
-    {
       "title": "무저장 원칙인데 업로드 사진이 임시 파일로 디스크를 거침",
       "symptom": "코드에는 파일 저장이 없었지만 발표 준비 중 설정을 점검하다 업로드가 디스크를 거칠 수 있음을 발견했다.",
       "cause": "Spring Boot 4.1의 multipart file-size-threshold 기본값이 0이라 모든 업로드가 먼저 임시 파일로 쓰였다.",
       "solution": "file-size-threshold를 업로드 상한과 같은 10MB로 지정해 상한 이하 업로드가 메모리에만 머물게 했다.",
       "result": null,
       "evidence": "https://github.com/soldesk7/gyeot/commit/60eaa24"
-    },
-    {
-      "title": "공공데이터 일일 트래픽 소진으로 반나절 개발 중단",
-      "symptom": "공공데이터 호출이 429 API token quota exceeded로 거부돼 반나절 동안 개발과 검증이 중단됐다. 증상만으로는 인증 문제로 오해하기 쉬웠다.",
-      "cause": "캐시 갱신 주기를 확인하려고 refresh-ms를 100ms로 줄인 뒤 되돌리지 않아 약 7초짜리 전국 조회가 0.1초 간격으로 반복됐다.",
-      "solution": "설정을 되돌렸다. 갱신 주기 항목에는 임시로 줄였다면 반드시 되돌리라는 경고와 사고 날짜를 주석으로 남겼다.",
-      "result": null,
-      "evidence": "https://github.com/soldesk7/gyeot/blob/main/docs/retro/SP2.md"
     }
   ],
   "results": [
