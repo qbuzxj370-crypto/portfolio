@@ -301,7 +301,18 @@ pnpm build
 
 빌드 전에 콘텐츠 검증 및 타입 검사를 수행한다.
 
-### 8.3 코드 검사
+### 8.3 제출용 PDF
+
+사이트 JSON으로 A4 PDF 포트폴리오를 만든다 (DD-024). 빌드한 뒤 출력한다. 사이트 QR 코드는 `SITE_ORIGIN`이 있을 때만 들어간다.
+
+```bash
+BASE_PATH=/portfolio SITE_ORIGIN=https://qbuzxj370-crypto.github.io pnpm --filter ./apps/web build
+BASE_PATH=/portfolio pnpm --filter ./apps/web pdf
+```
+
+결과는 `apps/web/build/{이름}_Backend_Portfolio.pdf`다. 본문이 쪽을 넘치면 실패하고 넘친 쪽을 알려 준다.
+
+### 8.4 코드 검사
 
 - TypeScript 타입 검사
 - Zod 기반 콘텐츠 검증
