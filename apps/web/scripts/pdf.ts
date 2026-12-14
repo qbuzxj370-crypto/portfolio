@@ -34,8 +34,9 @@ try {
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
   // 늘어나는 요소(항목 간격·그림·목차 위치)를 고정한 채 본문 아래 여유를 잰다. 그림은 최소 높이(50mm)로 친다.
-  // 같은 글꼴이어도 CI(리눅스)는 줄바꿈이 달라 로컬보다 36px 더 길게 나온 적이 있어, 여유가 SAFETY_PX보다 작으면 실패한다
-  const SAFETY_PX = 40;
+  // 같은 글꼴이어도 CI(리눅스)는 줄바꿈이 달라 로컬보다 최대 36px 길게 나온다. 로컬에서는 여유 40px을 요구해 미리 잡고,
+  // 배포될 PDF를 만드는 CI에서는 실제로 넘칠 때만 실패한다
+  const SAFETY_PX = process.env.CI ? 0 : 40;
   await page.addStyleTag({
     content:
       ".sheet__body > * { flex-grow: 0 !important; } .sheet-figure { flex: 0 0 50mm !important; } .sheet-cover__toc { margin-top: 0 !important; }",
