@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ContentError, validateContent } from "./content.ts";
-import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, sectionStates, typeLabel, visibleSections } from "./derive.ts";
+import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, sectionStates, techGroupOf, typeLabel, visibleSections } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
 import { sectionListSchema } from "./schemas/section.ts";
@@ -84,11 +84,31 @@ describe("계산 값", () => {
     expect(projectsByTech(content.projects).get("fastapi")?.map((p) => p.id)).toEqual(["alpha", "beta"]);
   });
 
-  it("필터 순서는 카테고리 → 유형 → 상태 → 기술 그룹, 쓰인 값만", () => {
+  it("필터 순서는 기술 분야 → 카테고리 → 유형 → 상태, 쓰인 값만", () => {
     const facets = buildFacets(content.projects, content.categories, content.techStack);
-    expect(facets.map((f) => f.label)).toEqual(["카테고리", "유형", "상태", "백엔드", "데이터"]);
-    expect(facets[0]?.options.map((o) => o.id)).toEqual(["side", "contest"]);
-    expect(facets[3]?.options.map((o) => o.id)).toEqual(["fastapi"]);
+    expect(facets.map((f) => f.label)).toEqual(["기술 분야", "카테고리", "유형", "상태"]);
+    expect(facets[0]?.options.map((o) => o.id)).toEqual(["backend", "data"]);
+    expect(facets[1]?.options.map((o) => o.id)).toEqual(["side", "contest"]);
+  });
+
+  it("기술 분야를 고르면 바로 뒤에 그 분야의 세부 기술 행이 온다", () => {
+    const facets = buildFacets(content.projects, content.categories, content.techStack, "backend");
+    expect(facets.map((f) => f.label).slice(0, 2)).toEqual(["기술 분야", "백엔드 기술"]);
+    expect(facets[1]?.options.map((o) => o.id)).toEqual(["fastapi"]);
+  });
+
+  it("기술 분야 조건은 그 분야의 기술을 하나라도 쓴 프로젝트를 남긴다", () => {
+    const groupOf = techGroupOf(content.techStack);
+    const backend = content.projects.filter((p) => p.techStack.some((id) => groupOf.get(id) === "backend"));
+    expect(chipCount(content.projects, {}, "", labels, "group", "backend", groupOf)).toBe(backend.length);
+  });
+
+  it("기술 분야 칩의 수는 고른 세부 기술을 빼고 센다(분야를 바꾸면 세부 기술이 풀리므로)", () => {
+    const groupOf = techGroupOf(content.techStack);
+    const picked = { group: "data", tech: "postgresql" };
+    expect(chipCount(content.projects, picked, "", labels, "group", "backend", groupOf)).toBe(
+      chipCount(content.projects, {}, "", labels, "group", "backend", groupOf),
+    );
   });
 
   it("모든 프로젝트가 같은 값 하나뿐인 조건은 거르는 효과가 없어 빠진다", () => {

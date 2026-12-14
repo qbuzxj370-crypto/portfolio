@@ -267,6 +267,11 @@
   .zoomable { display: block; cursor: zoom-in; }
   .filter-row { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); align-items: center; padding-top: var(--sp-3); border-top: var(--bw) solid var(--color-line); }
   .filter-row__label { font-size: var(--fs-small); font-weight: 700; }
+  .filter-row--sub { padding-top: 0; border-top: 0; }
+  /* 검색 도구 줄: 검색창이 남는 폭을 차지하고 좁은 화면에서는 혼자 한 줄, 초기화·보기 방식은 다음 한 줄에 함께 */
+  .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
+  .tool-bar__search { flex: 1 1 16rem; max-width: 24rem; }
+  .tool-bar__end { margin-left: auto; }
   @media (max-width: 640px) { .filter-row { grid-template-columns: minmax(0, 1fr); } }
   .more { display: flex; justify-content: center; padding-top: var(--sp-2); }
   .empty { padding: var(--sp-7) var(--sp-5); border: var(--bw-strong) dashed var(--color-text); background: var(--color-surface); text-align: center; }
