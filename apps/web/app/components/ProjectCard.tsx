@@ -2,13 +2,13 @@ import { formatPeriod, type Project, typeLabel, visibleSections } from "@portfol
 import { Link } from "react-router";
 import type { ImageInfo } from "../lib/content.server";
 import { Diagram } from "./Diagram";
-import { ProjectImage } from "./ProjectImage";
+import { ProjectCover } from "./ProjectImage";
 
 interface Props {
   project: Project;
   techLabels: ReadonlyMap<string, string>;
   categoryLabels: ReadonlyMap<string, string>;
-  imageInfo: ImageInfo | undefined;
+  images: Record<string, ImageInfo>;
   /** 대표 프로젝트: 넓은 화면에서 두 칸을 차지하고 "대표" 표시 (DD-018) */
   featured?: boolean;
 }
@@ -25,18 +25,13 @@ const FEATURED_SIZES = "(max-width: 1163px) 100vw, 740px";
  * 링크는 제목에만 두고 cover-link로 카드 전체를 덮는다. 카드 전체를 링크로 감싸면 스크린 리더가
  * 구조도·태그까지 링크 이름으로 읽는다
  */
-export function ProjectCard({ project: p, techLabels, categoryLabels, imageInfo, featured = false }: Props) {
+export function ProjectCard({ project: p, techLabels, categoryLabels, images, featured = false }: Props) {
   const awarded = visibleSections(p).has("recognition");
   const categories = p.categories.map((id) => categoryLabels.get(id) ?? id).join(", ");
   return (
     <article className={featured ? "card card--featured" : "card"}>
       {p.image ? (
-        <ProjectImage
-          src={p.image}
-          alt={`${p.title} 대표 이미지`}
-          info={imageInfo}
-          sizes={featured ? FEATURED_SIZES : CARD_SIZES}
-        />
+        <ProjectCover project={p} images={images} sizes={featured ? FEATURED_SIZES : CARD_SIZES} />
       ) : (
         p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
       )}

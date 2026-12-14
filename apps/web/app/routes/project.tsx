@@ -4,7 +4,7 @@ import { data, Link } from "react-router";
 import { Contact } from "../components/Contact";
 import { Diagram } from "../components/Diagram";
 import { useImageViewer, type ViewerImage } from "../components/ImageViewer";
-import { ProjectImage } from "../components/ProjectImage";
+import { ProjectCover, ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader, useCurrentSection } from "../components/SiteHeader";
 import { lastUpdated, loadContent, menuOf } from "../lib/content.server";
@@ -283,13 +283,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   {p.image ? (
                     trigger(
                       p.image,
-                      <ProjectImage
-                        src={p.image}
-                        alt={`${p.title} 대표 이미지`}
-                        info={images[p.image]}
-                        sizes="(max-width: 1200px) 100vw, 1120px"
-                        eager
-                      />,
+                      <ProjectCover project={p} images={images} sizes="(max-width: 1200px) 100vw, 1120px" eager />,
                     )
                   ) : (
                     p.diagram && <Diagram title={p.title} nodes={p.diagram.nodes} />
