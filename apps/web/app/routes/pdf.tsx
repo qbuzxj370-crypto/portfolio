@@ -1,7 +1,7 @@
 import { formatPeriod, type Project, typeLabel } from "@portfolio/shared";
 import QRCode from "qrcode";
 import type { ReactNode } from "react";
-import { withBase } from "../components/ProjectImage";
+import { coverImages, withBase } from "../components/ProjectImage";
 import { evidenceLabel } from "../lib/evidence";
 import { loadContent } from "../lib/content.server";
 import type { Route } from "./+types/pdf";
@@ -39,7 +39,7 @@ async function qrCodes(urls: string[]): Promise<Record<string, string>> {
 }
 
 export async function loader() {
-  const { projects, profile, sections, techStack } = loadContent();
+  const { projects, profile, sections, techStack, images } = loadContent();
   const profileItems = sections.sections.find((s) => s.type === "profile")?.items ?? [];
   // 사이트 주소는 배포 워크플로가 넣는 SITE_ORIGIN으로 만든다. 없으면 사이트 링크만 뺀다
   const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
@@ -66,7 +66,7 @@ export async function loader() {
       ...pickTroubleshooting(p).flatMap((t) => (t.evidence ? [t.evidence] : [])),
     ]),
   ];
-  return { projects, profile, profileItems, techGroups, techLabels, site, qr: await qrCodes(urls) };
+  return { projects, profile, profileItems, techGroups, techLabels, images, site, qr: await qrCodes(urls) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -106,9 +106,27 @@ function Stat({ r }: { r: Result }) {
   );
 }
 
-/** 개요 쪽 그림: 구조를 보여 주는 설계 그림. 없으면 첫 그림 */
+/**
+ * 시스템 구조 쪽 그림 2장: 전체 구조 그림과 그다음 구조 그림(배포·컴포넌트·ERD 등). 구조 그림이 없으면 첫 그림
+ */
 // ponytail: 제목으로 고른다. 맞지 않는 프로젝트가 생기면 figure에 PDF 표시 여부 필드를 둔다
-const overviewFigure = (p: Project) => p.figures.find((f) => /아키텍처|컨테이너|컴포넌트/.test(f.title)) ?? p.figures[0];
+const STRUCTURE = /아키텍처|컨테이너|컴포넌트|배포|배치|ERD/;
+function structureFigures(p: Project): Project["figures"] {
+  const first = p.figures.find((f) => /아키텍처|컨테이너|컴포넌트/.test(f.title)) ?? p.figures[0];
+  if (!first) return [];
+  const second = p.figures.find((f) => f !== first && STRUCTURE.test(f.title));
+  return second ? [first, second] : [first];
+}
+
+/** 설계 그림 한 장: 실제 포트폴리오처럼 그림 이름만 적는다. 설명은 사이트 상세 페이지에 있다 */
+function Figure({ src, title }: { src: string; title: string }) {
+  return (
+    <figure className="sheet-figure">
+      <img src={withBase(src)} alt={title} />
+      <figcaption className="sheet__meta">{title}</figcaption>
+    </figure>
+  );
+}
 
 interface Page {
   /** 목차 이름 */
@@ -122,8 +140,9 @@ interface Page {
 }
 
 function projectPages(p: Project, d: Data): Page[] {
-  const { qr, site, techLabels } = d;
-  const figure = overviewFigure(p);
+  const { qr, site, techLabels, images } = d;
+  const screens = coverImages(p, images);
+  const figures = structureFigures(p);
   const retro = (
     [
       ["유지할 점", p.retrospective.keep],
@@ -172,16 +191,36 @@ function projectPages(p: Project, d: Data): Page[] {
               <li key={h}>{h}</li>
             ))}
           </ul>
-          {figure && (
+          {/* 무엇을 만들었는지 보이도록 화면을 둔다. 세로 화면은 사이트 카드처럼 최대 3장을 나란히 */}
+          {screens.length > 0 && (
             <figure className="sheet-figure">
-              <img src={withBase(figure.image)} alt={figure.title} />
-              {/* 실제 포트폴리오처럼 그림 이름만 적는다. 설명은 사이트 상세 페이지에 있다 */}
-              <figcaption className="sheet__meta">{figure.title}</figcaption>
+              <div className="sheet-screens">
+                {screens.map((src) => (
+                  <img key={src} src={withBase(src)} alt="" />
+                ))}
+              </div>
+              <figcaption className="sheet__meta">주요 화면</figcaption>
             </figure>
           )}
         </>
       ),
     },
+    ...(figures.length > 0
+      ? [
+          {
+            toc: "시스템 구조",
+            project: p.title,
+            body: (
+              <>
+                <h2 className="sheet__title">시스템 구조</h2>
+                {figures.map((f) => (
+                  <Figure key={f.image} src={f.image} title={f.title} />
+                ))}
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       toc: "기술적 의사결정",
       project: p.title,
