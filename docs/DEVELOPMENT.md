@@ -310,7 +310,7 @@ BASE_PATH=/portfolio SITE_ORIGIN=https://qbuzxj370-crypto.github.io pnpm --filte
 BASE_PATH=/portfolio pnpm pdf
 ```
 
-결과는 `apps/web/build/client/portfolio.pdf`다. 본문이 쪽을 넘치면 실패하고 넘친 쪽을 알려 준다. 첫 화면의 "포트폴리오 PDF" 버튼이 이 파일을 `{이름}_Backend_Portfolio.pdf`라는 이름으로 내려받게 한다. CI와 배포 워크플로가 빌드 직후 출력하므로, 로컬에서 빌드 산출물 검사(`pnpm check:artifacts`)를 돌릴 때도 먼저 출력한다.
+결과는 `apps/web/build/client/portfolio.pdf`다. 본문이 페이지를 넘치거나 본문 아래 여유가 40px보다 작으면 실패하고 해당 페이지를 알려 준다(CI의 줄바꿈 차이 대비). 첫 화면의 "포트폴리오 PDF" 버튼이 이 파일을 `{이름}_Backend_Portfolio.pdf`라는 이름으로 내려받게 한다. CI와 배포 워크플로가 빌드 직후 출력하므로, 로컬에서 빌드 산출물 검사(`pnpm check:artifacts`)를 돌릴 때도 먼저 출력한다.
 
 ### 8.4 코드 검사
 
