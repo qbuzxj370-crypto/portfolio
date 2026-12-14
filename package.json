@@ -13,6 +13,7 @@
     "build": "pnpm --filter @portfolio/web build",
     "build:admin": "pnpm --filter @portfolio/admin build",
     "build:worker": "pnpm --filter @portfolio/worker build",
+    "pdf": "pnpm --filter @portfolio/web pdf",
     "check:artifacts": "node scripts/check-artifacts.ts",
     "check:links": "node scripts/check-links.ts",
     "deploy:worker": "pnpm build:admin && pnpm --filter @portfolio/worker run deploy",

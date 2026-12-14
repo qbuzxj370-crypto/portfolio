@@ -408,13 +408,13 @@
 
 @layer components {
   /* ---------- 제출용 PDF (A4 세로, /pdf/) ---------- */
-  /* 화면에서는 회색 바탕 위에 쪽을 쌓아 보이고 인쇄(PDF 출력)에서는 쪽만 남긴다 */
+  /* 화면에서는 회색 바탕 위에 페이지를 쌓아 보이고 인쇄(PDF 출력)에서는 페이지만 남긴다 */
   @page { size: A4; margin: 0; }
   .sheets { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-6) 0; background: var(--color-grid); }
   .sheet {
     display: flex; flex-direction: column; gap: 6mm;
-    width: 210mm; height: 297mm; padding: 16mm 18mm; box-sizing: border-box; overflow: hidden;
-    background: var(--color-surface); font-size: 10pt; line-height: 1.6;
+    width: 210mm; height: 297mm; padding: 14mm 18mm; box-sizing: border-box; overflow: hidden;
+    background: var(--color-surface); font-size: 10pt; line-height: 1.55;
   }
   @media print {
     .sheets { display: block; padding: 0; background: none; }
@@ -468,6 +468,10 @@
   .sheet-figure { display: flex; flex-direction: column; gap: 1.5mm; min-height: 50mm; flex: 1; text-align: center; }
   /* 폭에 맞춰 넣고, 남은 높이가 모자랄 때만 줄인다. 테두리가 없어야 줄어든 옆 여백이 보이지 않는다 */
   .sheet-figure > img { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; object-fit: contain; object-position: center top; }
+  /* 화면 여러 장: 남은 높이에 맞춰 같은 높이로 나란히. 한 장이면 폭에 맞춘다 */
+  .sheet-screens { display: flex; flex: 1 1 0; min-height: 0; gap: 4mm; justify-content: center; }
+  .sheet-screens > img { min-width: 0; max-height: 100%; width: auto; object-fit: contain; object-position: center top; }
+  .sheet-screens > img:only-child { width: 100%; height: auto; }
 }
 
 /* 라이트박스 라이브러리(yet-another-react-lightbox) 보정. 라이브러리 CSS는 레이어 밖이라 이 규칙도 레이어 밖에 둔다 */

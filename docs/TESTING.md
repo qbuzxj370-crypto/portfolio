@@ -128,7 +128,8 @@ pnpm build            # 공개 사이트 빌드. 콘텐츠·이미지 검증 포
 pnpm build:admin
 pnpm build:worker     # wrangler deploy --dry-run (운영 설정)
 
-pnpm check:artifacts  # 빌드 산출물 검사 (위 세 빌드 뒤)
+pnpm pdf              # 제출용 PDF 출력 (첫 화면 버튼이 가리키는 파일)
+pnpm check:artifacts  # 빌드 산출물 검사 (위 세 빌드와 PDF 출력 뒤)
 pnpm test:e2e         # 공개 사이트 E2E + axe (같은 BASE_PATH로 pnpm build 한 뒤)
 ```
 

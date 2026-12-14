@@ -62,20 +62,22 @@ function Hero({ profile }: { profile: Profile }) {
           </div>
         </dl>
       )}
-      {(profile.resume || profile.github) && (
-        <div className="cluster cluster--lg">
-          {profile.resume && (
-            <a className="btn btn--primary" href={profile.resume}>
-              이력서 PDF ↗
-            </a>
-          )}
-          {profile.github && (
-            <a className="btn" href={profile.github}>
-              GitHub ↗
-            </a>
-          )}
-        </div>
-      )}
+      <div className="cluster cluster--lg">
+        {/* 배포 때 만드는 제출용 PDF (scripts/pdf.ts, DD-024) */}
+        <a className="btn btn--primary" href={`${import.meta.env.BASE_URL}portfolio.pdf`} download={`${profile.name}_Backend_Portfolio.pdf`}>
+          포트폴리오 PDF ↓
+        </a>
+        {profile.resume && (
+          <a className="btn" href={profile.resume}>
+            이력서 PDF ↗
+          </a>
+        )}
+        {profile.github && (
+          <a className="btn" href={profile.github}>
+            GitHub ↗
+          </a>
+        )}
+      </div>
     </section>
   );
 }

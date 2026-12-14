@@ -1,7 +1,7 @@
 import { formatPeriod, type Project, typeLabel } from "@portfolio/shared";
 import QRCode from "qrcode";
 import type { ReactNode } from "react";
-import { withBase } from "../components/ProjectImage";
+import { coverImages, withBase } from "../components/ProjectImage";
 import { evidenceLabel } from "../lib/evidence";
 import { loadContent } from "../lib/content.server";
 import type { Route } from "./+types/pdf";
@@ -9,13 +9,13 @@ import type { Route } from "./+types/pdf";
 /**
  * 제출용 PDF 포트폴리오의 원본 화면. A4 세로 한 장이 .sheet 하나다.
  * 내용은 사이트와 같은 JSON에서 읽는다 (DD-012). 공개 메뉴에는 넣지 않는다.
- * 쪽마다 넣는 항목 수는 고정하고 배열 앞에서부터 쓴다. 순서가 곧 중요도다.
+ * 페이지마다 넣는 항목 수는 고정하고 배열 앞에서부터 쓴다. 순서가 곧 중요도다.
  */
 const LIMIT = { highlights: 4, decisions: 5, troubleshooting: 2, results: 4, verification: 5 } as const;
 
 /**
- * 트러블슈팅은 2건을 넣고, 글이 짧아 쪽이 비면 3번째까지 넣는다.
- * 글자 수 1,100자는 A4 한 쪽에 3건이 들어간 실측 기준이다 (결과 수치가 있으면 한 건당 120자로 친다)
+ * 트러블슈팅은 2건을 넣고, 글이 짧아 페이지가 비면 3번째까지 넣는다.
+ * 글자 수 1,100자는 A4 한 페이지에 3건이 들어간 실측 기준이다 (결과 수치가 있으면 한 건당 120자로 친다)
  */
 // ponytail: 글자 수로 어림한다. 넘치면 출력 스크립트의 넘침 검사가 잡는다
 const TROUBLESHOOTING_CHARS = 1100;
@@ -39,7 +39,7 @@ async function qrCodes(urls: string[]): Promise<Record<string, string>> {
 }
 
 export async function loader() {
-  const { projects, profile, sections, techStack } = loadContent();
+  const { projects, profile, sections, techStack, images } = loadContent();
   const profileItems = sections.sections.find((s) => s.type === "profile")?.items ?? [];
   // 사이트 주소는 배포 워크플로가 넣는 SITE_ORIGIN으로 만든다. 없으면 사이트 링크만 뺀다
   const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
@@ -66,7 +66,7 @@ export async function loader() {
       ...pickTroubleshooting(p).flatMap((t) => (t.evidence ? [t.evidence] : [])),
     ]),
   ];
-  return { projects, profile, profileItems, techGroups, techLabels, site, qr: await qrCodes(urls) };
+  return { projects, profile, profileItems, techGroups, techLabels, images, site, qr: await qrCodes(urls) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
@@ -106,9 +106,27 @@ function Stat({ r }: { r: Result }) {
   );
 }
 
-/** 개요 쪽 그림: 구조를 보여 주는 설계 그림. 없으면 첫 그림 */
+/**
+ * 시스템 구조 페이지 그림 2장: 전체 구조 그림과 그다음 구조 그림(배포·컴포넌트·ERD 등). 구조 그림이 없으면 첫 그림
+ */
 // ponytail: 제목으로 고른다. 맞지 않는 프로젝트가 생기면 figure에 PDF 표시 여부 필드를 둔다
-const overviewFigure = (p: Project) => p.figures.find((f) => /아키텍처|컨테이너|컴포넌트/.test(f.title)) ?? p.figures[0];
+const STRUCTURE = /아키텍처|컨테이너|컴포넌트|배포|배치|ERD/;
+function structureFigures(p: Project): Project["figures"] {
+  const first = p.figures.find((f) => /아키텍처|컨테이너|컴포넌트/.test(f.title)) ?? p.figures[0];
+  if (!first) return [];
+  const second = p.figures.find((f) => f !== first && STRUCTURE.test(f.title));
+  return second ? [first, second] : [first];
+}
+
+/** 설계 그림 한 장: 실제 포트폴리오처럼 그림 이름만 적는다. 설명은 사이트 상세 페이지에 있다 */
+function Figure({ src, title }: { src: string; title: string }) {
+  return (
+    <figure className="sheet-figure">
+      <img src={withBase(src)} alt={title} />
+      <figcaption className="sheet__meta">{title}</figcaption>
+    </figure>
+  );
+}
 
 interface Page {
   /** 목차 이름 */
@@ -116,14 +134,15 @@ interface Page {
   project?: string;
   /** 표지는 이름이 곧 제목이라 머리글을 두지 않는다 */
   cover?: boolean;
-  /** 항목을 나열하는 쪽: 남는 높이를 항목 사이에 고르게 나눠 아래만 비지 않게 한다 */
+  /** 항목을 나열하는 페이지: 남는 높이를 항목 사이에 고르게 나눠 아래만 비지 않게 한다 */
   spread?: boolean;
   body: ReactNode;
 }
 
 function projectPages(p: Project, d: Data): Page[] {
-  const { qr, site, techLabels } = d;
-  const figure = overviewFigure(p);
+  const { qr, site, techLabels, images } = d;
+  const screens = coverImages(p, images);
+  const figures = structureFigures(p);
   const retro = (
     [
       ["유지할 점", p.retrospective.keep],
@@ -172,16 +191,36 @@ function projectPages(p: Project, d: Data): Page[] {
               <li key={h}>{h}</li>
             ))}
           </ul>
-          {figure && (
+          {/* 무엇을 만들었는지 보이도록 화면을 둔다. 세로 화면은 사이트 카드처럼 최대 3장을 나란히 */}
+          {screens.length > 0 && (
             <figure className="sheet-figure">
-              <img src={withBase(figure.image)} alt={figure.title} />
-              {/* 실제 포트폴리오처럼 그림 이름만 적는다. 설명은 사이트 상세 페이지에 있다 */}
-              <figcaption className="sheet__meta">{figure.title}</figcaption>
+              <div className="sheet-screens">
+                {screens.map((src) => (
+                  <img key={src} src={withBase(src)} alt="" />
+                ))}
+              </div>
+              <figcaption className="sheet__meta">주요 화면</figcaption>
             </figure>
           )}
         </>
       ),
     },
+    ...(figures.length > 0
+      ? [
+          {
+            toc: "시스템 구조",
+            project: p.title,
+            body: (
+              <>
+                <h2 className="sheet__title">시스템 구조</h2>
+                {figures.map((f) => (
+                  <Figure key={f.image} src={f.image} title={f.title} />
+                ))}
+              </>
+            ),
+          },
+        ]
+      : []),
     {
       toc: "기술적 의사결정",
       project: p.title,
@@ -271,7 +310,7 @@ function projectPages(p: Project, d: Data): Page[] {
   ];
 }
 
-/** A4 한 장: 머리글(문서명 / 프로젝트) + 본문 + 바닥글(이름 / 쪽 번호) */
+/** A4 한 장: 머리글(문서명 / 프로젝트) + 본문 + 바닥글(이름 / 페이지 번호) */
 function Sheet({ name, page, number, total }: { name: string; page: Page; number: number; total: number }) {
   return (
     <section className="sheet">
@@ -325,7 +364,7 @@ export default function Pdf({ loaderData }: Route.ComponentProps) {
     },
     ...projects.flatMap((p) => projectPages(p, d)),
   ];
-  // 목차: 프로젝트는 첫 쪽(개요)만 올린다. 표지가 1쪽이라 나머지는 2쪽부터
+  // 목차: 프로젝트는 첫 페이지(개요)만 올린다. 표지가 1페이지라 나머지는 2페이지부터
   const toc = rest.flatMap((page, i) => (page.project && page.toc !== page.project ? [] : [{ label: page.toc, page: i + 2 }]));
   const cover: Page = {
     toc: "표지",
@@ -379,7 +418,7 @@ export default function Pdf({ loaderData }: Route.ComponentProps) {
             </div>
           ))}
         </dl>
-        {/* 목차는 쪽 아래에 붙인다 */}
+        {/* 목차는 페이지 아래에 붙인다 */}
         <nav className="sheet-cover__toc">
           <h2 className="sheet__label">목차</h2>
           <ol className="sheet-toc">
