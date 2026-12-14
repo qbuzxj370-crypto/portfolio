@@ -21,7 +21,7 @@ export default function NotFound() {
     <div className="page">
       <SiteHeader name={profile.name} menu={menu} onHome={false} />
       <div className="wrap">
-        <main className="page-head stack stack--lg measure">
+        <main id="main" className="page-head stack stack--lg measure">
           <p className="badge">404</p>
           <h1 className="t-1">페이지를 찾을 수 없습니다</h1>
           <p className="t-body t-muted">주소가 바뀌었거나 없는 페이지입니다. 아래에서 다시 찾아보세요.</p>
