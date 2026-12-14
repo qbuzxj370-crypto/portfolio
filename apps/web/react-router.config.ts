@@ -14,5 +14,5 @@ export default {
   basename: basePath,
   ssr: false,
   // /404는 scripts/not-found.ts가 사이트 루트의 404.html로 옮긴다
-  prerender: ["/", ...projectIds.map((id) => `/projects/${id}/`), "/404"],
+  prerender: ["/", ...projectIds.map((id) => `/projects/${id}/`), "/pdf/", "/404"],
 } satisfies Config;

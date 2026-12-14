@@ -403,6 +403,70 @@
   }
 }
 
+@layer components {
+  /* ---------- 제출용 PDF (A4 세로, /pdf/) ---------- */
+  /* 화면에서는 회색 바탕 위에 쪽을 쌓아 보이고 인쇄(PDF 출력)에서는 쪽만 남긴다 */
+  @page { size: A4; margin: 0; }
+  .sheets { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-6) 0; background: var(--color-grid); }
+  .sheet {
+    display: flex; flex-direction: column; gap: 6mm;
+    width: 210mm; height: 297mm; padding: 16mm 18mm; box-sizing: border-box; overflow: hidden;
+    background: var(--color-surface); font-size: 10pt; line-height: 1.6;
+  }
+  @media print {
+    .sheets { display: block; padding: 0; background: none; }
+    .sheet { break-after: page; }
+  }
+  .sheet__head { display: flex; justify-content: space-between; padding-bottom: 2.5mm; border-bottom: 2pt solid var(--color-text); font-size: 8pt; font-weight: 700; }
+  .sheet__body { flex: 1; display: flex; flex-direction: column; gap: 6mm; min-height: 0; }
+  .sheet__body--spread > .sheet-item { flex: 1 0 auto; align-content: start; }
+  .sheet__foot { display: flex; justify-content: space-between; padding-top: 2.5mm; border-top: 1pt solid var(--color-line); font-size: 8pt; color: var(--color-muted); }
+  .sheet__title { font-size: 20pt; font-weight: 800; line-height: 1.25; letter-spacing: -0.02em; }
+  .sheet__lead { font-size: 12pt; font-weight: 700; }
+  .sheet__label { align-self: flex-start; padding: 1mm 3mm; background: var(--color-text); color: var(--color-on-text); font-size: 9pt; font-weight: 700; }
+  /* 라벨은 바로 아래 내용과 붙여 묶음을 드러낸다: 섹션 사이(6mm)보다 가깝게 */
+  .sheet__label + * { margin-top: -3mm; }
+  .sheet__meta { font-size: 8pt; color: var(--color-muted); }
+
+  /* 배치: 세로 흐름, 본문 | 오른쪽 QR */
+  .sheet-flow { display: flex; flex-direction: column; gap: 2.5mm; min-width: 0; }
+  .sheet-split { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6mm; align-items: start; }
+
+  .sheet-cover { display: flex; flex-direction: column; gap: 4mm; padding: 4mm 0 6mm; border-bottom: 2pt solid var(--color-text); }
+  .sheet-cover__role { font-size: 12pt; font-weight: 700; }
+  .sheet-cover__name { font-size: 36pt; font-weight: 800; line-height: 1.1; letter-spacing: -0.03em; }
+  .sheet-cover__toc { display: flex; flex-direction: column; gap: 6mm; margin-top: auto; }
+  .sheet-toc { display: flex; flex-direction: column; padding: 0; list-style: none; border-top: 2pt solid var(--color-text); }
+  .sheet-toc > li { display: flex; justify-content: space-between; padding: 1.5mm 0; border-bottom: 1pt solid var(--color-line); font-size: 11pt; font-weight: 700; }
+
+  /* 링크 QR: 인쇄물에서도 따라갈 수 있게 */
+  .sheet-qrs { display: flex; gap: 4mm; }
+  .sheet-qr { display: flex; flex-direction: column; align-items: center; gap: 1mm; width: 20mm; font-size: 7pt; font-weight: 700; text-align: center; }
+  .sheet-qr > img { width: 18mm; height: 18mm; }
+
+  .sheet-item { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5mm; padding-top: 4mm; border-top: 2pt solid var(--color-text); }
+  .sheet-item__title { font-size: 13pt; font-weight: 800; line-height: 1.35; }
+  .sheet-stat { display: flex; flex-direction: column; gap: 1mm; }
+  /* 결과 수치에만 노란 형광 띠 */
+  .sheet-stat__value { align-self: flex-start; font-size: 16pt; font-weight: 800; box-shadow: inset 0 -0.45em var(--color-accent); }
+  .sheet-stat__metric { font-size: 9pt; font-weight: 700; }
+  .sheet-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5mm 6mm; }
+
+  .sheet-kv { display: grid; grid-template-columns: 16mm minmax(0, 1fr); gap: 1.5mm 3mm; }
+  .sheet-kv__row { display: contents; }
+  .sheet-kv dt { font-size: 8pt; font-weight: 700; color: var(--color-muted); padding-top: 0.6mm; }
+  .sheet-kv dd { margin: 0; }
+  /* 왼쪽 칸이 넓은 변형: 문제 제목처럼 긴 이름. 본문보다 한 단계 작게 해 무게를 덜어 낸다 (.sheet-kv dt보다 뒤에 둬야 이긴다) */
+  .sheet-kv--wide { grid-template-columns: 46mm minmax(0, 1fr); }
+  .sheet-kv--wide dt { font-size: 9pt; color: var(--color-text); padding-top: 0.3mm; }
+  .sheet-kv--ruled { grid-template-columns: 30mm minmax(0, 1fr); gap: 0; border-top: 2pt solid var(--color-text); }
+  .sheet-kv--ruled > .sheet-kv__row > * { padding: 1.5mm 0; border-bottom: 1pt solid var(--color-line); }
+  .sheet-bullets { display: flex; flex-direction: column; gap: 1mm; padding-left: 4mm; list-style: disc; }
+  .sheet-figure { display: flex; flex-direction: column; gap: 1.5mm; min-height: 50mm; flex: 1; text-align: center; }
+  /* 폭에 맞춰 넣고, 남은 높이가 모자랄 때만 줄인다. 테두리가 없어야 줄어든 옆 여백이 보이지 않는다 */
+  .sheet-figure > img { flex: 0 1 auto; min-height: 0; width: 100%; height: auto; object-fit: contain; object-position: center top; }
+}
+
 /* 라이트박스 라이브러리(yet-another-react-lightbox) 보정. 라이브러리 CSS는 레이어 밖이라 이 규칙도 레이어 밖에 둔다 */
 /* 쪽 번호가 제목(왼쪽 위)과 겹치지 않게 아래로 */
 .yarl__root .yarl__counter { top: auto; bottom: 0; }
