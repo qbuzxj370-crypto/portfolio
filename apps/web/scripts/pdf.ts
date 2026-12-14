@@ -1,11 +1,11 @@
 /**
- * 제출용 PDF 출력: 빌드된 /pdf/ 화면을 A4로 인쇄한다.
+ * 제출용 PDF 출력: 빌드된 /pdf/ 화면을 A4로 인쇄해 build/client/portfolio.pdf로 둔다.
+ * 사이트 첫 화면의 "포트폴리오 PDF" 버튼이 이 파일을 내려받는다. 배포 워크플로가 빌드 직후 실행한다.
  * 먼저 빌드한다(사이트 QR이 필요하면 SITE_ORIGIN을 넣는다). 본문이 쪽을 넘치면 PDF를 만들지 않고 실패한다.
  *   BASE_PATH=/portfolio SITE_ORIGIN=https://… pnpm --filter ./apps/web build
  *   BASE_PATH=/portfolio pnpm --filter ./apps/web pdf
  */
 import { spawn } from "node:child_process";
-import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
 
@@ -13,8 +13,8 @@ const PORT = 4175;
 const raw = process.env.BASE_PATH?.trim() || "/";
 const base = `/${raw.replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 const url = `http://localhost:${PORT}${base}pdf/`;
-const { name } = JSON.parse(readFileSync(new URL("../src/content/profile.json", import.meta.url), "utf8")) as { name: string };
-const out = fileURLToPath(new URL(`../build/${name}_Backend_Portfolio.pdf`, import.meta.url));
+// 주소에 한글이 들어가지 않게 파일 이름은 고정한다. 내려받을 때의 이름은 버튼의 download 속성이 정한다
+const out = fileURLToPath(new URL("../build/client/portfolio.pdf", import.meta.url));
 
 // E2E와 같은 정적 서버로 build/client를 내보낸다
 const server = spawn(process.execPath, [fileURLToPath(new URL("../e2e/serve.ts", import.meta.url))], {
