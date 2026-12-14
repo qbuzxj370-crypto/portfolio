@@ -313,7 +313,7 @@ team
 
 - 증상(`symptom`) → 원인(`cause`) → 해결(`solution`)을 각 300자 이하로 쓴다
 - `result`는 `results`와 같은 형식이고 측정 조건이 필수다. 재지 않았으면 null
-- 순서가 곧 첫 화면 노출 순서다. 앞 2건의 제목이 홈 첫 화면의 증상 색인에 보인다(DD-023). 제목은 증상을 한 줄로 쓴다
+- 순서가 곧 첫 화면 노출 순서다. 앞 2건의 제목이 홈 프로젝트 섹션 아래의 트러블슈팅 색인에 보인다(DD-023). 제목은 증상을 한 줄로 쓴다
 
 #### evidence (근거 링크)
 
@@ -443,10 +443,6 @@ team
       "label": "FastAPI",
       "icon": "fastapi",
       "group": "backend",
-      "summary": [
-        "6개 노드 상태 기계로 워크플로를 구현했습니다.",
-        "SSE 기반 스트리밍 API를 구현했습니다."
-      ],
       "active": true,
       "order": 1
     },
@@ -455,7 +451,6 @@ team
       "label": "PostgreSQL",
       "icon": "postgresql",
       "group": "data",
-      "summary": [],
       "active": true,
       "order": 1
     }
@@ -478,7 +473,6 @@ team
 |---|---|---|---|
 | icon | string \| null | O | 로고의 Simple Icons slug(예: `fastapi`). 공식 로고가 없으면 null |
 | group | string | O | 소속 그룹 ID (`groups[].id` 참조) |
-| summary | string[] | O | 이 기술로 한 일. 0~5개, 각 120자 이하. 비어 있으면 화면에 사용 프로젝트 목록만 표시 |
 
 `tech-stack.json`의 그룹(`groups`) 필드:
 
@@ -618,8 +612,7 @@ export const techGroupSchema = z
 export const techStackItemSchema = optionItemSchema
   .extend({
     icon: z.string().regex(/^[a-z0-9]+$/).nullable(),
-    group: idSchema,
-    summary: z.array(z.string().trim().min(1).max(120)).max(5)
+    group: idSchema
   })
   .strict();
 
@@ -950,7 +943,7 @@ export const profileSchema = z.object({
 
 `sections.json` (DD-021). 2026-12-01 `experiences.json`을 이 파일의 `timeline` 섹션으로 옮겼다.
 
-맨 위 첫 화면(이름·페이지 소개·증상 색인, DD-023)은 섹션이 아니라 고정이다. 그 아래 섹션은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 섹션으로 만든다(메뉴 이름 = 섹션 제목).
+맨 위 첫 화면(이름·페이지 소개)은 섹션이 아니라 고정이다. 트러블슈팅 색인(DD-023)은 프로젝트 섹션이 보일 때 그 바로 아래에 따라 붙고 메뉴에는 넣지 않는다. 그 아래 섹션은 이 배열의 순서대로 보이고, 머리글 메뉴도 보이는 섹션으로 만든다(메뉴 이름 = 섹션 제목).
 
 | 필드 | 타입 | 설명 |
 |---|---|---|
@@ -1093,7 +1086,7 @@ Project, Option, Image 등 저장소 변경은 공통 Repository Write Service�
 - 프로젝트 생성 시 order는 서버가 할당
 - 프로젝트 삭제 시 나머지 order를 하나의 Commit으로 재정렬
 - 이미지 공개 경로와 Repository 경로의 매핑을 명시
-- 기술 스택은 그룹(`groups`)과 항목의 `group`, 선택 설명 `summary`를 가진다
+- 기술 스택은 그룹(`groups`)과 항목의 `group`을 가진다. 기술별 설명은 두지 않는다(DD-012 2026-12-14 변경)
 - 기술 역량은 `tech-stack.json` 한 곳에서 관리하고 `skills.json`은 두지 않는다
 - 기술 로고는 `icon`에 Simple Icons slug만 저장하고 빌드 시 단색 SVG로 그린다
 - 프로젝트는 이미지가 없을 때 쓰는 선택 구조도 `diagram`을 가진다 (노드 2~6개, 한 방향)

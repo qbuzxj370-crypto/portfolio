@@ -27,14 +27,14 @@ export function meta({ loaderData }: Route.MetaArgs) {
  * 섹션 종류마다 화면 컴포넌트가 하나다. 새 종류는 스키마와 이 switch에 같이 더한다.
  */
 export default function Home({ loaderData }: Route.ComponentProps) {
-  const { profile, projects, sections, menu } = loaderData;
+  const { profile, sections, menu } = loaderData;
 
   return (
     <div className="page" id="top">
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
         <main id="main">
-          <Hero profile={profile} projects={projects} />
+          <Hero profile={profile} />
           {sections.sections
             .filter((s) => s.visible)
             .map((section) => (
@@ -47,7 +47,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
   );
 }
 
-function Hero({ profile, projects }: { profile: Profile; projects: Project[] }) {
+function Hero({ profile }: { profile: Profile }) {
   return (
     <section className="hero">
       <h1 className="stack measure">
@@ -76,7 +76,6 @@ function Hero({ profile, projects }: { profile: Profile; projects: Project[] }) 
           )}
         </div>
       )}
-      <SymptomIndex projects={projects} />
     </section>
   );
 }
@@ -85,8 +84,9 @@ function Hero({ profile, projects }: { profile: Profile; projects: Project[] }) 
 const SYMPTOMS_PER_PROJECT = 2;
 
 /**
- * 증상 색인: 프로젝트의 트러블슈팅 제목(증상)을 첫 화면에 모아 상세의 해당 항목으로 잇는다 (DD-023).
- * 기술 이름보다 실제로 부딪힌 문제가 이 사람을 더 잘 보여 준다. 새 입력 없이 기존 트러블슈팅 순서를 쓴다
+ * 증상 색인: 프로젝트의 트러블슈팅 제목(증상)을 모아 상세의 해당 항목으로 잇는다 (DD-023).
+ * 기술 이름보다 실제로 부딪힌 문제가 이 사람을 더 잘 보여 준다. 새 입력 없이 기존 트러블슈팅 순서를 쓴다.
+ * 프로젝트 섹션 바로 아래에 둔다. 어떤 프로젝트인지 먼저 본 뒤에 문제를 읽게 하기 위해서다
  */
 function SymptomIndex({ projects }: { projects: Project[] }) {
   const all = projects
@@ -96,17 +96,24 @@ function SymptomIndex({ projects }: { projects: Project[] }) {
   const row = ({ p, t, i }: (typeof all)[number]) => (
     <li key={`${p.id}-${i}`} className="row">
       <span className="row__main">
+        {/* 여러 프로젝트의 문제가 섞여 있어 어느 프로젝트인지 제목보다 먼저 보인다 */}
+        <span className="tag">{p.title}</span>
         <Link className="cover-link row__title" to={`/projects/${p.id}/#troubleshooting-${i + 1}`}>
           {t.title}
         </Link>
-        <span className="row__meta">{p.title} · 원인과 해결 →</span>
+        <span className="row__meta">원인과 해결 →</span>
       </span>
     </li>
   );
   const rest = all.filter((x) => x.i >= SYMPTOMS_PER_PROJECT);
   return (
-    <div className="stack stack--md">
-      <h2 className="t-3">트러블슈팅</h2>
+    <section className="section" id="troubleshooting" aria-labelledby="troubleshooting-title">
+      <div className="spread section__head">
+        <h2 className="t-2" id="troubleshooting-title">
+          트러블슈팅
+        </h2>
+        <p className="t-small t-muted">프로젝트 {new Set(all.map((x) => x.p.id)).size}개 · {all.length}건</p>
+      </div>
       <ul className="rows">{all.filter((x) => x.i < SYMPTOMS_PER_PROJECT).map(row)}</ul>
       {rest.length > 0 && (
         <details className="stack stack--md">
@@ -114,7 +121,7 @@ function SymptomIndex({ projects }: { projects: Project[] }) {
           <ul className="rows">{rest.map(row)}</ul>
         </details>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -151,15 +158,18 @@ function SectionBlock({ section, content }: { section: Section; content: SiteCon
       );
     case "tech":
       return (
-        <Frame section={section} aside={<p className="t-small t-muted">기술을 선택하면 담당 업무와 사용 프로젝트를 표시합니다</p>}>
+        <Frame section={section} aside={<p className="t-small t-muted">기술을 선택하면 사용 프로젝트를 표시합니다</p>}>
           <TechStack techStack={techStack} projects={projects} icons={icons} />
         </Frame>
       );
     case "projects":
       return (
-        <section className="section" id={section.id} aria-labelledby={`${section.id}-title`}>
-          <ProjectBrowser title={section.title} headingId={`${section.id}-title`} projects={projects} categories={categories} techStack={techStack} images={images} />
-        </section>
+        <>
+          <section className="section" id={section.id} aria-labelledby={`${section.id}-title`}>
+            <ProjectBrowser title={section.title} headingId={`${section.id}-title`} projects={projects} categories={categories} techStack={techStack} images={images} />
+          </section>
+          <SymptomIndex projects={projects} />
+        </>
       );
     case "timeline":
       return (

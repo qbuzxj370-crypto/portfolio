@@ -23,7 +23,6 @@ interface Row {
   /** 기술 항목 전용 */
   icon: string;
   group: string;
-  summary: string;
   saved: boolean;
 }
 
@@ -40,27 +39,22 @@ const toState = (type: OptionType, data: Awaited<ReturnType<typeof getOptions>>)
       .sort((a, b) => a.order - b.order)
       .map((item) => {
         const t = item as Partial<TechStackItem>;
-        return { id: item.id, label: item.label, active: item.active, icon: t.icon ?? "", group: t.group ?? "", summary: (t.summary ?? []).join("\n"), saved: true };
+        return { id: item.id, label: item.label, active: item.active, icon: t.icon ?? "", group: t.group ?? "", saved: true };
       }),
   };
 };
 
 const toBody = (type: OptionType, state: State) => {
-  const lines = (v: string) =>
-    v
-      .split("\n")
-      .map((l) => l.trim())
-      .filter(Boolean);
   const items = state.rows.map((r, i) => ({ id: r.id.trim(), label: r.label.trim(), active: r.active, order: i + 1 }));
   if (type === "categories") return { items };
   return {
     groups: state.groups.map((g, i) => ({ id: g.id.trim(), label: g.label.trim(), order: i + 1 })),
-    items: state.rows.map((r, i) => ({ ...items[i], icon: r.icon.trim() === "" ? null : r.icon.trim(), group: r.group, summary: lines(r.summary) })),
+    items: state.rows.map((r, i) => ({ ...items[i], icon: r.icon.trim() === "" ? null : r.icon.trim(), group: r.group })),
   };
 };
 
 /** "items.4.id" → "항목 5번 ID" */
-const OPTION_LABELS: Record<string, string> = { items: "항목", groups: "그룹", id: "ID", label: "이름", group: "그룹", icon: "아이콘", summary: "한 일" };
+const OPTION_LABELS: Record<string, string> = { items: "항목", groups: "그룹", id: "ID", label: "이름", group: "그룹", icon: "아이콘" };
 function optionLabel(path: string): string {
   const [list = "", index, field] = path.split(".");
   if (index === undefined) return OPTION_LABELS[list] ?? path;
@@ -186,13 +180,6 @@ function Section({ type, title }: { type: OptionType; title: string }) {
                       </select>
                       <input className="input" aria-label="아이콘 (Simple Icons slug, 없으면 비움)" placeholder="아이콘 slug" value={r.icon} onChange={(e) => setRow(i, { icon: e.target.value })} />
                     </span>
-                    <textarea
-                      className="input input--area"
-                      aria-label="이 기술로 한 일 (한 줄에 하나, 최대 5줄)"
-                      placeholder="이 기술로 한 일. 한 줄에 하나, 최대 5줄"
-                      value={r.summary}
-                      onChange={(e) => setRow(i, { summary: e.target.value })}
-                    />
                   </>
                 )}
               </span>
@@ -209,7 +196,7 @@ function Section({ type, title }: { type: OptionType; title: string }) {
           <button
             type="button"
             className="chip"
-            onClick={() => setState({ ...state, rows: [...state.rows, { id: "", label: "", active: true, icon: "", group: state.groups[0]?.id ?? "", summary: "", saved: false }] })}
+            onClick={() => setState({ ...state, rows: [...state.rows, { id: "", label: "", active: true, icon: "", group: state.groups[0]?.id ?? "", saved: false }] })}
           >
             항목 추가
           </button>

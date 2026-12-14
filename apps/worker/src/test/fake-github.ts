@@ -102,7 +102,7 @@ function seed() {
     `${DIR}/options/tech-stack.json`,
     JSON.stringify({
       groups: [{ id: "backend", label: "백엔드", order: 1 }],
-      items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1, summary: [] }],
+      items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1 }],
     }),
   );
   files.set(`${DIR}/profile.json`, JSON.stringify({ name: "n", headline: "h", status: null, email: null, github: null, notion: null, resume: null, blog: null }));

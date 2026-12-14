@@ -44,7 +44,7 @@ describe("옵션 API", () => {
     const deactivate = await authed("PUT", "/api/options/tech-stack", {
       body: {
         groups: [{ id: "backend", label: "백엔드", order: 1 }],
-        items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: false, order: 1, summary: [] }],
+        items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: false, order: 1 }],
       },
     });
     expect(deactivate.status).toBe(200);
@@ -54,7 +54,7 @@ describe("옵션 API", () => {
     const res = await authed("PUT", "/api/options/tech-stack", {
       body: {
         groups: [{ id: "data", label: "데이터", order: 1 }],
-        items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1, summary: [] }],
+        items: [{ id: "fastapi", label: "FastAPI", icon: null, group: "backend", active: true, order: 1 }],
       },
     });
     expect(res.status).toBe(422);

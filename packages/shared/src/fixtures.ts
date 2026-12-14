@@ -65,9 +65,9 @@ export function fixtureContent(): RawContent {
         { id: "data", label: "데이터", order: 2 },
       ],
       items: [
-        { id: "fastapi", label: "FastAPI", icon: "fastapi", group: "backend", active: true, order: 1, summary: [] },
-        { id: "java", label: "Java", icon: "openjdk", group: "backend", active: true, order: 2, summary: [] },
-        { id: "postgresql", label: "PostgreSQL", icon: "postgresql", group: "data", active: true, order: 1, summary: [] },
+        { id: "fastapi", label: "FastAPI", icon: "fastapi", group: "backend", active: true, order: 1 },
+        { id: "java", label: "Java", icon: "openjdk", group: "backend", active: true, order: 2 },
+        { id: "postgresql", label: "PostgreSQL", icon: "postgresql", group: "data", active: true, order: 1 },
       ],
     },
     profile: {

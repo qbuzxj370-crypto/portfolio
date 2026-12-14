@@ -39,7 +39,6 @@ export const techStackItemSchema = optionItemSchema
       .regex(/^[a-z0-9]+$/, "Invalid icon slug.")
       .nullable(),
     group: idSchema,
-    summary: z.array(textSchema.max(120)).max(5),
   })
   .strict();
 
