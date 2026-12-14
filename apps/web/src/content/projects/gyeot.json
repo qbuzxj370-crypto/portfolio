@@ -48,15 +48,15 @@
   },
   "problems": [
     {
-      "title": "응급 상황에서 처치 방법을 찾는 데 드는 시간",
+      "title": "응급처치 방법 검색 소요 시간",
       "detail": "응급 상황의 일반인은 상황 판단과 처치법 검색에 시간을 쓴다. 사진 한 장으로 상황 범주를 추정하고 공공기관 응급처치 자료로 바로 연결하는 것을 목표로 했다."
     },
     {
-      "title": "진단하지 않으면서 도움이 되는 AI의 범위",
+      "title": "진단을 배제한 AI 판단 범위",
       "detail": "AI는 화상·출혈·의식저하 범주 추정까지만 하고 사용자 확인을 거쳐 공식 기관 원문을 보여주는 구조로 정했다. 처치 문구는 AI가 생성하지 않는다."
     },
     {
-      "title": "외부 API 장애에도 유지되어야 하는 119·수동 경로",
+      "title": "외부 API 장애 시 119·수동 경로 유지",
       "detail": "Gemini·공공데이터·서버가 실패해도 119 배너와 증상 직접 선택은 즉시 동작해야 했다. 업로드 사진과 위치는 서버에 저장·기록하지 않아야 했다."
     }
   ],
@@ -197,7 +197,7 @@
       "alternatives": [
         "RecognitionService가 Spring AI ChatModel을 직접 사용"
       ],
-      "reason": "Gemini 응답 형식과 실패 해석을 GeminiClient가 전담하고 서비스는 도메인 형식만 다루게 해 서비스 테스트를 단순하게 유지했다. 래퍼가 주는 벤더 교체 이점은 Spring AI가 이미 흡수해 작다는 점도 비교 후 감안했다.",
+      "reason": "Gemini 응답 형식과 실패 해석을 GeminiClient가 전담하고 서비스는 도메인 형식만 다루게 해 서비스 테스트를 단순하게 유지했다. 모델 교체는 Spring AI가 이미 지원하므로 래퍼의 목적을 서비스 테스트 단순화로 한정했다.",
       "evidence": "https://github.com/soldesk7/gyeot/commit/b1afeda"
     },
     {
@@ -225,12 +225,12 @@
       "title": "Gemini 인식이 400 invalid argument로 전부 실패",
       "symptom": "사진 인식 요청이 모두 실패해 unknown 폴백만 반환됐다. Spring AI가 원본 오류 본문을 뭉개 로그에는 400 invalid argument만 남았다.",
       "cause": "이미지가 아닌 MIME 전송과 구조화 출력(responseSchema)을 차례로 의심했으나 MIME을 명시해도, 구조화 출력을 빼도 400이 유지돼 배제했다. 옵션을 통째로 제거하자 정상 응답이 와 원인을 옵션으로 좁혔다. gemini-flash-latest 별칭이 Gemini 3.x 계열로 이동했고 3.x는 thinkingBudget 0(thinking 끄기)을 거부한다. 코드는 그대로인데 외부 모델이 바뀌었다.",
-      "solution": "옵션 중 maxOutputTokens는 기술 검증에서 성공한 값이라 제외했다. 외부 사례 2건에서 3.x가 thinkingBudget 0을 거부함을 확인하고 0에서 1로 바꿨다. 이후 같은 설정으로 골드셋 20장을 재측정했다.",
+      "solution": "maxOutputTokens는 기술 검증에서 정상 동작한 값이므로 원인 후보에서 제외했다. 외부 사례 2건에서 3.x가 thinkingBudget 0을 거부함을 확인하고 0에서 1로 바꿨다. 이후 같은 설정으로 골드셋 20장을 재측정했다.",
       "result": {
-        "metric": "골드셋 재측정",
-        "before": null,
-        "after": "합격선 모두 통과",
-        "condition": "골드셋 20장, 안전 필터 차단 0/20, 분류 일치 14/16, 응답 p95 4.3초"
+        "metric": "골드셋 부상 사진 분류 일치",
+        "before": "0/16",
+        "after": "14/16",
+        "condition": "골드셋 20장 중 부상 사진 16장. 수정 전에는 모든 요청이 실패해 unknown으로 처리됨. 수정 후 안전 필터 차단 0/20, 응답 p95 4.3초로 합격선 모두 통과"
       },
       "evidence": "https://github.com/soldesk7/gyeot/commit/b3b3a16"
     },
