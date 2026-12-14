@@ -254,7 +254,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   )}
                   {projectTechLine && (
                     <>
-                      <dt>함께 쓴 기술</dt>
+                      <dt>함께 사용한 기술</dt>
                       <dd className="t-muted">{projectTechLine}</dd>
                     </>
                   )}

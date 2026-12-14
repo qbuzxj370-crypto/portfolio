@@ -54,7 +54,7 @@ const MESSAGES: Record<string, string> = {
   "Duplicate role.": "같은 역할이 두 번 있습니다",
   "Duplicate tech.": "같은 기술이 두 번 있습니다",
   "Invalid image path.": "이미지를 업로드하세요",
-  "A tech cannot be both mine and project-only.": "내 기술과 함께 쓴 기술에 같은 기술이 있습니다",
+  "A tech cannot be both mine and project-only.": "내 기술과 함께 사용한 기술에 같은 기술이 있습니다",
   "Duplicate section.": "같은 섹션이 두 번 있습니다",
   "At most one node can be emphasized.": "강조는 하나만 할 수 있습니다",
   "teamSize must be null for personal projects.": "개인 프로젝트는 팀 인원을 비웁니다",

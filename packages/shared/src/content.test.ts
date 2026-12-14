@@ -150,10 +150,10 @@ describe("대표 프로젝트와 상세 필드 (DD-018)", () => {
   });
 });
 
-describe("상세 섹션과 함께 쓴 기술 (DD-022)", () => {
+describe("상세 섹션과 함께 사용한 기술 (DD-022)", () => {
   const base = () => projectData(fixtureContent(), 0);
 
-  it("함께 쓴 기술도 없는 기술 참조를 거부하고, 내 기술과 겹치면 거부한다", () => {
+  it("함께 사용한 기술도 없는 기술 참조를 거부하고, 내 기술과 겹치면 거부한다", () => {
     expect(issuesOf((raw) => Object.assign(projectData(raw, 0), { projectTech: ["nope"] }))).toMatch(/없는 기술/);
     expect(projectSchema.safeParse({ ...base(), projectTech: ["java"] }).success).toBe(true);
     expect(projectSchema.safeParse({ ...base(), projectTech: ["fastapi"] }).success).toBe(false);
