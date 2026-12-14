@@ -358,6 +358,8 @@
   .row[id] { scroll-margin-top: var(--header); }
   .row__num { flex: 0 0 32px; font-size: var(--fs-small); color: var(--color-muted); }
   .row__main { flex: 999 1 360px; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  /* 줄 위의 프로젝트 태그는 글자 폭만큼만 */
+  .row__main > .tag { align-self: flex-start; margin-bottom: var(--sp-1); }
   .row__title { font-size: var(--fs-3); font-weight: 800; line-height: 1.35; }
   .row__meta { font-size: var(--fs-small); color: var(--color-muted); }
   /* 카드·행에 마우스를 올리면 제목에 밑줄 (행 규칙 뒤에 둬야 우선순위가 맞다) */
