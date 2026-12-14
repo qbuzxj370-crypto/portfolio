@@ -771,7 +771,7 @@ tech-stack
 
 클라이언트가 임의의 파일 경로를 전달할 수 없도록 한다.
 
-`tech-stack`은 응답 `data`와 수정 요청 본문에 `items`와 함께 `groups`를 포함하고, 각 항목은 `group`과 `summary`를 가진다. 구조는 `DATA_MODEL.md` 5.1~5.2를 따르며 `techStackListSchema`로 검증한다. 아래 예시는 `categories` 기준이다.
+`tech-stack`은 응답 `data`와 수정 요청 본문에 `items`와 함께 `groups`를 포함하고, 각 항목은 `group`을 가진다. 구조는 `DATA_MODEL.md` 5.1~5.2를 따르며 `techStackListSchema`로 검증한다. 아래 예시는 `categories` 기준이다.
 
 ### 8.1 GET `/options/:type`
 
