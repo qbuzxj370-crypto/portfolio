@@ -330,7 +330,9 @@
     }
   ],
   "recognition": [],
-  "hiddenSections": [],
+  "hiddenSections": [
+    "aiUsage"
+  ],
   "links": {
     "notion": null,
     "github": "https://github.com/qbuzxj370-crypto/ridely-backend",
