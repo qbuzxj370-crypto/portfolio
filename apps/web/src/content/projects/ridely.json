@@ -71,19 +71,19 @@
     {
       "title": "AI 코스 추천",
       "description": "출발지·목표 거리·우선순위를 받아 관광지·인프라 후보 중 LLM이 경유지를 고르고 이유를 쓴다. 실제 경로는 OpenRouteService가 자전거 도로 위에 그린다.",
-      "image": null,
+      "image": "/images/projects/ridely-531750.png",
       "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/13"
     },
     {
       "title": "목표 거리 보정",
       "description": "그린 경로가 목표의 90% 미만이면 자전거길 위 연장 경유지를 넣어 한 번 다시 그린다. 결과가 목표에서 더 멀어지면 버린다.",
-      "image": null,
+      "image": "/images/projects/ridely-880ddf.png",
       "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/13"
     },
     {
       "title": "사고다발지 통과 안내와 회피",
       "description": "코스가 지나는 사고다발지를 등급·건수와 함께 알리고 설정에 따라 위험·경고 등급 구역을 피하는 경로를 그린다. 피할 길이 없으면 회피를 포기하고 코스를 준다.",
-      "image": null,
+      "image": "/images/projects/ridely-daff6a.png",
       "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/14"
     },
     {
@@ -137,6 +137,11 @@
       "title": "배치 다이어그램",
       "description": "Android 기기의 Cordova WebView, CloudFront, EC2, 사설망으로 연결된 RDS(PostgreSQL 16 + PostGIS), GitHub Actions 배포를 그렸다.",
       "image": "/images/projects/ridely-c51da2.png"
+    },
+    {
+      "title": "ERD",
+      "description": "공공데이터 테이블 9개(지역·사고다발지역·관광지·자전거도로 등)와 회원·추천 테이블 8개의 관계. 공간 컬럼(점·선·면)과 벡터 컬럼 표시. 팀원 작성",
+      "image": "/images/projects/ridely-e4f2b2.png"
     },
     {
       "title": "클래스 다이어그램 - 코스 추천",
@@ -349,7 +354,7 @@
     "video": null,
     "extra": []
   },
-  "image": null,
+  "image": "/images/projects/ridely-531750.png",
   "diagram": {
     "nodes": [
       {
