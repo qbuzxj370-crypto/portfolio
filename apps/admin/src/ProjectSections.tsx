@@ -250,8 +250,8 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
 
       <Section sectionKey="retrospective" hint="KPT. 세 칸이 모두 비면 표시하지 않습니다" {...common}>
         <TextArea id="keep" label="Keep (유지할 점)" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "retrospective.keep")} value={draft.keep} onChange={(v) => set("keep", v)} />
-        <TextArea id="problem" label="Problem (아쉬운 점)" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "retrospective.problem")} value={draft.problem} onChange={(v) => set("problem", v)} />
-        <TextArea id="try" label="Try (다음에 해 볼 것)" hint="한 줄에 하나, 최대 5개. 이미 시도한 일은 트러블슈팅에" error={errorAt(errors, "retrospective.try")} value={draft.try} onChange={(v) => set("try", v)} />
+        <TextArea id="problem" label="Problem (문제점)" hint="한 줄에 하나, 최대 5개" error={errorAt(errors, "retrospective.problem")} value={draft.problem} onChange={(v) => set("problem", v)} />
+        <TextArea id="try" label="Try (시도할 점)" hint="한 줄에 하나, 최대 5개. 이미 시도한 일은 트러블슈팅에" error={errorAt(errors, "retrospective.try")} value={draft.try} onChange={(v) => set("try", v)} />
       </Section>
 
       <Section sectionKey="aiUsage" hint="도구, 쓴 곳, 결과를 검증한 방법. 최대 6개" {...common}>

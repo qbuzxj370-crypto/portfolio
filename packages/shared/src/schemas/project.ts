@@ -86,7 +86,7 @@ const troubleshootingSchema = z
   })
   .strict();
 
-/** 회고: Keep(유지할 점) / Problem(문제점) / Try(다음에 해 볼 것). 모두 비면 섹션을 숨긴다 */
+/** 회고: Keep(유지할 점) / Problem(문제점) / Try(시도할 점). 모두 비면 섹션을 숨긴다 */
 const retrospectiveSchema = z
   .object({
     keep: z.array(textSchema.max(200)).max(5),

@@ -17,7 +17,7 @@ const LABELS: Record<string, string> = {
   categories: "카테고리",
   role: "역할",
   techStack: "기술",
-  projectTech: "함께 쓴 기술",
+  projectTech: "함께 사용한 기술",
   availability: "서비스 상태",
   "availability.note": "서비스 상태 안내",
   ...Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])),
@@ -268,14 +268,14 @@ export function ProjectEditor({ id }: { id: string | null }) {
               error={undefined}
               onChange={(v) => {
                 set("techStack", v);
-                // 내 기술로 옮긴 항목은 함께 쓴 기술에서 뺀다 (두 목록은 겹칠 수 없다)
+                // 내 기술로 옮긴 항목은 함께 사용한 기술에서 뺀다 (두 목록은 겹칠 수 없다)
                 set("projectTech", draft.projectTech.filter((t) => !v.includes(t)));
               }}
             />
           ))}
         {errorAt(errors, "techStack") && <span className="field__error">{errorAt(errors, "techStack")}</span>}
         <Checks
-          legend="함께 쓴 기술 (팀에서 쓰였지만 내가 다루지 않은 기술)"
+          legend="함께 사용한 기술 (팀에서 쓰였지만 내가 다루지 않은 기술)"
           hint="상세 개요에만 흐리게 보이고 홈 기술 집계·필터에는 들어가지 않습니다. 옵션 관리에서 비활성으로 등록한 기술도 고를 수 있습니다"
           options={loaded.tech.items.filter((item) => !draft.techStack.includes(item.id))}
           picked={draft.projectTech}
@@ -445,7 +445,7 @@ function Checks({
   options: { id: string; label: string; active: boolean; order: number }[];
   picked: string[];
   error: string | undefined;
-  /** 비활성 옵션도 고를 수 있게 보인다 (함께 쓴 기술) */
+  /** 비활성 옵션도 고를 수 있게 보인다 (함께 사용한 기술) */
   showInactive?: boolean;
   onChange: (next: string[]) => void;
 }) {

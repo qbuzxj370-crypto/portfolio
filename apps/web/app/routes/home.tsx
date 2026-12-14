@@ -151,7 +151,7 @@ function SectionBlock({ section, content }: { section: Section; content: SiteCon
       );
     case "tech":
       return (
-        <Frame section={section} aside={<p className="t-small t-muted">기술을 누르면 한 일과 사용한 프로젝트가 나옵니다</p>}>
+        <Frame section={section} aside={<p className="t-small t-muted">기술을 선택하면 담당 업무와 사용 프로젝트를 표시합니다</p>}>
           <TechStack techStack={techStack} projects={projects} icons={icons} />
         </Frame>
       );

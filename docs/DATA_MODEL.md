@@ -383,7 +383,7 @@ team
 
 #### retrospective
 
-- KPT 형식. `keep`(유지할 점), `problem`(아쉬운 점), `try`(다음에 해 볼 것)를 각 0~5개
+- KPT 형식. `keep`(유지할 점), `problem`(문제점), `try`(시도할 점)를 각 0~5개
 - 이미 시도해 해결한 일은 `troubleshooting`에 쓴다. 세 목록이 모두 비면 섹션을 숨긴다
 
 #### visible

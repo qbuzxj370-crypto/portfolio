@@ -80,7 +80,7 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | 잘못된 홈 섹션 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 섹션 스키마, 프로필·섹션 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
 | 섹션 내용이 화면에서 실행 | 홈의 모든 섹션 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
 | 꺼 둔·빈 상세 섹션이 보이거나 보일 섹션이 숨음 | 내용 있음 + 꺼지지 않음일 때만 표시, 없는 섹션 키 거부, 상세의 모든 섹션 렌더링 이스케이프 | shared `content.test.ts`, web `render-safety.test.tsx` | ✅ |
-| 함께 쓴 기술이 내 역량으로 집계 | `projectTech`의 없는 기술 거부, `techStack`과 겹치면 거부. 홈 집계·필터는 `techStack`만 사용 | shared `content.test.ts` | ✅ |
+| 함께 사용한 기술이 내 역량으로 집계 | `projectTech`의 없는 기술 거부, `techStack`과 겹치면 거부. 홈 집계·필터는 `techStack`만 사용 | shared `content.test.ts` | ✅ |
 | 상세 그림 파일 누락 | 기능 화면·설계 문서 이미지가 저장소에 없으면 422, 빌드도 실패 | Worker `projects.routes.test.ts`, 빌드 | ✅ |
 | 상세 필드가 관리자 저장에서 바뀌거나 사라짐 | 모든 상세 필드를 폼으로 바꿨다가 되돌려도 같음, 결과 칸을 비우면 결과 없음, 설계 문서 이미지 누락은 스키마 오류 | 관리자 `draft.test.ts` | ✅ |
 | 다이어그램 원본과 그림 불일치 | 원본 라벨이 그림에 모두 있음 | 관리자 `architecture.test.ts` | ✅ |

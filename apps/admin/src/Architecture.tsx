@@ -79,7 +79,7 @@ const SECTIONS: Section[] = [
     url: classUrl,
     alt: "UML 클래스 다이어그램: Project가 Category와 TechItem을 id로 참조하고(techStack, projectTech), TechItem은 TechGroup에 속한다. Period·Decision·Result·Links·Diagram과 상세 섹션의 Problem·Feature·Figure·Troubleshooting·Retrospective·AiUsage·Availability는 데이터 타입이다. SectionKey는 켜고 끌 수 있는 상세 섹션 열거형이다. 추상 클래스 Section 아래에 섹션 종류 여섯 가지가 있다",
     points: [
-      "Project는 Category·TechItem을 id로 참조한다. techStack은 내가 쓴 기술, projectTech는 팀에서 함께 쓴 기술이다(DD-022). 참조 무결성은 shared의 validateContent가 검사한다.",
+      "Project는 Category·TechItem을 id로 참조한다. techStack은 내가 사용한 기술, projectTech는 팀에서 함께 사용한 기술이다(DD-022). 참조 무결성은 shared의 validateContent가 검사한다.",
       "Period·Decision·Result·Links·Diagram과 상세 섹션의 데이터 타입은 식별자가 없어 프로젝트 JSON 안에 들어 있다.",
       "상세 섹션은 내용이 있고 hiddenSections에 없을 때만 보인다. 순서는 고정이다 (DD-022).",
       "홈 섹션은 종류별 하위 클래스다. 기술·프로젝트·연락은 하나씩, 타임라인·텍스트·링크는 여러 개 둘 수 있다 (DD-021).",
