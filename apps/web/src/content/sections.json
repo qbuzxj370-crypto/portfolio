@@ -51,12 +51,12 @@
       "visible": false,
       "items": [
         {
-          "title": "Computer Science",
-          "organization": null,
+          "title": "컴퓨터소프트웨어과",
+          "organization": "신구대학교",
           "label": "교육",
           "period": {
-            "start": "2024-03",
-            "end": null
+            "start": "2022-03",
+            "end": "2027-02"
           },
           "description": null
         }
