@@ -11,6 +11,7 @@ import {
   type Picked,
   type Project,
   type TechStackList,
+  techGroupOf,
   typeLabel,
   visibleSections,
 } from "@portfolio/shared";
@@ -30,9 +31,10 @@ interface Props {
 }
 
 /**
- * 프로젝트 섹션: 검색, 조건 필터(카테고리 → 유형 → 상태 → 기술 그룹별), 격자·목록, 더 보기 (DD-015).
+ * 프로젝트 섹션: 검색, 조건 필터(기술 분야 → 세부 기술 → 카테고리 → 유형 → 상태), 격자·목록, 더 보기 (DD-015).
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
- * 처음에는 첫 조건(카테고리)만 보이고 나머지는 "조건 더 보기"로 펼친다. 카드가 필터에 밀려 화면 아래로 내려가지 않게 하기 위해서다.
+ * 처음에는 기술 분야만 보이고 분야를 고르면 그 분야의 세부 기술 행이 이어진다.
+ * 나머지는 "조건 더 보기"로 펼친다. 카드가 필터에 밀려 화면 아래로 내려가지 않게 하기 위해서다.
  */
 export function ProjectBrowser({ title, headingId, projects, categories, techStack, images }: Props) {
   const [picked, setPicked] = useState<Picked>({});
@@ -43,18 +45,26 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
 
   const techLabels = new Map(techStack.items.map((t) => [t.id, t.label]));
   const categoryLabels = new Map(categories.items.map((c) => [c.id, c.label]));
-  const facets = buildFacets(projects, categories, techStack);
+  const groupOf = techGroupOf(techStack);
+  const facets = buildFacets(projects, categories, techStack, picked.group);
   const filtered = query.trim() !== "" || Object.values(picked).some(Boolean);
   const shown = displayOrder(
-    projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked)),
+    projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked, undefined, groupOf)),
     filtered,
   );
   const visible = shown.slice(0, limit);
-  const rest = facets.slice(1);
+  // 기술 분야와 세부 기술은 늘 보이고 나머지는 접는다
+  const lead = facets.filter((f) => f.key === "group" || f.key === "tech");
+  const rest = facets.filter((f) => !lead.includes(f));
   const restPicked = rest.filter((f) => picked[f.key] && f.options.some((o) => o.id === picked[f.key])).length;
 
   const pick = (key: FacetKey, id: string) => {
-    setPicked((prev) => ({ ...prev, [key]: prev[key] === id ? null : id }));
+    setPicked((prev) => {
+      const next = { ...prev, [key]: prev[key] === id ? null : id };
+      // 분야를 바꾸거나 해제하면 다른 분야의 세부 기술은 의미가 없어 지운다
+      if (key === "group") next.tech = null;
+      return next;
+    });
     setLimit(PAGE_SIZE);
   };
   const reset = () => {
@@ -111,7 +121,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
             </button>
           </fieldset>
         </div>
-        {(expanded ? facets : facets.slice(0, 1)).map((facet) => (
+        {(expanded ? [...lead, ...rest] : lead).map((facet) => (
           <fieldset key={`${facet.key}-${facet.label}`} className="filter-row" aria-label={facet.label}>
             <span className="filter-row__label">{facet.label}</span>
             <div className="cluster">
@@ -125,7 +135,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
                 >
                   {option.label}{" "}
                   <span className="chip__count">
-                    {chipCount(projects, picked, query, techLabels, facet.key, option.id)}
+                    {chipCount(projects, picked, query, techLabels, facet.key, option.id, groupOf)}
                   </span>
                 </button>
               ))}

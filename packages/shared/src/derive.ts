@@ -23,7 +23,7 @@ export function projectsByTech(projects: readonly Project[]): Map<string, Projec
   return map;
 }
 
-export type FacetKey = "category" | "type" | "status" | "tech";
+export type FacetKey = "group" | "category" | "type" | "status" | "tech";
 export type Picked = Partial<Record<FacetKey, string | null>>;
 
 export interface FacetOption {
@@ -37,7 +37,14 @@ export interface Facet {
   options: FacetOption[];
 }
 
-const facetTests: Record<FacetKey, (p: Project, value: string) => boolean> = {
+/** 기술 ID → 기술 그룹 ID. 기술 분야(group) 조건 판정에 쓴다 */
+export const techGroupOf = (techStack: TechStackList): Map<string, string> =>
+  new Map(techStack.items.map((t) => [t.id, t.group]));
+
+const NO_GROUPS: ReadonlyMap<string, string> = new Map();
+
+const facetTests: Record<FacetKey, (p: Project, value: string, groupOf: ReadonlyMap<string, string>) => boolean> = {
+  group: (p, v, groupOf) => p.techStack.some((id) => groupOf.get(id) === v),
   category: (p, v) => p.categories.includes(v),
   type: (p, v) => p.type === v,
   status: (p, v) => projectStatus(p.period) === v,
@@ -45,13 +52,38 @@ const facetTests: Record<FacetKey, (p: Project, value: string) => boolean> = {
 };
 
 /**
- * 필터 조건과 순서: 카테고리 → 유형 → 상태 → 기술 그룹별 행.
+ * 필터 조건과 순서: 기술 분야 → (고른 분야의) 세부 기술 → 카테고리 → 유형 → 상태.
+ * 세부 기술 행은 기술 분야를 골랐을 때만 그 분야의 기술로 만든다.
  * 쓰인 적 없는 값과 비활성 옵션은 빼고, 값이 하나도 없는 조건은 뺀다.
  */
-export function buildFacets(projects: readonly Project[], categories: OptionList, techStack: TechStackList): Facet[] {
-  const used = (key: FacetKey, id: string) => projects.some((p) => facetTests[key](p, id));
+export function buildFacets(
+  projects: readonly Project[],
+  categories: OptionList,
+  techStack: TechStackList,
+  pickedGroup?: string | null,
+): Facet[] {
+  const groupOf = techGroupOf(techStack);
+  const activeTech = techStack.items.filter((t) => t.active);
+  const used = (key: FacetKey, id: string) => projects.some((p) => facetTests[key](p, id, groupOf));
   const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
+  const groups = [...techStack.groups].sort(byOrder);
+  const detailGroup = groups.find((g) => g.id === pickedGroup);
   const facets: Facet[] = [
+    {
+      key: "group",
+      label: "기술 분야",
+      // 활성 기술을 하나라도 쓴 분야만
+      options: groups.filter((g) => activeTech.some((t) => t.group === g.id && used("tech", t.id))),
+    },
+    ...(detailGroup
+      ? [
+          {
+            key: "tech" as const,
+            label: `${detailGroup.label} 기술`,
+            options: activeTech.filter((t) => t.group === detailGroup.id).sort(byOrder),
+          },
+        ]
+      : []),
     {
       key: "category",
       label: "카테고리",
@@ -73,21 +105,19 @@ export function buildFacets(projects: readonly Project[], categories: OptionList
         { id: "done", label: "완료" },
       ],
     },
-    ...[...techStack.groups].sort(byOrder).map(
-      (group): Facet => ({
-        key: "tech",
-        label: group.label,
-        options: techStack.items.filter((t) => t.active && t.group === group.id).sort(byOrder),
-      }),
-    ),
   ];
   return facets
     .map((f) => ({
       ...f,
       options: f.options.filter((o) => used(f.key, o.id)).map(({ id, label }) => ({ id, label })),
     }))
-    // 어떤 선택지를 골라도 모든 프로젝트가 남는 조건(예: 전부 팀 프로젝트인 "유형")은 거르는 효과가 없어 숨긴다
-    .filter((f) => f.options.some((o) => !projects.every((p) => facetTests[f.key](p, o.id))));
+    // 어떤 선택지를 골라도 모든 프로젝트가 남는 조건(예: 전부 팀 프로젝트인 "유형")은 거르는 효과가 없어 숨긴다.
+    // 기술 분야는 세부 기술을 여는 입구이기도 해서 값이 있으면 남긴다
+    .filter(
+      (f) =>
+        (f.key === "group" && f.options.length > 0) ||
+        f.options.some((o) => !projects.every((p) => facetTests[f.key](p, o.id, groupOf))),
+    );
 }
 
 /** 검색어: 제목·설명·기술 이름. 대소문자 무시 */
@@ -99,14 +129,22 @@ export function matchesQuery(p: Project, query: string, techLabels: ReadonlyMap<
 }
 
 /** 모든 조건을 함께(AND) 적용. override로 조건 하나만 바꿔 볼 수 있다 */
-export function matchesPicked(p: Project, picked: Picked, override?: { key: FacetKey; value: string }): boolean {
+export function matchesPicked(
+  p: Project,
+  picked: Picked,
+  override?: { key: FacetKey; value: string },
+  groupOf: ReadonlyMap<string, string> = NO_GROUPS,
+): boolean {
   return (Object.keys(facetTests) as FacetKey[]).every((key) => {
     const value = override?.key === key ? override.value : picked[key];
-    return !value || facetTests[key](p, value);
+    return !value || facetTests[key](p, value, groupOf);
   });
 }
 
-/** 칩의 수: 다른 조건은 그대로 두고 이 칩을 골랐을 때의 결과 수 */
+/**
+ * 칩의 수: 다른 조건은 그대로 두고 이 칩을 골랐을 때의 결과 수.
+ * 기술 분야를 바꾸면 세부 기술 선택이 풀리므로 분야 칩은 세부 기술 조건을 빼고 센다
+ */
 export function chipCount(
   projects: readonly Project[],
   picked: Picked,
@@ -114,8 +152,11 @@ export function chipCount(
   techLabels: ReadonlyMap<string, string>,
   key: FacetKey,
   value: string,
+  groupOf: ReadonlyMap<string, string> = NO_GROUPS,
 ): number {
-  return projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, picked, { key, value })).length;
+  const base = key === "group" ? { ...picked, tech: null } : picked;
+  return projects.filter((p) => matchesQuery(p, query, techLabels) && matchesPicked(p, base, { key, value }, groupOf))
+    .length;
 }
 
 /** 기간 표기: 2026.01 — 진행 중 */
