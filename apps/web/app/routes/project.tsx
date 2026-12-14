@@ -1,4 +1,5 @@
 import { formatPeriod, PROJECT_SECTIONS, type ProjectSectionKey, projectImages, visibleSections } from "@portfolio/shared";
+import { useEffect } from "react";
 import { data, Link } from "react-router";
 import { Contact } from "../components/Contact";
 import { Diagram } from "../components/Diagram";
@@ -92,6 +93,16 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
   const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, updated, menu, projectsSectionId } =
     loaderData;
   const show = (key: ProjectSectionKey) => loaderData.visible.includes(key);
+  // 첫 화면 트러블슈팅 색인에서 #troubleshooting-N으로 오면 그 항목의 경위를 펼친다
+  useEffect(() => {
+    const open = () => {
+      const fold = location.hash && document.getElementById(location.hash.slice(1))?.querySelector("details");
+      if (fold) fold.open = true;
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
   // 라이트박스에서 넘겨 볼 이미지: 화면에 보이는 순서대로
   const viewable: ViewerImage[] = [
     ...(p.image ? [{ src: p.image, title: `${p.title} 대표 이미지` }] : []),
@@ -371,23 +382,28 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                       <li key={t.title} id={`troubleshooting-${i + 1}`} className="row">
                         <span className="row__main stack">
                           <span className="row__title">{t.title}</span>
-                          <dl className="kv">
-                            <dt>증상</dt>
-                            <dd>{t.symptom}</dd>
-                            <dt>원인</dt>
-                            <dd>{t.cause}</dd>
-                            <dt>해결</dt>
-                            <dd>{t.solution}</dd>
-                            {t.result && (
-                              <>
-                                <dt>결과</dt>
-                                <dd>
-                                  {resultText(t.result)}
-                                  <span className="row__meta"> (조건: {t.result.condition})</span>
-                                </dd>
-                              </>
-                            )}
-                          </dl>
+                          {t.result && (
+                            <span className="stat">
+                              <span className="stat__value">
+                                {t.result.before ? `${t.result.before} → ${t.result.after}` : t.result.after}
+                              </span>
+                              <span className="stat__label">
+                                {t.result.metric} · 조건: {t.result.condition}
+                              </span>
+                            </span>
+                          )}
+                          {/* 경위는 접어 두고 제목과 결과만 먼저 보인다. 색인에서 이 항목으로 오면 펼친다 */}
+                          <details className="fold">
+                            <summary>원인과 해결</summary>
+                            <dl className="kv">
+                              <dt>증상</dt>
+                              <dd>{t.symptom}</dd>
+                              <dt>원인</dt>
+                              <dd>{t.cause}</dd>
+                              <dt>해결</dt>
+                              <dd>{t.solution}</dd>
+                            </dl>
+                          </details>
                           <Evidence href={t.evidence} />
                         </span>
                       </li>
