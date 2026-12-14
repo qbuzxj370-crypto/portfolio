@@ -1,7 +1,7 @@
 /**
  * 제출용 PDF 출력: 빌드된 /pdf/ 화면을 A4로 인쇄해 build/client/portfolio.pdf로 둔다.
  * 사이트 첫 화면의 "포트폴리오 PDF" 버튼이 이 파일을 내려받는다. 배포 워크플로가 빌드 직후 실행한다.
- * 먼저 빌드한다(사이트 QR이 필요하면 SITE_ORIGIN을 넣는다). 본문이 쪽을 넘치면 PDF를 만들지 않고 실패한다.
+ * 먼저 빌드한다(사이트 QR이 필요하면 SITE_ORIGIN을 넣는다). 본문이 페이지를 넘치면 PDF를 만들지 않고 실패한다.
  *   BASE_PATH=/portfolio SITE_ORIGIN=https://… pnpm --filter ./apps/web build
  *   BASE_PATH=/portfolio pnpm --filter ./apps/web pdf
  */
@@ -33,13 +33,23 @@ try {
   const page = await browser.newPage();
   await page.goto(url, { waitUntil: "networkidle" });
   await page.evaluate(() => document.fonts.ready);
-  const overflow = await page.$$eval(".sheet__body", (els) =>
-    els.flatMap((e, i) => (e.scrollHeight - e.clientHeight > 1 ? [`${i + 1}쪽 ${e.scrollHeight - e.clientHeight}px`] : [])),
+  // 늘어나는 요소(항목 간격·그림·목차 위치)를 고정한 채 본문 아래 여유를 잰다. 그림은 최소 높이(50mm)로 친다.
+  // 같은 글꼴이어도 CI(리눅스)는 줄바꿈이 달라 로컬보다 36px 더 길게 나온 적이 있어, 여유가 SAFETY_PX보다 작으면 실패한다
+  const SAFETY_PX = 40;
+  await page.addStyleTag({
+    content:
+      ".sheet__body > * { flex-grow: 0 !important; } .sheet-figure { flex: 0 0 50mm !important; } .sheet-cover__toc { margin-top: 0 !important; }",
+  });
+  const slack = await page.$$eval(".sheet__body", (els) =>
+    els.map((e) => Math.round(e.getBoundingClientRect().bottom - (e.lastElementChild?.getBoundingClientRect().bottom ?? 0))),
   );
-  if (overflow.length) {
+  const tight = slack.flatMap((px, i) => (px < SAFETY_PX ? [`${i + 1}페이지 여유 ${px}px`] : []));
+  if (tight.length) {
     await browser.close();
-    throw new Error(`본문이 쪽을 넘칩니다: ${overflow.join(", ")}`);
+    throw new Error(`본문이 페이지를 넘치거나 여유가 ${SAFETY_PX}px보다 작습니다: ${tight.join(", ")}`);
   }
+  await page.reload({ waitUntil: "networkidle" });
+  await page.evaluate(() => document.fonts.ready);
   await page.pdf({ path: out, format: "A4", printBackground: true, preferCSSPageSize: true });
   await browser.close();
   console.log(`PDF 출력: ${out}`);

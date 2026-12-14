@@ -65,7 +65,7 @@ jobs:
           # 공유 미리보기(og:image)의 절대 주소
           SITE_ORIGIN: ${{ steps.pages.outputs.origin }}
 
-      # 사이트가 내려받게 하는 제출용 PDF를 빌드 산출물에 넣는다. 본문이 쪽을 넘치면 배포하지 않는다 (DD-024)
+      # 사이트가 내려받게 하는 제출용 PDF를 빌드 산출물에 넣는다. 본문이 페이지를 넘치면 배포하지 않는다 (DD-024)
       - name: Install Chromium
         run: pnpm --filter @portfolio/web exec playwright install --with-deps chromium
 

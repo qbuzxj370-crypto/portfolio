@@ -9,13 +9,13 @@ import type { Route } from "./+types/pdf";
 /**
  * 제출용 PDF 포트폴리오의 원본 화면. A4 세로 한 장이 .sheet 하나다.
  * 내용은 사이트와 같은 JSON에서 읽는다 (DD-012). 공개 메뉴에는 넣지 않는다.
- * 쪽마다 넣는 항목 수는 고정하고 배열 앞에서부터 쓴다. 순서가 곧 중요도다.
+ * 페이지마다 넣는 항목 수는 고정하고 배열 앞에서부터 쓴다. 순서가 곧 중요도다.
  */
 const LIMIT = { highlights: 4, decisions: 5, troubleshooting: 2, results: 4, verification: 5 } as const;
 
 /**
- * 트러블슈팅은 2건을 넣고, 글이 짧아 쪽이 비면 3번째까지 넣는다.
- * 글자 수 1,100자는 A4 한 쪽에 3건이 들어간 실측 기준이다 (결과 수치가 있으면 한 건당 120자로 친다)
+ * 트러블슈팅은 2건을 넣고, 글이 짧아 페이지가 비면 3번째까지 넣는다.
+ * 글자 수 1,100자는 A4 한 페이지에 3건이 들어간 실측 기준이다 (결과 수치가 있으면 한 건당 120자로 친다)
  */
 // ponytail: 글자 수로 어림한다. 넘치면 출력 스크립트의 넘침 검사가 잡는다
 const TROUBLESHOOTING_CHARS = 1100;
@@ -107,7 +107,7 @@ function Stat({ r }: { r: Result }) {
 }
 
 /**
- * 시스템 구조 쪽 그림 2장: 전체 구조 그림과 그다음 구조 그림(배포·컴포넌트·ERD 등). 구조 그림이 없으면 첫 그림
+ * 시스템 구조 페이지 그림 2장: 전체 구조 그림과 그다음 구조 그림(배포·컴포넌트·ERD 등). 구조 그림이 없으면 첫 그림
  */
 // ponytail: 제목으로 고른다. 맞지 않는 프로젝트가 생기면 figure에 PDF 표시 여부 필드를 둔다
 const STRUCTURE = /아키텍처|컨테이너|컴포넌트|배포|배치|ERD/;
@@ -134,7 +134,7 @@ interface Page {
   project?: string;
   /** 표지는 이름이 곧 제목이라 머리글을 두지 않는다 */
   cover?: boolean;
-  /** 항목을 나열하는 쪽: 남는 높이를 항목 사이에 고르게 나눠 아래만 비지 않게 한다 */
+  /** 항목을 나열하는 페이지: 남는 높이를 항목 사이에 고르게 나눠 아래만 비지 않게 한다 */
   spread?: boolean;
   body: ReactNode;
 }
@@ -310,7 +310,7 @@ function projectPages(p: Project, d: Data): Page[] {
   ];
 }
 
-/** A4 한 장: 머리글(문서명 / 프로젝트) + 본문 + 바닥글(이름 / 쪽 번호) */
+/** A4 한 장: 머리글(문서명 / 프로젝트) + 본문 + 바닥글(이름 / 페이지 번호) */
 function Sheet({ name, page, number, total }: { name: string; page: Page; number: number; total: number }) {
   return (
     <section className="sheet">
@@ -364,7 +364,7 @@ export default function Pdf({ loaderData }: Route.ComponentProps) {
     },
     ...projects.flatMap((p) => projectPages(p, d)),
   ];
-  // 목차: 프로젝트는 첫 쪽(개요)만 올린다. 표지가 1쪽이라 나머지는 2쪽부터
+  // 목차: 프로젝트는 첫 페이지(개요)만 올린다. 표지가 1페이지라 나머지는 2페이지부터
   const toc = rest.flatMap((page, i) => (page.project && page.toc !== page.project ? [] : [{ label: page.toc, page: i + 2 }]));
   const cover: Page = {
     toc: "표지",
@@ -418,7 +418,7 @@ export default function Pdf({ loaderData }: Route.ComponentProps) {
             </div>
           ))}
         </dl>
-        {/* 목차는 쪽 아래에 붙인다 */}
+        {/* 목차는 페이지 아래에 붙인다 */}
         <nav className="sheet-cover__toc">
           <h2 className="sheet__label">목차</h2>
           <ol className="sheet-toc">

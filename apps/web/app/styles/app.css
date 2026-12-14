@@ -408,13 +408,13 @@
 
 @layer components {
   /* ---------- 제출용 PDF (A4 세로, /pdf/) ---------- */
-  /* 화면에서는 회색 바탕 위에 쪽을 쌓아 보이고 인쇄(PDF 출력)에서는 쪽만 남긴다 */
+  /* 화면에서는 회색 바탕 위에 페이지를 쌓아 보이고 인쇄(PDF 출력)에서는 페이지만 남긴다 */
   @page { size: A4; margin: 0; }
   .sheets { display: flex; flex-direction: column; align-items: center; gap: var(--sp-6); padding: var(--sp-6) 0; background: var(--color-grid); }
   .sheet {
     display: flex; flex-direction: column; gap: 6mm;
-    width: 210mm; height: 297mm; padding: 16mm 18mm; box-sizing: border-box; overflow: hidden;
-    background: var(--color-surface); font-size: 10pt; line-height: 1.6;
+    width: 210mm; height: 297mm; padding: 14mm 18mm; box-sizing: border-box; overflow: hidden;
+    background: var(--color-surface); font-size: 10pt; line-height: 1.55;
   }
   @media print {
     .sheets { display: block; padding: 0; background: none; }
