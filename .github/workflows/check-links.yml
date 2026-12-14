@@ -1,0 +1,30 @@
+name: 외부 링크 점검
+
+# 콘텐츠의 외부 링크(GitHub·근거·데모 등)가 깨지지 않았는지 본다 (scripts/check-links.ts).
+# 외부 사이트 사정으로 결과가 흔들려 PR 필수 검사에는 넣지 않는다. 콘텐츠가 바뀔 때와 매주 한 번 돌리고 실패하면 GitHub 알림으로 안다.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/web/src/content/**"
+  schedule:
+    - cron: "0 0 * * 1" # 매주 월요일 09:00 (KST)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: ".nvmrc"
+
+      - name: Check external links
+        run: node scripts/check-links.ts

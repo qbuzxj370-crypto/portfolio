@@ -21,7 +21,6 @@
   --color-on-text: #ffffff;     /* 검은 면 위 글자 */
   --color-on-muted: rgb(255 255 255 / 0.68);
   --color-on-line: rgb(255 255 255 / 0.22);
-  --color-focus: #375fff;
 
   /* 깊이는 번지지 않는 오프셋 그림자로만 */
   --shadow-hard-sm: 3px 3px 0 var(--color-text);
@@ -82,6 +81,13 @@
   }
   /* :where()는 우선순위를 0으로 만들어 .btn--primary 같은 클래스 색을 덮지 않는다 */
   :where(.ui) a { color: inherit; text-decoration: none; }
+  /* 본문 바로가기: 평소에는 화면 밖, 키보드 포커스를 받으면 왼쪽 위에 보인다 */
+  .skip-link {
+    position: absolute; left: var(--sp-3); top: var(--sp-3); z-index: 100; transform: translateY(-200%);
+    padding: var(--sp-2) var(--sp-4); background: var(--color-text); color: var(--color-on-text); font-weight: 700;
+  }
+  .skip-link:focus { transform: none; }
+  #main { scroll-margin-top: var(--header); }
   /* 내용이 짧은 화면(404 등)에서도 바닥글이 화면 아래에 붙는다 */
   .page {
     display: flex; flex-direction: column;
@@ -210,12 +216,19 @@
   .ui .site-nav a[aria-current="page"],
   .ui .site-nav a[aria-current="true"] { color: var(--color-on-text); font-weight: 700; box-shadow: inset 0 -4px 0 var(--color-accent); }
 
-  .ui :focus-visible { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  /* 키보드 포커스: 요소 바로 바깥에 크림 옐로우 띠, 그 바깥에 검은 3px 고리(GOV.UK의 노랑+검정 포커스와 같은 원리).
+     검은 윤곽·그림자가 많은 화면이라 검은 고리만으로는 묻히고 노란 띠가 "지금 여기"를 표시한다.
+     검은 면(머리글·바닥글·라이트박스)에서는 크림 옐로우 고리만 쓴다. 고리와 바탕의 대비는 둘 다 15:1 이상 */
+  .ui :focus-visible { outline: 3px solid var(--color-text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-accent); }
+  .ui :is(.site-header, .site-footer, .yarl__root) :focus-visible,
+  .ui .skip-link:focus-visible { outline-color: var(--color-accent); box-shadow: none; }
+  /* 머리글 메뉴는 링크 높이가 머리글 높이와 같아 바깥 고리가 밝은 바탕으로 넘어가 보이지 않는다. 안쪽에 그린다 */
+  .ui .site-header :focus-visible { outline-offset: -6px; }
   /* stretched link: 제목 링크가 부모(.card, .row) 영역 전체를 덮는다. 포커스 표시도 덮는 영역 전체에 그린다 */
   .cover-link { color: inherit; text-decoration: none; }
   .cover-link::after { content: ""; position: absolute; inset: 0; }
-  .ui .cover-link:focus-visible { outline: none; }
-  .cover-link:focus-visible::after { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+  .ui .cover-link:focus-visible { outline: none; box-shadow: none; }
+  .cover-link:focus-visible::after { outline: 3px solid var(--color-text); outline-offset: 3px; box-shadow: 0 0 0 3px var(--color-accent); }
 
   /* ---------- 면 ---------- */
 
