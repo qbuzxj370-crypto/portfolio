@@ -1,3 +1,5 @@
+import { Icon } from "./Icon";
+
 /** 이 사이트의 저장소. 콘텐츠가 아니라 코드의 속성이라 여기 둔다 */
 const SOURCE_URL = "https://github.com/qbuzxj370-crypto/portfolio";
 
@@ -10,7 +12,8 @@ export function SiteFooter({ name }: { name: string }) {
           © {import.meta.env.BUILD_YEAR} {name}
         </span>
         <a className="link" href={SOURCE_URL}>
-          소스 코드 ↗
+          소스 코드
+          <Icon name="external" />
         </a>
       </div>
     </footer>
