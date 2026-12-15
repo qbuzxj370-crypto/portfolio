@@ -407,7 +407,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               )}
 
               {show("results") && (
-                <Section id="results" title={TITLE.results} note="모든 수치에 측정 조건을 함께 표기합니다">
+                <Section id="results" title={TITLE.results}>
                   <ul className="rows">
                     {p.results.map((r) => (
                       <li key={r.metric} className="row">
