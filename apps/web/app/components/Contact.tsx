@@ -15,7 +15,7 @@ export function Contact({ profile }: { profile: Profile }) {
               <a className="link" href={`mailto:${profile.email}`}>
                 {profile.email}
               </a>
-              <CopyButton text={profile.email} label="주소 복사" />
+              <CopyButton text={profile.email} label="이메일 주소 복사" />
             </span>
           </dd>
         </>
