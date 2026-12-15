@@ -162,7 +162,7 @@
   .site-footer { margin-top: var(--sp-8); background: var(--color-text); color: var(--color-on-muted); font-size: var(--fs-caption); }
   .site-footer__inner {
     max-width: var(--content); margin: 0 auto; padding: var(--sp-5) clamp(16px, 4vw, 40px) var(--sp-6);
-    display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--sp-2) var(--sp-5);
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2) var(--sp-5);
   }
 
   /* ---------- 조작 ---------- */
