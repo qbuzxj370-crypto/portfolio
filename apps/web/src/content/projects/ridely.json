@@ -225,6 +225,19 @@
   ],
   "troubleshooting": [
     {
+      "title": "회피를 켰는데 경고 등급 사고다발지를 지나는 코스가 나옴",
+      "symptom": "통합 시나리오에서 회피 ON 응답이 avoidDangerZonesApplied=true인데 경고 등급 구역 1곳을 지났다.",
+      "cause": "회피 폴리곤 SQL에만 서비스 지역 경계 필터가 있었다. 검증은 출발·도착 두 점만 보는데 경로는 지역 밖으로 나간다. 회피를 켠 13건 중 경계 안 구역을 지난 사례는 없었고 실패 1건은 경계 밖 구역이었다.",
+      "solution": "회피 폴리곤에서 경계 필터를 제거하고(폴리곤 10개→15개) 경계 밖 사고다발지를 심는 Testcontainers 통합 테스트를 추가했다. 필터를 되살리면 테스트가 실패한다.",
+      "result": {
+        "metric": "수정 후 같은 요청의 회피 끔·켬 비교",
+        "before": null,
+        "after": "켬 17.468km, 위험·경고 구역 0곳",
+        "condition": "끔 16.188km(경고 구역 통과). 2026-09-08, 1회 측정한 참고값"
+      },
+      "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/21"
+    },
+    {
       "title": "학교망에서만 추천이 UnknownHostException으로 실패",
       "symptom": "Failed to resolve 'api.heigit.org' (SERVFAIL). 같은 시각 curl은 200이었고 모바일 핫스팟에서는 정상이었다.",
       "cause": "Netty는 자체 리졸버로 UDP DNS 질의를 보내 OS 설정을 따르지 않는데 학교 DNS가 외부 재귀 질의를 거부했다.",
@@ -239,19 +252,6 @@
       "solution": "localCacheScope를 STATEMENT로 바꿔 매퍼 호출마다 캐시를 비웠다. MyBatis와 JdbcClient를 섞는 구조에서 반복될 수 있는 함정으로 기록했다.",
       "result": null,
       "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/20"
-    },
-    {
-      "title": "회피를 켰는데 경고 등급 사고다발지를 지나는 코스가 나옴",
-      "symptom": "통합 시나리오에서 회피 ON 응답이 avoidDangerZonesApplied=true인데 경고 등급 구역 1곳을 지났다.",
-      "cause": "회피 폴리곤 SQL에만 서비스 지역 경계 필터가 있었다. 검증은 출발·도착 두 점만 보는데 경로는 지역 밖으로 나간다. 회피를 켠 13건 중 경계 안 구역을 지난 사례는 없었고 실패 1건은 경계 밖 구역이었다.",
-      "solution": "회피 폴리곤에서 경계 필터를 제거하고(폴리곤 10개→15개) 경계 밖 사고다발지를 심는 Testcontainers 통합 테스트를 추가했다. 필터를 되살리면 테스트가 실패한다.",
-      "result": {
-        "metric": "수정 후 같은 요청의 회피 끔·켬 비교",
-        "before": null,
-        "after": "켬 17.468km, 위험·경고 구역 0곳",
-        "condition": "끔 16.188km(경고 구역 통과). 2026-09-08, 1회 측정한 참고값"
-      },
-      "evidence": "https://github.com/qbuzxj370-crypto/ridely-backend/pull/21"
     },
     {
       "title": "서로 다른 관광지 25곳이 모두 「12km 지점」으로 표시됨",
