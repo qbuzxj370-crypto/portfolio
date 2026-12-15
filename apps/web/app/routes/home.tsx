@@ -8,6 +8,7 @@ import { SiteHeader } from "../components/SiteHeader";
 import { TechStack } from "../components/TechStack";
 import { loadContent, menuOf, type SiteContent } from "../lib/content.server";
 import type { Route } from "./+types/home";
+import { Icon } from "../components/Icon";
 
 export function loader() {
   const content = loadContent();
@@ -65,16 +66,19 @@ function Hero({ profile }: { profile: Profile }) {
       <div className="cluster cluster--lg">
         {/* 배포 때 만드는 제출용 PDF (scripts/pdf.ts, DD-024) */}
         <a className="btn btn--primary" href={`${import.meta.env.BASE_URL}portfolio.pdf`} download={`${profile.name}_Backend_Portfolio.pdf`}>
-          포트폴리오 PDF ↓
+          포트폴리오 PDF
+          <Icon name="download" />
         </a>
         {profile.resume && (
           <a className="btn" href={profile.resume}>
-            이력서 PDF ↗
+            이력서 PDF
+            <Icon name="external" />
           </a>
         )}
         {profile.github && (
           <a className="btn" href={profile.github}>
-            GitHub ↗
+            GitHub
+            <Icon name="external" />
           </a>
         )}
       </div>
@@ -103,7 +107,7 @@ function SymptomIndex({ projects }: { projects: Project[] }) {
         <Link className="cover-link row__title" to={`/projects/${p.id}/#troubleshooting-${i + 1}`}>
           {t.title}
         </Link>
-        <span className="row__meta">원인과 해결 →</span>
+        <span className="row__meta">원인과 해결 <Icon name="next" /></span>
       </span>
     </li>
   );
@@ -212,7 +216,8 @@ function SectionBlock({ section, content }: { section: Section; content: SiteCon
               <li key={item.url} className="row">
                 <span className="row__main">
                   <a className="row__title link" href={item.url}>
-                    {item.title} ↗
+                    {item.title}
+                    <Icon name="external" />
                   </a>
                   {item.description && <span className="row__meta">{item.description}</span>}
                 </span>

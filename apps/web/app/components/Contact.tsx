@@ -1,5 +1,6 @@
 import type { Profile } from "@portfolio/shared";
 import { CopyButton } from "./CopyButton";
+import { Icon } from "./Icon";
 
 /** 연락 수단 목록. 홈 연락처 섹션과 프로젝트 상세 끝에서 같이 쓴다 */
 export function Contact({ profile }: { profile: Profile }) {
@@ -14,7 +15,7 @@ export function Contact({ profile }: { profile: Profile }) {
               <a className="link" href={`mailto:${profile.email}`}>
                 {profile.email}
               </a>
-              <CopyButton text={profile.email} label="주소 복사" />
+              <CopyButton text={profile.email} label="이메일 주소 복사" />
             </span>
           </dd>
         </>
@@ -24,7 +25,8 @@ export function Contact({ profile }: { profile: Profile }) {
           <dt>GitHub</dt>
           <dd>
             <a className="link" href={profile.github}>
-              {profile.github} ↗
+              {profile.github}
+              <Icon name="external" />
             </a>
           </dd>
         </>
@@ -34,7 +36,8 @@ export function Contact({ profile }: { profile: Profile }) {
           <dt>글</dt>
           <dd>
             <a className="link" href={profile.blog}>
-              기술 글 ↗
+              기술 글
+              <Icon name="external" />
             </a>
           </dd>
         </>
@@ -44,7 +47,8 @@ export function Contact({ profile }: { profile: Profile }) {
           <dt>Notion</dt>
           <dd>
             <a className="link" href={profile.notion}>
-              Notion ↗
+              Notion
+              <Icon name="external" />
             </a>
           </dd>
         </>
@@ -54,7 +58,8 @@ export function Contact({ profile }: { profile: Profile }) {
           <dt>이력서</dt>
           <dd>
             <a className="link" href={profile.resume}>
-              이력서 PDF ↗
+              이력서 PDF
+              <Icon name="external" />
             </a>
           </dd>
         </>
