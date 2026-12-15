@@ -193,7 +193,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
         />
       </Section>
 
-      <Section sectionKey="troubleshooting" hint="증상 → 원인 → 해결 → 결과. 최대 6개" {...common}>
+      <Section sectionKey="troubleshooting" hint="증상 → 원인 → 해결 → 결과. 최대 6개. 첫 번째 항목이 첫 화면 트러블슈팅에 대표로 보임" {...common}>
         <Repeat<TroubleshootingDraft>
           legend="트러블슈팅"
           hint="각 300자 이하. 결과 칸을 모두 비우면 결과 없이 저장합니다"

@@ -86,8 +86,8 @@ function Hero({ profile }: { profile: Profile }) {
   );
 }
 
-/** 첫 화면에 보이는 프로젝트당 트러블슈팅 수. 나머지는 펼쳐서 본다 */
-const SYMPTOMS_PER_PROJECT = 2;
+/** 첫 화면에 보이는 프로젝트당 트러블슈팅 수. 첫 번째 항목이 대표이고 나머지는 펼쳐서 본다 */
+const SYMPTOMS_PER_PROJECT = 1;
 
 /**
  * 증상 색인: 프로젝트의 트러블슈팅 제목(증상)을 모아 상세의 해당 항목으로 잇는다 (DD-023).
