@@ -347,6 +347,9 @@
   .kv > dt, .kv > dd { margin: 0; padding: var(--sp-3) 0; border-bottom: var(--bw) solid var(--color-line); }
   .kv > dt { font-size: var(--fs-caption); color: var(--color-muted); }
   .kv > dd { font-weight: 700; }
+  /* 긴 주소가 줄바꿈되면 inline-flex 링크는 아이콘을 글 상자 옆에 따로 둔다. 표 안 링크는 글 흐름에 두어 아이콘이 마지막 글자 뒤에 붙게 한다 */
+  .kv > dd > .link { display: inline; }
+  .kv > dd > .link > .icon { margin-inline-start: 0.3em; }
   .kv--wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
   .kv--wide > div { padding: var(--sp-3) var(--sp-4) var(--sp-3) 0; border-bottom: var(--bw) solid var(--color-line); }
   .kv--wide dt, .kv--wide dd { padding: 0; border: 0; }
