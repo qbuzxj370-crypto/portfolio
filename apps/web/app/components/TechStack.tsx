@@ -1,6 +1,7 @@
 import { type Project, projectsByTech, type TechStackItem, type TechStackList } from "@portfolio/shared";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
+import { Icon } from "./Icon";
 import { TechIcon } from "./TechIcon";
 
 interface GroupProps {
@@ -89,7 +90,8 @@ export function TechStack({ techStack, projects, icons }: Props) {
           <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>
           {used.map((p) => (
             <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
-              {p.title} →
+              {p.title}
+              <Icon name="next" />
             </Link>
           ))}
         </div>

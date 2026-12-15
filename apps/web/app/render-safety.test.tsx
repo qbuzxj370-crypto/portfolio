@@ -67,7 +67,7 @@ const project: Project = projectSchema.parse({
  * 실제 태그나 속성 탈출로 해석될 조각. 이스케이프되면 &lt;·&quot; 로 바뀌어 나타나지 않는다
  * (글자로 남은 "onerror=" 자체는 무해하다)
  */
-const dangerous = /<script|<img src=x|<svg|href="javascript:/i;
+const dangerous = /<script|<img src=x|<svg onload|href="javascript:/i;
 
 const render = (node: React.ReactNode) => renderToString(<MemoryRouter>{node}</MemoryRouter>);
 

@@ -9,6 +9,7 @@ import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader, useCurrentSection } from "../components/SiteHeader";
 import { lastUpdated, loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
+import { Icon } from "../components/Icon";
 
 const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived: "보관" } as const;
 
@@ -80,7 +81,8 @@ function Section({ id, title, note, children }: { id?: string; title: string; no
 function Evidence({ href }: { href: string | null }) {
   return href ? (
     <a className="link t-small" href={href}>
-      코드 보기 ↗
+      코드 보기
+      <Icon name="external" />
     </a>
   ) : null;
 }
@@ -144,7 +146,8 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
           <div className="page-head">
             <div className="cluster">
               <Link className="link" to={projectsSectionId ? `/#${projectsSectionId}` : "/"}>
-                ← 프로젝트 목록
+                <Icon name="back" />
+                프로젝트 목록
               </Link>
             </div>
             <h1 className="t-1">{p.title}</h1>
@@ -169,7 +172,8 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
               <div className="cluster cluster--lg">
                 {links.map((l) => (
                   <a key={l.label} className={l.primary ? "btn btn--primary" : "btn"} href={l.href}>
-                    {l.label} ↗
+                    {l.label}
+                    <Icon name="external" />
                   </a>
                 ))}
               </div>
@@ -485,7 +489,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                 <li>
                   <Link className="row" to={`/projects/${next.id}/`}>
                     <span className="row__main">
-                      <span className="row__title">{next.title} →</span>
+                      <span className="row__title">{next.title} <Icon name="next" /></span>
                       <span className="t-body">{next.description}</span>
                     </span>
                   </Link>
