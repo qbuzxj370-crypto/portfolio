@@ -1,10 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
+import { readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
 
 /**
  * 공개 사이트 E2E (TESTING 2.4, DD-020). 인사 담당자가 보는 화면의 회귀만 본다.
  * 실제 콘텐츠로 돌기 때문에 특정 프로젝트 이름에 기대지 않는다(프로젝트가 늘어도 그대로 통한다).
  */
+
+/** 직무별 화면의 주소 (DD-025) */
+const trackPaths = readdirSync(new URL("../src/content/tracks/", import.meta.url)).map((file) => file.replace(/\.json$/, "/"));
 
 /** 같은 사이트의 실패한 요청과 콘솔 오류를 모은다 (기본 경로 404 같은 것) */
 function watch(page: Page) {
@@ -79,6 +83,25 @@ test("상세: 카드에서 들어가면 같은 프로젝트가 나오고, 홈으
   expect(problems).toEqual([]);
 });
 
+test("직무별 화면: 상세에서 그 직무의 첫 화면으로 돌아오고, 메인 화면에는 연결하지 않는다", async ({ page }) => {
+  const problems = watch(page);
+  for (const path of trackPaths) {
+    await page.goto(path);
+    const home = page.url();
+    const heading = await page.locator("h1").textContent();
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex");
+    await page.locator("section#projects a.cover-link").first().click();
+    await expect(page).toHaveURL(new RegExp(`/${path}projects/[a-z0-9-]+/$`));
+    await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex");
+    await page.locator(".site-nav__brand").click();
+    await expect(page).toHaveURL(home);
+    await expect(page.locator("h1")).toHaveText(heading ?? "");
+    await page.goto("./");
+    expect(await page.locator(`a[href*="/${path}"]`).count()).toBe(0);
+  }
+  expect(problems).toEqual([]);
+});
+
 test("없는 주소: 상태 404, 사이트 모양의 안내, 홈으로 돌아갈 수 있다", async ({ page }) => {
   const problems = watch(page);
   for (const path of ["projects/no-such-project/", "no/such/page"]) {
@@ -101,7 +124,7 @@ test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async (
   await page.setViewportSize({ width: 375, height: 812 });
   // 안에서 스크롤하는 요소는 문서 폭을 늘리지 않으므로, 문서 폭이 곧 "의도하지 않은 넘침"이다
   const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-  for (const path of ["./", await firstProjectPath(page)]) {
+  for (const path of ["./", await firstProjectPath(page), ...trackPaths]) {
     await page.goto(path);
     expect(await overflow(), `${path} 가로 넘침(px)`).toBeLessThanOrEqual(0);
   }
@@ -109,7 +132,7 @@ test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async (
 
 test("접근성: 자동 판별 가능한 WCAG 2.1 AA 위반이 없다 (axe)", async ({ page }) => {
   // axe 통과가 WCAG 준수를 뜻하지는 않는다. 키보드·스크린 리더는 수동 점검 (DD-020)
-  for (const path of ["./", await firstProjectPath(page), "no-such-page"]) {
+  for (const path of ["./", await firstProjectPath(page), ...trackPaths, "no-such-page"]) {
     await page.goto(path);
     const { violations } = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(

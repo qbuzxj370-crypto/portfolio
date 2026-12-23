@@ -45,9 +45,11 @@ interface Props {
   onHome: boolean;
   /** Home이 아닐 때 표시할 현재 섹션 (예: 프로젝트 상세 → projects) */
   current?: string;
+  /** 돌아갈 첫 화면. 직무별 화면의 상세는 그 직무의 첫 화면으로 돌아간다 (DD-025) */
+  home?: string;
 }
 
-export function SiteHeader({ name, menu, onHome, current }: Props) {
+export function SiteHeader({ name, menu, onHome, current, home = "/" }: Props) {
   // 배열은 렌더마다 새로 만들어지므로 effect 의존성은 id 문자열로 둔다
   const spied = useCurrentSection(onHome, menu.map((m) => m.id).join(" "));
   const active = onHome ? spied : current;
@@ -59,7 +61,7 @@ export function SiteHeader({ name, menu, onHome, current }: Props) {
             {name}
           </a>
         ) : (
-          <Link className="site-nav__brand" to="/">
+          <Link className="site-nav__brand" to={home}>
             {name}
           </Link>
         )}
@@ -69,7 +71,7 @@ export function SiteHeader({ name, menu, onHome, current }: Props) {
               {label}
             </a>
           ) : (
-            <Link key={id} to={`/#${id}`} aria-current={active === id ? "true" : undefined}>
+            <Link key={id} to={`${home}#${id}`} aria-current={active === id ? "true" : undefined}>
               {label}
             </Link>
           ),

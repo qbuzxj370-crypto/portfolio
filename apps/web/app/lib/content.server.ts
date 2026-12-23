@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Content, ContentError, projectImages, validateContent } from "@portfolio/shared";
+import { type Content, ContentError, projectImages, type Section, type Track, validateContent, validateTrack } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
@@ -90,6 +90,68 @@ export function loadContent(): SiteContent {
 /** 머리글 메뉴: 보이는 섹션의 순서와 제목 (DD-021) */
 export function menuOf(content: Content): { id: string; label: string }[] {
   return content.sections.sections.filter((s) => s.visible).map((s) => ({ id: s.id, label: s.title }));
+}
+
+const trackModules = import.meta.glob<unknown>("../../src/content/tracks/*.json", { eager: true, import: "default" });
+
+/** 프로필 섹션에서 직무별 화면이 바꿔 쓰는 항목 */
+const ROLE_LABEL = "희망 직무";
+
+/** 직무별 화면의 메뉴이자 섹션 제목. 프로필·기술·연락처는 sections.json의 제목과 표시 여부를 따른다 */
+const TRACK_SECTIONS = [
+  { id: "environment", title: "운영 환경" },
+  { id: "deployment", title: "배포 자동화" },
+  { id: "incidents", title: "트러블슈팅" },
+  { id: "safeguards", title: "백업·보안" },
+];
+
+/**
+ * 직무별 화면 (DD-025): 공통 콘텐츠에서 소개·희망 직무·기술 그룹 순서·프로젝트 목록만 바꾼다.
+ * 숨기거나 지운 프로젝트와 없는 그림은 빼고 빌드 로그에 남긴다. 관리자 화면의 저장이 배포를 막지 않게 하기 위해서다.
+ */
+export function loadTrack(id: string) {
+  const data = trackModules[`../../src/content/tracks/${id}.json`];
+  if (!data) return null;
+  const track: Track = validateTrack(id, data);
+  const base = loadContent();
+  const project = (projectId: string) => {
+    const found = base.projects.find((p) => p.id === projectId);
+    if (!found) console.warn(`tracks/${id}.json: 표시하는 프로젝트가 아니어서 뺍니다 "${projectId}"`);
+    return found;
+  };
+  const figure = (title: string) => {
+    const found = project(track.environment.project)?.figures.find((f) => f.title === title);
+    if (!found) console.warn(`tracks/${id}.json: 설계 그림이 없어 뺍니다 "${title}"`);
+    return found ?? null;
+  };
+  const rank = (groupId: string) => {
+    const at = track.techGroups.indexOf(groupId);
+    return at < 0 ? track.techGroups.length : at;
+  };
+  const content: SiteContent = {
+    ...base,
+    profile: { ...base.profile, headline: track.headline },
+    projects: track.projects.flatMap((x) => project(x.id) ?? []),
+    techStack: {
+      ...base.techStack,
+      groups: [...base.techStack.groups]
+        .sort((a, b) => rank(a.id) - rank(b.id) || a.order - b.order)
+        .map((g, index) => ({ ...g, order: index + 1 })),
+    },
+    sections: {
+      sections: base.sections.sections.map((s) =>
+        s.type === "profile" ? { ...s, items: s.items.map((x) => (x.label === ROLE_LABEL ? { ...x, value: track.desiredRole } : x)) } : s,
+      ),
+    },
+  };
+  const shared = (type: Section["type"]) => content.sections.sections.find((s) => s.type === type && s.visible) ?? null;
+  const sections = { profile: shared("profile"), tech: shared("tech"), contact: shared("contact") };
+  const menu = [sections.profile, ...TRACK_SECTIONS, sections.tech, { id: "projects", title: "프로젝트" }, sections.contact].flatMap((s) =>
+    s ? [{ id: s.id, label: s.title }] : [],
+  );
+  // 숨긴 프로젝트의 문제 해결 사례도 함께 뺀다
+  const incidents = track.incidents.filter((x) => content.projects.some((p) => p.id === x.project));
+  return { track: { ...track, incidents }, content, sections, menu, figures: { environment: figure(track.environment.figure), deployment: figure(track.deployment.figure) } };
 }
 
 const projectsDir = fileURLToPath(new URL("../../src/content/projects", import.meta.url));
