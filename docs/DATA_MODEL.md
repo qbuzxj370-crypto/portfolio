@@ -1006,7 +1006,7 @@ export const profileSchema = z.object({
 | `environment` | 운영 환경: 프로젝트 ID, 설계 그림 제목, 사양 목록 |
 | `results` | 운영 지표. 프로젝트의 `results`와 같은 형식이며 측정 조건이 필수다 |
 | `deployment` | 배포 자동화: 설계 그림 제목, 단계 목록 |
-| `incidents` | 장애 대응. 프로젝트의 `troubleshooting`과 같은 형식에 프로젝트 ID를 더한다 |
+| `incidents` | 트러블슈팅. 프로젝트의 `troubleshooting`과 같은 형식에 프로젝트 ID를 더한다 |
 | `safeguards` | 백업·보안 조치와 근거 링크 |
 | `techGroups` | 앞에 보일 기술 그룹 ID. 적지 않은 그룹은 원래 순서로 뒤에 온다 |
 | `projects` | 보일 프로젝트 ID와 순서, 관련 담당 업무 |

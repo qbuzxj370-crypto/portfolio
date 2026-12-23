@@ -101,7 +101,7 @@ const ROLE_LABEL = "희망 직무";
 const TRACK_SECTIONS = [
   { id: "environment", title: "운영 환경" },
   { id: "deployment", title: "배포 자동화" },
-  { id: "incidents", title: "장애 대응" },
+  { id: "incidents", title: "트러블슈팅" },
   { id: "safeguards", title: "백업·보안" },
 ];
 
