@@ -1,0 +1,29 @@
+{
+  "id": "se-xny9",
+  "base": "system-engineer",
+  "headline": "시스템 엔지니어 포트폴리오",
+  "desiredRole": "시스템 엔지니어",
+  "techGroups": [
+    "infra",
+    "data",
+    "backend",
+    "ai",
+    "frontend",
+    "test",
+    "external"
+  ],
+  "projects": [
+    {
+      "id": "blackbox",
+      "summary": "AWS 운영 서버 구성, 자동 배포와 롤백, PR 검사 CI 구축, S3 백업 스크립트 작성"
+    },
+    {
+      "id": "ridely",
+      "summary": "PR 검사 CI 추가, 배포 후 기동 확인 재시도와 실패 시 롤백 추가"
+    },
+    {
+      "id": "gyeot",
+      "summary": "화면·백엔드 경로별 CI 구성"
+    }
+  ]
+}
