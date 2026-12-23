@@ -1,4 +1,4 @@
-import { type Application, applicationSchema, type Project, type TechStackList } from "@portfolio/shared";
+import { type Application, type ApplicationNote, applicationSaveSchema, type Project, type TechStackList } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, SITE_URL, createApplication, deleteApplication, getOptions, listApplications, listProjects, updateApplication } from "./api";
 import { type ApplicationBase, type ApplicationDraft, fromApplicationDraft, suggestId, toApplicationDraft } from "./applicationDraft";
@@ -6,6 +6,8 @@ import { type Action, describedBy, ErrorSummary, Field, fieldMap, issuesToFields
 
 interface Loaded {
   items: Application[];
+  /** 업체 메모: 주소 → 메모. 없으면 키가 없다 */
+  notes: Record<string, ApplicationNote>;
   bases: ApplicationBase[];
   projects: Project[];
   groups: TechStackList["groups"];
@@ -23,11 +25,13 @@ export function Applications({ path }: { path: string | null }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState(false);
   const action = useAction();
+  /** 마지막 저장이 공개 사이트를 바꿨는지. 메모만 고치면 배포가 없다 */
+  const [published, setPublished] = useState(true);
 
   const load = useCallback(() => {
     setLoadError(false);
     return Promise.all([listApplications(), listProjects(), getOptions("tech-stack")])
-      .then(([{ items, bases }, projects, tech]) => setLoaded({ items, bases, projects, groups: tech.groups }))
+      .then(([{ items, notes, bases }, projects, tech]) => setLoaded({ items, notes, bases, projects, groups: tech.groups }))
       .catch(() => setLoadError(true));
   }, []);
   useEffect(() => void load(), [load]);
@@ -48,13 +52,14 @@ export function Applications({ path }: { path: string | null }) {
 
   if (path === null) {
     const remove = (id: string) => {
-      if (!window.confirm(`/${id}/ 화면을 삭제할까요? 이미 전달한 링크와 PDF 주소가 열리지 않게 됩니다.`)) return;
+      if (!window.confirm(`/${id}/ 화면과 업체 메모를 삭제할까요? 이미 전달한 링크와 PDF 주소가 열리지 않게 됩니다.`)) return;
+      setPublished(true);
       action.run(async () => {
         await deleteApplication(id);
         setLoaded({ ...loaded, items: loaded.items.filter((a) => a.id !== id) });
       }, `/${id}/ 화면을 삭제했습니다.`);
     };
-    return <List loaded={loaded} action={action} onRemove={remove} onReload={() => { action.reset(); load(); }} />;
+    return <List loaded={loaded} action={action} published={published} onRemove={remove} onReload={() => { action.reset(); load(); }} />;
   }
 
   const saved = loaded.items.find((a) => a.id === path);
@@ -65,14 +70,14 @@ export function Applications({ path }: { path: string | null }) {
       </p>
     );
   }
-  const onSaved = (next: Application) => {
-    setLoaded({ ...loaded, items: saved ? loaded.items.map((a) => (a === saved ? next : a)) : [...loaded.items, next] });
+  const onSaved = (next: Application, note: ApplicationNote) => {
+    setLoaded({ ...loaded, notes: { ...loaded.notes, [next.id]: note }, items: saved ? loaded.items.map((a) => (a === saved ? next : a)) : [...loaded.items, next] });
     window.location.hash = "#/applications";
   };
-  return <Editor key={path} saved={saved ?? null} loaded={loaded} action={action} onSaved={onSaved} />;
+  return <Editor key={path} saved={saved ?? null} loaded={loaded} action={action} onPublish={setPublished} onSaved={onSaved} />;
 }
 
-function List({ loaded: { items, bases }, action, onRemove, onReload }: { loaded: Loaded; action: Action; onRemove: (id: string) => void; onReload: () => void }) {
+function List({ loaded: { items, notes, bases }, action, published, onRemove, onReload }: { loaded: Loaded; action: Action; published: boolean; onRemove: (id: string) => void; onReload: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (id: string) =>
     navigator.clipboard.writeText(urlOf(id)).then(
@@ -89,6 +94,7 @@ function List({ loaded: { items, bases }, action, onRemove, onReload }: { loaded
       </div>
       <Status
         action={action}
+        deployNote={published}
         conflict={
           <div className="cluster">
             <button type="button" className="btn" onClick={onReload}>
@@ -105,8 +111,9 @@ function List({ loaded: { items, bases }, action, onRemove, onReload }: { loaded
             <li key={a.id} className="row">
               <span className="row__main">
                 <a className="row__title" href={`#/applications/${a.id}`}>
-                  {a.headline}
+                  {notes[a.id]?.company || a.headline}
                 </a>
+                {notes[a.id]?.memo && <span className="t-small">{notes[a.id]?.memo}</span>}
                 <span className="row__meta">
                   /{a.id}/ · {a.desiredRole} · 기준 {baseLabel(bases.find((b) => b.id === a.base))} · 프로젝트 {a.projects.length}개
                 </span>
@@ -133,9 +140,9 @@ function List({ loaded: { items, bases }, action, onRemove, onReload }: { loaded
   );
 }
 
-const LABELS: Record<string, string> = { id: "주소", base: "기준 화면", headline: "페이지 소개", desiredRole: "희망 직무", techGroups: "기술 분야 순서", projects: "프로젝트" };
+const LABELS: Record<string, string> = { id: "주소", base: "기준 화면", headline: "페이지 소개", desiredRole: "희망 직무", techGroups: "기술 분야 순서", projects: "프로젝트", "note.company": "업체", "note.memo": "메모" };
 
-function Editor({ saved, loaded, action, onSaved }: { saved: Application | null; loaded: Loaded; action: Action; onSaved: (next: Application) => void }) {
+function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Application | null; loaded: Loaded; action: Action; onPublish: (published: boolean) => void; onSaved: (next: Application, note: ApplicationNote) => void }) {
   const { bases, projects, groups } = loaded;
   const prefill = (id: string, base: string | null) =>
     toApplicationDraft(id, base, bases.find((b) => b.id === base) as ApplicationBase, projects, groups);
@@ -148,12 +155,15 @@ function Editor({ saved, loaded, action, onSaved }: { saved: Application | null;
   /** 자동으로 채운 상태. 여기서 바뀐 것이 없을 때만 기준 화면을 바꾸면 다시 채운다 */
   const [filled, setFilled] = useState(initial);
   const [fields, setFields] = useState<FieldError[]>([]);
+  const [savedNote] = useState<ApplicationNote>(() => (saved && loaded.notes[saved.id]) || { company: "", memo: "" });
+  const [note, setNote] = useState(savedNote);
   const { reset } = action;
   // 목록에서 남은 이전 저장 결과를 지운다
   useEffect(reset, [reset]);
 
   const body = fromApplicationDraft(draft);
-  const dirty = JSON.stringify(body) !== JSON.stringify(fromApplicationDraft(initial));
+  const publishes = !saved || JSON.stringify(body) !== JSON.stringify(fromApplicationDraft(initial));
+  const dirty = JSON.stringify([body, note]) !== JSON.stringify([fromApplicationDraft(initial), savedNote]);
   useEffect(() => {
     if (!dirty) return;
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
@@ -175,29 +185,30 @@ function Editor({ saved, loaded, action, onSaved }: { saved: Application | null;
   const labelOf = (path: string) => {
     const [head = "", index, key] = path.split(".");
     const project = head === "projects" && index !== undefined ? draft.projects.filter((p) => p.picked)[Number(index)] : undefined;
-    return project ? `${project.title}${key === "summary" ? " 담당 업무" : ""}` : (LABELS[head] ?? path);
+    return project ? `${project.title}${key === "summary" ? " 담당 업무" : ""}` : (LABELS[path] ?? LABELS[head] ?? path);
   };
 
   const submit = async () => {
-    const parsed = applicationSchema.safeParse(body);
+    const parsed = applicationSaveSchema.safeParse({ ...body, note });
     if (!parsed.success) {
       action.reset();
       setFields(issuesToFields(parsed.error));
       window.scrollTo({ top: 0 });
       return;
     }
-    const next = parsed.data;
+    const { note: nextNote, ...next } = parsed.data;
     if (saved && next.id !== saved.id && !window.confirm(`주소를 /${saved.id}/에서 /${next.id}/로 바꿀까요? 이미 전달한 링크와 PDF 주소가 열리지 않게 됩니다.`)) return;
     setFields([]);
+    onPublish(publishes);
     const ok = await action.run(async () => {
       try {
-        await (saved ? updateApplication(saved.id, next) : createApplication(next));
+        await (saved ? updateApplication(saved.id, parsed.data) : createApplication(parsed.data));
       } catch (error) {
         if (error instanceof ApiFailure) setFields(error.fields);
         throw error;
       }
-    }, `/${next.id}/ 화면을 저장했습니다. 배포가 끝나면 링크를 전달하세요.`);
-    if (ok) onSaved(next);
+    }, publishes ? `/${next.id}/ 화면을 저장했습니다. 배포가 끝나면 링크를 전달하세요.` : "업체 메모를 저장했습니다.");
+    if (ok) onSaved(next, nextNote);
   };
   /** 충돌 뒤 다시 저장: 최신 HEAD를 받아 온 뒤 지금 입력으로 저장한다 */
   const retry = async () => {
@@ -215,7 +226,17 @@ function Editor({ saved, loaded, action, onSaved }: { saved: Application | null;
       }}
     >
       <ErrorSummary fields={fields} labels={labelOf} />
-      <p className="panel t-small">저장소와 커밋 기록이 공개되어 있습니다. 주소, 페이지 소개, 희망 직무, 담당 업무에 업체 이름을 적지 마세요.</p>
+
+      <fieldset className="fieldset">
+        <legend className="fieldset__legend">업체 메모</legend>
+        <p className="field__hint">관리자만 볼 수 있습니다. 아래의 다른 항목은 저장소와 커밋 기록에 공개되므로 업체 이름은 여기에만 적으세요.</p>
+        <Field id="company" label="업체" hint="목록에 이 이름으로 보입니다. 비워도 됩니다" error={errors["note.company"]}>
+          <input className="input" value={note.company} autoComplete="off" onChange={(e) => setNote({ ...note, company: e.target.value })} {...describedBy("company", errors["note.company"], true)} />
+        </Field>
+        <Field id="memo" label="메모" hint="공고 주소, 지원일, 진행 상황 등. 1,000자 이하" error={errors["note.memo"]}>
+          <textarea className="input input--area" value={note.memo} onChange={(e) => setNote({ ...note, memo: e.target.value })} {...describedBy("memo", errors["note.memo"], true)} />
+        </Field>
+      </fieldset>
 
       <fieldset className="fieldset">
         <legend className="fieldset__legend">기본</legend>
