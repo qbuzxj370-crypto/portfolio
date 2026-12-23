@@ -136,6 +136,8 @@ function fakeGitHub(input: string, init?: RequestInit): Response {
         name: p.slice(dir.length + 1),
         object: { text: repo.files.get(p) },
       }));
+    // 파일이 없는 폴더는 Git에 없어 null이다
+    const tree = (expr: string) => (entries(strip(expr)).length ? { entries: entries(strip(expr)) } : null);
     return Response.json({
       data: {
         repository: {
@@ -145,6 +147,8 @@ function fakeGitHub(input: string, init?: RequestInit): Response {
           techStack: text(v.techStack),
           profile: text(v.profile),
           sections: text(v.sections),
+          tracks: tree(v.tracks),
+          applications: tree(v.applications),
           images: { entries: entries(strip(v.images)) },
         },
       },

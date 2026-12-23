@@ -29,6 +29,9 @@ export interface Snapshot {
   techStack: string;
   profile: string;
   sections: string;
+  /** 직무별 화면과 지원 화면. 파일명(확장자 포함) → 내용 */
+  tracks: Map<string, string>;
+  applications: Map<string, string>;
   /** public/images/projects 아래 파일 이름 */
   images: Set<string>;
 }
@@ -38,7 +41,7 @@ interface TreeEntry {
   object: { text?: string | null } | null;
 }
 
-const QUERY = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $categories: String!, $techStack: String!, $profile: String!, $sections: String!, $images: String!) {
+const QUERY = `query($owner: String!, $name: String!, $ref: String!, $projects: String!, $categories: String!, $techStack: String!, $profile: String!, $sections: String!, $tracks: String!, $applications: String!, $images: String!) {
   repository(owner: $owner, name: $name) {
     ref(qualifiedName: $ref) { target { oid } }
     projects: object(expression: $projects) { ... on Tree { entries { name object { ... on Blob { text } } } } }
@@ -46,6 +49,8 @@ const QUERY = `query($owner: String!, $name: String!, $ref: String!, $projects: 
     techStack: object(expression: $techStack) { ... on Blob { text } }
     profile: object(expression: $profile) { ... on Blob { text } }
     sections: object(expression: $sections) { ... on Blob { text } }
+    tracks: object(expression: $tracks) { ... on Tree { entries { name object { ... on Blob { text } } } } }
+    applications: object(expression: $applications) { ... on Tree { entries { name object { ... on Blob { text } } } } }
     images: object(expression: $images) { ... on Tree { entries { name } } }
   }
 }`;
@@ -83,6 +88,8 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
         techStack: at(`${CONTENT_DIR}/options/tech-stack.json`),
         profile: at(`${CONTENT_DIR}/profile.json`),
         sections: at(`${CONTENT_DIR}/sections.json`),
+        tracks: at(`${CONTENT_DIR}/tracks`),
+        applications: at(`${CONTENT_DIR}/applications`),
         images: at(IMAGES_DIR),
       },
     }),
@@ -96,6 +103,9 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
         techStack: { text: string } | null;
         profile: { text: string } | null;
         sections: { text: string } | null;
+        tracks: { entries: TreeEntry[] } | null;
+        /** 지원 화면이 하나도 없으면 폴더가 없어 null이다 */
+        applications: { entries: TreeEntry[] } | null;
         images: { entries: { name: string }[] } | null;
       } | null;
     };
@@ -106,17 +116,17 @@ export async function readSnapshot(target: RepoTarget): Promise<Snapshot> {
     console.error("github graphql returned errors or no ref");
     throw new ApiError("UPSTREAM_ERROR", "GitHub request failed.");
   }
-  const projects = new Map<string, string>();
-  for (const entry of repo.projects?.entries ?? []) {
-    if (entry.name.endsWith(".json") && typeof entry.object?.text === "string") projects.set(entry.name, entry.object.text);
-  }
+  const jsonFiles = (tree: { entries: TreeEntry[] } | null) =>
+    new Map((tree?.entries ?? []).flatMap((e) => (e.name.endsWith(".json") && typeof e.object?.text === "string" ? [[e.name, e.object.text] as const] : [])));
   return {
     head: repo.ref.target.oid,
-    projects,
+    projects: jsonFiles(repo.projects),
     categories: repo.categories?.text ?? "",
     techStack: repo.techStack?.text ?? "",
     profile: repo.profile?.text ?? "",
     sections: repo.sections?.text ?? "",
+    tracks: jsonFiles(repo.tracks),
+    applications: jsonFiles(repo.applications),
     images: new Set((repo.images?.entries ?? []).map((e) => e.name)),
   };
 }

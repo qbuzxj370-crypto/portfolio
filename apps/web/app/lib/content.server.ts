@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Content, ContentError, projectImages, type Section, type Track, validateApplication, validateContent, validateTrack } from "@portfolio/shared";
+import { type Content, ContentError, DESIRED_ROLE_LABEL, projectImages, type Section, type Track, validateApplication, validateContent, validateTrack } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
@@ -94,9 +94,6 @@ export function menuOf(content: Content): { id: string; label: string }[] {
 
 const trackModules = import.meta.glob<unknown>("../../src/content/tracks/*.json", { eager: true, import: "default" });
 
-/** 프로필 섹션에서 직무별 화면이 바꿔 쓰는 항목 */
-const ROLE_LABEL = "희망 직무";
-
 /** 직무별 화면의 메뉴이자 섹션 제목. 프로필·기술·연락처는 sections.json의 제목과 표시 여부를 따른다 */
 const TRACK_SECTIONS = [
   { id: "environment", title: "운영 환경" },
@@ -152,7 +149,7 @@ export function loadTrack(id: string) {
     },
     sections: {
       sections: base.sections.sections.map((s) =>
-        s.type === "profile" ? { ...s, items: s.items.map((x) => (x.label === ROLE_LABEL ? { ...x, value: own.desiredRole } : x)) } : s,
+        s.type === "profile" ? { ...s, items: s.items.map((x) => (x.label === DESIRED_ROLE_LABEL ? { ...x, value: own.desiredRole } : x)) } : s,
       ),
     },
   };
