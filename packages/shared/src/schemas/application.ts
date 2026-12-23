@@ -24,3 +24,11 @@ export const applicationSchema = z
   .strict();
 
 export type Application = z.infer<typeof applicationSchema>;
+
+/** 업체 메모. 공개 저장소에 두지 않고 관리자 API만 읽는 Cloudflare KV에 둔다 (DD-026) */
+export const applicationNoteSchema = z.object({ company: z.string().trim().max(60), memo: z.string().trim().max(1000) }).strict();
+
+export type ApplicationNote = z.infer<typeof applicationNoteSchema>;
+
+/** 저장 요청: 지원 화면과 업체 메모를 함께 보낸다. note는 커밋에 들어가지 않는다 */
+export const applicationSaveSchema = applicationSchema.extend({ note: applicationNoteSchema }).strict();

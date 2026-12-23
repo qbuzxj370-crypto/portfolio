@@ -63,6 +63,7 @@ export function applicationBases(snapshot: Snapshot): ApplicationBase[] {
 
 /**
  * 추가(id 없음)·수정. 주소를 바꾸면 이전 파일 삭제와 새 파일 추가가 한 커밋이다.
+ * 바뀐 것이 없으면 빈 배열이다(업체 메모만 고친 경우).
  * 빌드는 없는 프로젝트를 빼고 넘어가지만, 저장할 때는 잘못 고른 것이므로 거부한다.
  */
 export function planApplication(snapshot: Snapshot, id: string | null, input: Application): Change[] {
@@ -83,7 +84,7 @@ export function planApplication(snapshot: Snapshot, id: string | null, input: Ap
   if (issues.length) throw new ApiError("VALIDATION_ERROR", "Content validation failed.", { issues });
 
   const text = serializeSite(input);
-  if (id === input.id && text === serializeSite(applications.find((a) => a.id === id))) throw new ApiError("VALIDATION_ERROR", "Nothing changed.");
+  if (id === input.id && text === serializeSite(applications.find((a) => a.id === id))) return [];
   return [{ path: pathOf(input.id), text }, ...(id !== null && id !== input.id ? [{ path: pathOf(id), text: null }] : [])];
 }
 

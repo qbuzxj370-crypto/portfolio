@@ -20,6 +20,8 @@
     "GITHUB_REPOSITORY": "portfolio",
     "GITHUB_BRANCH": "main"
   },
+  // 지원 화면의 업체 메모 (DD-026). 로컬은 wrangler dev의 모의 저장소라 운영 메모를 건드리지 않는다
+  "kv_namespaces": [{ "binding": "APPLICATION_NOTES", "id": "local-application-notes" }],
   "env": {
     // 운영. vars는 환경마다 따로라 다시 적는다. 비밀값은 scripts/put-worker-secrets.ts가 .dev.vars에서 이름으로 읽어 등록한다.
     // 관리자 화면과 API가 Worker 한 출처를 쓰므로(DD-017) FRONTEND_ORIGIN은 Worker 자신의 주소다
@@ -30,7 +32,9 @@
         "GITHUB_OWNER": "qbuzxj370-crypto",
         "GITHUB_REPOSITORY": "portfolio",
         "GITHUB_BRANCH": "main"
-      }
+      },
+      // 네임스페이스 ID는 비밀값이 아니다. 읽으려면 Cloudflare 계정 권한이 필요하다
+      "kv_namespaces": [{ "binding": "APPLICATION_NOTES", "id": "123fef57e1154f70a32ff401d486b3fd" }]
     }
   }
 }
