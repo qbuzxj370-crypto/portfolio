@@ -139,7 +139,7 @@
     },
     {
       "title": "배포 아키텍처",
-      "description": "EC2 한 대의 Docker Compose 컨테이너 4개와 10분마다 도는 갱신·백업 스크립트, GitHub Actions·GHCR와 외부 서비스 연결을 그린 UML 배포 다이어그램이다.",
+      "description": "EC2 한 대의 Docker Compose 컨테이너 4개와 10분마다 실행하는 자동 배포 스크립트와 교체 전 DB 백업, GitHub Actions·GHCR와 외부 서비스 연결을 그린 UML 배포 다이어그램이다.",
       "image": "/images/projects/blackbox-13c6dc.png"
     },
     {
