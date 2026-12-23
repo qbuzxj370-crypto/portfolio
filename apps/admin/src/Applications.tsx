@@ -2,7 +2,7 @@ import { type Application, type ApplicationNote, applicationSaveSchema, type Pro
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, SITE_URL, createApplication, deleteApplication, getOptions, listApplications, listProjects, updateApplication } from "./api";
 import { type ApplicationBase, type ApplicationDraft, fromApplicationDraft, suggestId, toApplicationDraft } from "./applicationDraft";
-import { type Action, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Status, useAction } from "./ui";
+import { type Action, DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Status, useAction, useDragSort } from "./ui";
 
 interface Loaded {
   items: Application[];
@@ -173,6 +173,8 @@ function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Applicat
 
   const errors = fieldMap(fields);
   const set = (patch: Partial<ApplicationDraft>) => setDraft((d) => ({ ...d, ...patch }));
+  const projectDrag = useDragSort(draft.projects, (projects) => set({ projects }));
+  const groupDrag = useDragSort(draft.groups, (groups) => set({ groups }));
   const pickBase = (value: string) => {
     const base = value || null;
     if (saved || JSON.stringify(draft) !== JSON.stringify(filled)) return set({ base });
@@ -270,7 +272,8 @@ function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Applicat
           {draft.projects.map((p, i) => {
             const error = errors[`projects.${draft.projects.slice(0, i).filter((x) => x.picked).length}.summary`];
             return (
-              <li key={p.id} className="row">
+              <li key={p.id} className={projectDrag.dragging === i ? "row is-dragging" : "row"} {...projectDrag.target(i)}>
+                <DragHandle label={p.title} {...projectDrag.source(i)} />
                 <span className="stack row__main">
                   <label className="check">
                     <input type="checkbox" checked={p.picked} onChange={(e) => setProject(i, { picked: e.target.checked })} />
@@ -294,7 +297,8 @@ function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Applicat
         <legend className="fieldset__legend">기술 분야 순서</legend>
         <ol className="rows">
           {draft.groups.map((g, i) => (
-            <li key={g.id} className="row">
+            <li key={g.id} className={groupDrag.dragging === i ? "row is-dragging" : "row"} {...groupDrag.target(i)}>
+              <DragHandle label={g.label} {...groupDrag.source(i)} />
               <span className="row__num">{String(i + 1).padStart(2, "0")}</span>
               <span className="row__main">{g.label}</span>
               <MoveButtons label={g.label} index={i} length={draft.groups.length} onMove={(by) => set({ groups: move(draft.groups, i, by) })} />
