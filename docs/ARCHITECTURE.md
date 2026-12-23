@@ -272,6 +272,8 @@ GitHub Pages는 임의의 하위 페이지 경로에 대해 서버 측 라우팅
 
 /admin/#/projects/plotter
 
+/admin/#/applications
+
 /admin/#/options
 
 /admin/#/site
@@ -351,6 +353,8 @@ apps/worker/src/
 │   ├── auth.routes.ts
 
 │   ├── projects.routes.ts
+
+│   ├── applications.routes.ts
 
 │   ├── options.routes.ts
 

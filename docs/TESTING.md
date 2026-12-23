@@ -78,6 +78,7 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | 악성·과대 이미지 | 시그니처, MIME 불일치 415, 2MB 초과 413, SVG 거부 | Worker 이미지 테스트, `images.test.ts` | ✅ |
 | GitHub 오류 원인 노출 | 502이고 응답에 원인 없음 | Worker `projects.routes.test.ts` | ✅ |
 | 잘못된 홈 섹션 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 섹션 스키마, 프로필·섹션 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
+| 잘못된 지원 화면(겹치는 주소, 없는 기준·프로젝트, 업체 이름 같은 정의하지 않은 필드) | 지원 화면 스키마, API 422·412·428·401·404, 주소 변경이 한 커밋, 커밋 메시지에 주소만 기록 | shared `content.test.ts`, Worker `applications.routes.test.ts`, 관리자 `applicationDraft.test.ts` | ✅ |
 | 섹션 내용이 화면에서 실행 | 홈의 모든 섹션 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
 | 꺼 둔·빈 상세 섹션이 보이거나 보일 섹션이 숨음 | 내용 있음 + 꺼지지 않음일 때만 표시, 없는 섹션 키 거부, 상세의 모든 섹션 렌더링 이스케이프 | shared `content.test.ts`, web `render-safety.test.tsx` | ✅ |
 | 함께 사용한 기술이 내 역량으로 집계 | `projectTech`의 없는 기술 거부, `techStack`과 겹치면 거부. 홈 집계·필터는 `techStack`만 사용 | shared `content.test.ts` | ✅ |
