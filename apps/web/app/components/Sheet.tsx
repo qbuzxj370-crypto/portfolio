@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import type { ImageInfo } from "../lib/content.server";
 import { coverImages, withBase } from "./ProjectImage";
 
-/** 제출용 PDF의 A4 페이지 (DD-024) */
+/** 제출용 PDF의 A4 페이지 (DD-024). 메인 화면용(/pdf/)과 직무별(/{직무}/pdf/)이 함께 쓴다 */
 
 const pad = (n: number) => String(n).padStart(2, "0");
 const resultValue = (r: Pick<Project["results"][number], "before" | "after">) => (r.before ? `${r.before} → ${r.after}` : r.after);
@@ -58,10 +58,12 @@ interface Overview {
   detail: string | null;
   /** 담당 업무 개수 */
   highlights: number;
+  /** 직무별 PDF에서만 쓰는 관련 업무 */
+  duty?: string;
 }
 
 /** 프로젝트 첫 페이지: 개요·배경·담당 업무·주요 화면 */
-export function overviewPage(p: Project, { qr, techLabels, images, detail, highlights }: Overview): Page {
+export function overviewPage(p: Project, { qr, techLabels, images, detail, highlights, duty }: Overview): Page {
   const screens = coverImages(p, images);
   return {
     toc: p.title,
@@ -79,6 +81,12 @@ export function overviewPage(p: Project, { qr, techLabels, images, detail, highl
               <dd>{typeLabel(p)}</dd>
               <dt>담당</dt>
               <dd>{p.role.join(", ")}</dd>
+              {duty && (
+                <>
+                  <dt>운영 업무</dt>
+                  <dd>{duty}</dd>
+                </>
+              )}
               <dt>기술 스택</dt>
               <dd>{p.techStack.map((id) => techLabels[id] ?? id).join(", ")}</dd>
             </dl>
@@ -210,7 +218,7 @@ export function Sheets({ role, profile, profileItems, techGroups, site, qr, page
         {/* 목차는 페이지 아래에 붙인다 */}
         <nav className="sheet-cover__toc">
           <h2 className="sheet__label">목차</h2>
-          <ol className="sheet-toc">
+          <ol className={toc.length > 5 ? "sheet-toc sheet-toc--two" : "sheet-toc"}>
             {toc.map((t) => (
               <li key={t.label}>
                 <span>{t.label}</span>

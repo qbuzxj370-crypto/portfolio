@@ -10,12 +10,12 @@ const projectIds = readdirSync(projectsDir)
   .map((file) => file.replace(/\.json$/, ""));
 const shownIds = new Set(projectIds);
 
-/** 직무별 화면(DD-025)과 그 화면에서 여는 프로젝트 상세 */
+/** 직무별 화면(DD-025)과 제출용 PDF의 원본, 그 화면에서 여는 프로젝트 상세 */
 const tracksDir = new URL("./src/content/tracks/", import.meta.url);
 const trackPaths = readdirSync(tracksDir)
   .filter((file) => file.endsWith(".json"))
   .map((file) => JSON.parse(readFileSync(new URL(file, tracksDir), "utf8")) as { id: string; projects: { id: string }[] })
-  .flatMap((t) => [`/${t.id}/`, ...t.projects.filter((p) => shownIds.has(p.id)).map((p) => `/${t.id}/projects/${p.id}/`)]);
+  .flatMap((t) => [`/${t.id}/`, `/${t.id}/pdf/`, ...t.projects.filter((p) => shownIds.has(p.id)).map((p) => `/${t.id}/projects/${p.id}/`)]);
 
 export default {
   // Vite base와 같은 값이어야 한다

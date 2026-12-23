@@ -1,8 +1,8 @@
 import type { Profile } from "@portfolio/shared";
 import { Icon } from "./Icon";
 
-/** 첫 화면. pdf: 제출용 PDF는 메인 화면의 내용이라 직무별 화면에서는 버튼을 뺀다 (DD-025) */
-export function Hero({ profile, pdf = false }: { profile: Profile; pdf?: boolean }) {
+/** 첫 화면. pdf: 이 화면의 내용으로 만든 제출용 PDF. path는 사이트 안 경로, role은 내려받는 파일 이름에 쓰는 직무 (DD-024) */
+export function Hero({ profile, pdf }: { profile: Profile; pdf: { path: string; role: string } }) {
   return (
     <section className="hero">
       <h1 className="stack measure">
@@ -19,12 +19,10 @@ export function Hero({ profile, pdf = false }: { profile: Profile; pdf?: boolean
       )}
       <div className="cluster cluster--lg">
         {/* 배포 때 만드는 제출용 PDF (scripts/pdf.ts, DD-024) */}
-        {pdf && (
-          <a className="btn btn--primary" href={`${import.meta.env.BASE_URL}portfolio.pdf`} download={`${profile.name}_Backend_Portfolio.pdf`}>
-            포트폴리오 PDF
-            <Icon name="download" />
-          </a>
-        )}
+        <a className="btn btn--primary" href={`${import.meta.env.BASE_URL}${pdf.path}`} download={`${profile.name}_${pdf.role}_Portfolio.pdf`}>
+          포트폴리오 PDF
+          <Icon name="download" />
+        </a>
         {profile.resume && (
           <a className="btn" href={profile.resume}>
             이력서 PDF

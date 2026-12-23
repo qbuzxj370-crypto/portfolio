@@ -6,7 +6,7 @@
  *   BASE_PATH=/portfolio node scripts/check-artifacts.ts
  *
  * 1. 공개 사이트: 표시하는 프로젝트마다 상세 HTML이 있고 숨긴 프로젝트의 상세 HTML은 없으며 HTML·CSS가 참조하는 로컬 파일이 기본 경로(BASE_PATH) 기준으로 실제로 있다
- *    (지난 기본 경로 CSS 404 같은 사고). version.json과 공유 이미지 og-image.png(pnpm pdf가 만든다), 직무별 화면(content/tracks)과 그 공유 이미지가 있다.
+ *    (지난 기본 경로 CSS 404 같은 사고). version.json과 공유 이미지 og-image.png·제출용 portfolio.pdf(pnpm pdf가 만든다), 직무별 화면(content/tracks)과 그 공유 이미지·PDF가 있다.
  * 2. 모든 산출물: 시크릿 형식(개인 키, GitHub 토큰)이 없다. 로컬에 apps/worker/.dev.vars가 있으면 그 실제 값도 찾는다(값은 출력하지 않는다).
  *    소스맵·.env·.dev.vars·테스트 파일이 섞이지 않았다.
  */
@@ -42,8 +42,8 @@ function checkWeb() {
     .map((f) => ({ id: f.slice(0, -5), visible: (JSON.parse(readFileSync(join(projectsDir, f), "utf8")) as { visible?: boolean }).visible !== false }));
   const shown = projects.filter((p) => p.visible).map((p) => `projects/${p.id}/index.html`);
   const tracks = readdirSync(join(ROOT, "apps/web/src/content/tracks")).map((f) => f.slice(0, -5));
-  const trackPages = tracks.flatMap((id) => [`${id}/index.html`, `${id}/og-image.png`]);
-  for (const page of ["index.html", "404.html", "version.json", "og-image.png", ...shown, ...trackPages]) {
+  const trackPages = tracks.flatMap((id) => [`${id}/index.html`, `${id}/og-image.png`, `${id}/portfolio.pdf`]);
+  for (const page of ["index.html", "404.html", "version.json", "og-image.png", "portfolio.pdf", ...shown, ...trackPages]) {
     if (!existsSync(join(WEB, page))) fail(`공개 사이트: ${page}가 없습니다`);
   }
   // 숨긴 프로젝트(visible: false)는 상세 페이지가 만들어지면 안 된다
