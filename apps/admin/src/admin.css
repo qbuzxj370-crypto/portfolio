@@ -3,6 +3,15 @@
  * 같은 이름의 cascade layer라 app.css의 components 층에 합쳐진다.
  */
 @layer components {
+  /* 휴대폰에서는 메뉴와 로그아웃을 한 줄에 모두 보인다. 첫 화면으로 가는 "관리자"는 프로젝트 메뉴와 같은 링크다 */
+  .site-nav__user { white-space: nowrap; }
+  @media (max-width: 640px) {
+    .site-nav__user, .site-nav .site-nav__brand { display: none; }
+    .site-nav { justify-content: space-between; }
+    .site-nav a { padding: 0 5px; }
+    .site-nav .btn { flex: 0 0 auto; padding: 0 var(--sp-2); }
+  }
+
   .field { display: flex; flex-direction: column; gap: var(--sp-1); }
   .field__label { font-size: var(--fs-small); font-weight: 700; }
   .field__hint { font-size: var(--fs-caption); color: var(--color-muted); }

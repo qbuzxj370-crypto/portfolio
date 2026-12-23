@@ -2,7 +2,7 @@ import { type Application, type ApplicationNote, applicationSaveSchema, type Pro
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, SITE_URL, createApplication, deleteApplication, getOptions, listApplications, listProjects, updateApplication } from "./api";
 import { type ApplicationBase, type ApplicationDraft, fromApplicationDraft, suggestId, toApplicationDraft } from "./applicationDraft";
-import { type Action, DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Status, useAction, useDragSort } from "./ui";
+import { type Action, DragHandle, describedBy, ErrorSummary, Field, fieldMap, goAfterSave, issuesToFields, MoveButtons, move, Status, useAction, useDragSort, useUnsaved } from "./ui";
 
 interface Loaded {
   items: Application[];
@@ -72,7 +72,7 @@ export function Applications({ path }: { path: string | null }) {
   }
   const onSaved = (next: Application, note: ApplicationNote) => {
     setLoaded({ ...loaded, notes: { ...loaded.notes, [next.id]: note }, items: saved ? loaded.items.map((a) => (a === saved ? next : a)) : [...loaded.items, next] });
-    window.location.hash = "#/applications";
+    goAfterSave("#/applications");
   };
   return <Editor key={path} saved={saved ?? null} loaded={loaded} action={action} onPublish={setPublished} onSaved={onSaved} />;
 }
@@ -164,12 +164,7 @@ function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Applicat
   const body = fromApplicationDraft(draft);
   const publishes = !saved || JSON.stringify(body) !== JSON.stringify(fromApplicationDraft(initial));
   const dirty = JSON.stringify([body, note]) !== JSON.stringify([fromApplicationDraft(initial), savedNote]);
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsaved(dirty);
 
   const errors = fieldMap(fields);
   const set = (patch: Partial<ApplicationDraft>) => setDraft((d) => ({ ...d, ...patch }));

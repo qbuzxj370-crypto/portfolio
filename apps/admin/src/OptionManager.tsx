@@ -1,7 +1,7 @@
 import { optionListSchema, type TechGroup, type TechStackItem, techStackListSchema } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, type FieldError, getOptions, type OptionType, putOptions } from "./api";
-import { DragHandle, ErrorSummary, issuesToFields, MoveButtons, move, Status, useAction, useDragSort } from "./ui";
+import { DragHandle, ErrorSummary, issuesToFields, MoveButtons, move, Status, useAction, useDragSort, useUnsaved } from "./ui";
 
 /**
  * 옵션 관리 (#/options). 목록 전체를 한 번에 저장한다 (API_SPEC 8.2).
@@ -84,11 +84,13 @@ function Section({ type, title }: { type: OptionType; title: string }) {
   }, [type]);
   useEffect(load, [load]);
 
-  if (loadError) return <p className="t-small">{title} 목록을 불러오지 못했습니다.</p>;
-  if (!state) return <p className="t-muted">불러오는 중…</p>;
+  const body = state && toBody(type, state);
+  const dirty = body !== null && JSON.stringify(body) !== saved;
+  useUnsaved(dirty);
 
-  const body = toBody(type, state);
-  const dirty = JSON.stringify(body) !== saved;
+  if (loadError) return <p className="t-small">{title} 목록을 불러오지 못했습니다.</p>;
+  if (!state || !body) return <p className="t-muted">불러오는 중…</p>;
+
   const setRow = (i: number, patch: Partial<Row>) => setState({ ...state, rows: state.rows.map((r, j) => (j === i ? { ...r, ...patch } : r)) });
   const setGroup = (i: number, patch: Partial<TechGroup>) => setState({ ...state, groups: state.groups.map((g, j) => (j === i ? { ...g, ...patch } : g)) });
 

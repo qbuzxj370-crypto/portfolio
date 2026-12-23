@@ -77,6 +77,35 @@ export function useAction(): Action {
   return { busy, error, done, run, reset };
 }
 
+/** 저장하지 않은 변경이 있는 폼. 한 화면에 폼이 여러 개일 수 있다(옵션, 사이트) */
+const unsaved = new Set<symbol>();
+
+/** 저장하지 않은 변경이 있으면 화면을 떠나기 전에 묻는다. 창을 닫거나 새로 고칠 때는 브라우저가 묻는다 */
+export function useUnsaved(dirty: boolean) {
+  useEffect(() => {
+    if (!dirty) return;
+    const form = Symbol();
+    unsaved.add(form);
+    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => {
+      unsaved.delete(form);
+      window.removeEventListener("beforeunload", warn);
+    };
+  }, [dirty]);
+}
+
+/** 떠나도 되면 true. 기록은 화면이 닫힐 때 지워진다. 로그아웃이 실패해 화면이 남으면 다음에도 묻는다 */
+export function confirmLeave(): boolean {
+  return unsaved.size === 0 || window.confirm("저장하지 않은 변경이 있습니다. 변경을 버리고 이동할까요?");
+}
+
+/** 저장을 마친 뒤의 이동. 화면이 다시 그려지기 전이라 변경이 남은 것으로 보일 수 있어 묻지 않는다 */
+export function goAfterSave(hash: string) {
+  unsaved.clear();
+  window.location.hash = hash;
+}
+
 /** 저장 결과. 충돌이면 conflict 자리의 버튼을 함께 보인다 */
 export function Status({ action, conflict, deployNote = true }: { action: Action; conflict?: ReactNode; deployNote?: boolean }) {
   if (action.busy) return <p className="t-small" role="status">저장 중…</p>;
