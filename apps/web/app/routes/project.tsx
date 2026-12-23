@@ -338,7 +338,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
                   <div className="grid-cards">
                     {p.figures.map((f) => (
                       <figure key={f.title} className="panel stack stack--md figure">
-                        {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" />)}
+                        {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" whole />)}
                         <figcaption className="stack">
                           <span className="t-3">{f.title}</span>
                           {f.description && <span className="t-body">{f.description}</span>}

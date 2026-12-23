@@ -281,6 +281,8 @@
   }
   /* 세로형 이미지: 틀은 그대로, 잘라내지 않고 어두운 바탕 가운데에 */
   .media--contain { object-fit: contain; }
+  /* 설계 그림: 그림 바탕이 흰색이라 틀도 흰색으로 두어 남는 자리가 그림의 여백으로 보이게 한다 */
+  .media--whole { padding: var(--sp-2); background: var(--color-surface); border: var(--bw) solid var(--color-line); }
   /* 세로 화면 여러 장: 같은 높이로 나란히, 틀 가운데에 */
   /* aspect-ratio 틀은 기본 최소 높이가 내용 높이라 세로 화면 여러 장이면 틀이 늘어나 위아래가 빈다. 최소 높이를 풀어 16:10을 지킨다 */
   .media-strip { gap: var(--sp-3); min-height: 0; }
