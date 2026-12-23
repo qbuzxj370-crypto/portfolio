@@ -257,8 +257,15 @@
     transition: transform 0.16s ease, box-shadow 0.16s ease;
   }
   .card:hover, .card:focus-within { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--color-text); }
-  /* 대표 프로젝트: 넓은 화면에서 두 칸 */
-  @media (min-width: 760px) { .card--featured { grid-column: span 2; } }
+  /* 대표 프로젝트: 한 줄 전체. 넓은 화면에서는 이미지 왼쪽, 정보 오른쪽 (ProjectBrowser.tsx) */
+  @media (min-width: 760px) {
+    /* 시각 자료(이미지·구조도는 모두 .cut)가 있을 때만 두 열. 없으면 일반 카드처럼 세로로 쌓는다 */
+    .card--featured:has(> .cut) { display: grid; grid-template-columns: minmax(0, 11fr) minmax(0, 9fr); grid-template-rows: auto auto 1fr; gap: var(--sp-3) var(--sp-5); }
+    .card--featured > .cut { grid-column: 1; grid-row: 1 / -1; align-self: start; }
+    .card--featured:has(> .cut) > :not(.cut) { grid-column: 2; }
+  }
+  /* 대표 아래 격자: 빈 열을 접어 남은 카드가 줄을 채운다 */
+  .grid-cards--fit { grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); }
   .card__bar { margin: 0; display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-caption); color: var(--color-muted); }
   .card__body { display: flex; flex-direction: column; gap: var(--sp-2); }
   .card__foot { margin: auto 0 0; padding: var(--sp-3) 0 0; list-style: none; border-top: var(--bw-strong) solid var(--color-text); display: flex; flex-wrap: wrap; gap: 6px; }
@@ -275,7 +282,8 @@
   /* 세로형 이미지: 틀은 그대로, 잘라내지 않고 어두운 바탕 가운데에 */
   .media--contain { object-fit: contain; }
   /* 세로 화면 여러 장: 같은 높이로 나란히, 틀 가운데에 */
-  .media-strip { gap: var(--sp-3); }
+  /* aspect-ratio 틀은 기본 최소 높이가 내용 높이라 세로 화면 여러 장이면 틀이 늘어나 위아래가 빈다. 최소 높이를 풀어 16:10을 지킨다 */
+  .media-strip { gap: var(--sp-3); min-height: 0; }
   .media-strip > img { height: 100%; width: auto; min-width: 0; object-fit: contain; }
   /* 누르면 라이트박스로 크게 보는 이미지 */
   .zoomable { display: block; cursor: zoom-in; }
@@ -320,8 +328,13 @@
   .tech-group__head { display: flex; flex-direction: column; gap: 2px; padding-top: var(--sp-2); }
   @media (max-width: 640px) { .tech-group { grid-template-columns: minmax(0, 1fr); } }
   .tech-detail { position: sticky; top: 72px; }
+  /* 좁은 화면: 오른쪽 패널 대신 고른 그룹 아래에 결과를 둔다 (TechStack.tsx) */
+  .tech-detail--inline { grid-column: 1 / -1; padding-top: var(--sp-4); border-top: var(--bw) solid var(--color-line); }
+  @media (min-width: 961px) { .tech-detail--inline { display: none; } }
+  @media (max-width: 960px) { .tech-detail--side { display: none; } }
   .tech-detail__projects { padding-top: var(--sp-4); border-top: var(--bw) solid var(--color-line); }
-  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); }
+  /* 칸 최소 폭 136px: 휴대폰(390px)에서도 두 열이 들어가 세로 길이가 절반 가까이 준다 */
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--sp-2); }
   .tile {
     font: inherit;
     display: flex; align-items: center; gap: var(--sp-3);

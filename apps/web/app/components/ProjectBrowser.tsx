@@ -174,17 +174,21 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
           </div>
         </div>
       ) : view === "grid" ? (
-        <div className="grid-cards">
-          {visible.map(({ project: p, featured }) => (
-            <ProjectCard
-              key={p.id}
-              project={p}
-              featured={featured}
-              techLabels={techLabels}
-              categoryLabels={categoryLabels}
-              images={images}
-            />
-          ))}
+        // 대표 프로젝트는 한 줄 전체를 차지하고 나머지는 그 아래 격자에 둔다.
+        // 대표가 있는 격자는 빈 열을 접어(auto-fit) 남은 카드가 줄을 채운다. 2건이면 반씩 나눠 빈칸이 생기지 않는다
+        <div className="stack stack--lg">
+          {visible
+            .filter((x) => x.featured)
+            .map(({ project: p }) => (
+              <ProjectCard key={p.id} project={p} featured techLabels={techLabels} categoryLabels={categoryLabels} images={images} />
+            ))}
+          <div className={visible.some((x) => x.featured) ? "grid-cards grid-cards--fit" : "grid-cards"}>
+            {visible
+              .filter((x) => !x.featured)
+              .map(({ project: p }) => (
+                <ProjectCard key={p.id} project={p} techLabels={techLabels} categoryLabels={categoryLabels} images={images} />
+              ))}
+          </div>
         </div>
       ) : (
         <ul className="rows">
