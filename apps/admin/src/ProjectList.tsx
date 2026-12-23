@@ -1,7 +1,7 @@
 import { formatPeriod, type Project } from "@portfolio/shared";
 import { useCallback, useEffect, useState } from "react";
 import { deleteProject, listProjects, reorderProjects, updateProject } from "./api";
-import { MoveButtons, move, Status, useAction, useDragSort } from "./ui";
+import { MoveButtons, move, Status, useAction, useDragSort, useUnsaved } from "./ui";
 
 /** 프로젝트 목록 (#/projects). 드래그 앤 드롭이나 위·아래 버튼으로 순서를 바꾸고 한 번에 저장한다. 공개 여부는 누르는 즉시 저장한다 */
 export function ProjectList() {
@@ -23,6 +23,7 @@ export function ProjectList() {
   useEffect(load, [load]);
 
   const reordered = saved !== null && items.some((p, i) => p.id !== saved[i]?.id);
+  useUnsaved(reordered);
 
   const saveOrder = () =>
     action.run(async () => {

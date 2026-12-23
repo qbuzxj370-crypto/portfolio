@@ -13,7 +13,7 @@ import {
   toProfileDraft,
   toSectionDraft,
 } from "./siteDraft";
-import { DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction, useDragSort } from "./ui";
+import { DragHandle, describedBy, ErrorSummary, Field, fieldMap, issuesToFields, MoveButtons, move, Repeat, Status, useAction, useDragSort, useUnsaved } from "./ui";
 
 /**
  * 사이트 (#/site): 내 정보(맨 위 첫 화면·연락), 프로필 항목, 홈 섹션 목록 (DD-021).
@@ -64,11 +64,13 @@ function ProfileEditor() {
   }, []);
   useEffect(load, [load]);
 
+  const dirty = draft !== null && saved !== null && JSON.stringify(fromProfileDraft(draft)) !== JSON.stringify(fromProfileDraft(saved));
+  useUnsaved(dirty);
+
   if (loadError) return <p className="t-small">내 정보를 불러오지 못했습니다.</p>;
   if (!draft || !saved) return <p className="t-muted">불러오는 중…</p>;
 
   const body = fromProfileDraft(draft);
-  const dirty = JSON.stringify(body) !== JSON.stringify(fromProfileDraft(saved));
   const errors = fieldMap(fields);
   const labelOf = (path: string) => PROFILE_FIELDS.find((f) => f.key === path)?.label ?? path;
 
@@ -149,11 +151,13 @@ function SectionsEditor() {
   }, []);
   useEffect(load, [load]);
 
-  if (loadError) return <p className="t-small">홈 섹션을 불러오지 못했습니다.</p>;
-  if (!drafts) return <p className="t-muted">불러오는 중…</p>;
+  const body = drafts && fromSectionsDraft(drafts);
+  const dirty = body !== null && JSON.stringify(body) !== saved;
+  useUnsaved(dirty);
 
-  const body = fromSectionsDraft(drafts);
-  const dirty = JSON.stringify(body) !== saved;
+  if (loadError) return <p className="t-small">홈 섹션을 불러오지 못했습니다.</p>;
+  if (!drafts || !body) return <p className="t-muted">불러오는 중…</p>;
+
   const update = (i: number, patch: Partial<SectionDraft>) => setDrafts(drafts.map((d, j) => (j === i ? { ...d, ...patch } : d)));
   const present = new Set(drafts.map((d) => d.type));
   const labelOf = (path: string) => {

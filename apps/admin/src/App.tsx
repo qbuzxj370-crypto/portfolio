@@ -6,6 +6,7 @@ import { OptionManager } from "./OptionManager";
 import { Site } from "./Site";
 import { ProjectEditor } from "./ProjectEditor";
 import { ProjectList } from "./ProjectList";
+import { confirmLeave } from "./ui";
 
 function readHash(): { path: string; params: URLSearchParams } {
   const [path = "/", query = ""] = window.location.hash.replace(/^#/, "").split("?");
@@ -16,7 +17,11 @@ function readHash(): { path: string; params: URLSearchParams } {
 function useHashRoute(): { path: string; params: URLSearchParams } {
   const [route, setRoute] = useState(readHash);
   useEffect(() => {
-    const onChange = () => setRoute(readHash());
+    const onChange = (event: HashChangeEvent) => {
+      // 머물기로 하면 주소만 되돌린다. 화면은 그대로라 입력이 남는다
+      if (confirmLeave()) setRoute(readHash());
+      else window.history.replaceState(null, "", event.oldURL);
+    };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
@@ -133,7 +138,7 @@ export function App() {
             type="button"
             className="btn"
             onClick={() => {
-              logout().finally(refresh);
+              if (confirmLeave()) logout().finally(refresh);
             }}
           >
             로그아웃

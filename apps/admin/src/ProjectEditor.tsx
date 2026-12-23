@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
 import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, type TermDraft, toDraft } from "./draft";
 import { ProjectSections } from "./ProjectSections";
-import { describedBy, ErrorSummary, Field, fieldMap, issuesToFields, Repeat, Status, useAction } from "./ui";
+import { describedBy, ErrorSummary, Field, fieldMap, goAfterSave, issuesToFields, Repeat, Status, useAction, useUnsaved } from "./ui";
 
 const LABELS: Record<string, string> = {
   id: "ID",
@@ -108,13 +108,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
   useEffect(load, [load]);
 
   const dirty = loaded !== null && !sameDraft(draft, loaded.draft);
-  // 저장하지 않은 입력이 있으면 창을 닫거나 새로 고칠 때 묻는다
-  useEffect(() => {
-    if (!dirty) return;
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault();
-    window.addEventListener("beforeunload", warn);
-    return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  useUnsaved(dirty);
   useEffect(() => () => void (preview && URL.revokeObjectURL(preview)), [preview]);
 
   if (loadError) return <p className="t-small">{loadError}</p>;
@@ -150,7 +144,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
     }, id ? "저장했습니다." : "만들었습니다.");
     if (ok) {
       setLoaded((prev) => prev && { ...prev, draft });
-      if (!id) window.location.hash = `#/projects/${parsed.data.id}`;
+      if (!id) goAfterSave(`#/projects/${parsed.data.id}`);
     }
   };
 
