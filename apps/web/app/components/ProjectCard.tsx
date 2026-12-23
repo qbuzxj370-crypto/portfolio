@@ -9,16 +9,17 @@ interface Props {
   techLabels: ReadonlyMap<string, string>;
   categoryLabels: ReadonlyMap<string, string>;
   images: Record<string, ImageInfo>;
-  /** 대표 프로젝트: 넓은 화면에서 두 칸을 차지하고 "대표" 표시 (DD-018) */
+  /** 대표 프로젝트: 한 줄 전체를 차지하고 넓은 화면에서는 이미지 왼쪽·설명 오른쪽으로 놓으며 "대표" 표시 (DD-018) */
   featured?: boolean;
 }
 
 /**
  * 카드 이미지가 차지하는 폭 (.grid-cards: 최소 340px 열, 간격 32px, .wrap 1200px·좌우 여백 40px).
- * 3열은 화면 1164px부터, 1열은 792px 미만. 대표 카드는 두 열을 차지해 2열 화면에서는 한 줄 전체다
+ * 1열은 792px 미만. 대표 아래 격자는 빈 열을 접어 2건이면 반씩(최대 약 545px) 차지한다.
+ * 대표 카드는 760px부터 이미지가 카드 폭의 약 55%(최대 약 600px)다
  */
-const CARD_SIZES = "(max-width: 791px) 100vw, (max-width: 1163px) 50vw, 380px";
-const FEATURED_SIZES = "(max-width: 1163px) 100vw, 740px";
+const CARD_SIZES = "(max-width: 791px) 100vw, (max-width: 1200px) 50vw, 545px";
+const FEATURED_SIZES = "(max-width: 759px) 100vw, (max-width: 1200px) 55vw, 600px";
 
 /**
  * 프로젝트 카드. 대표 시각 자료는 이미지 > 구조도 > 없음 (DATA_MODEL 9.6).

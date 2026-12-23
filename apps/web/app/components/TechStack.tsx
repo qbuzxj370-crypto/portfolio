@@ -11,10 +11,12 @@ interface GroupProps {
   icons: Record<string, string>;
   selectedId: string;
   onPick: (id: string) => void;
+  /** 좁은 화면에서 이 그룹 바로 아래에 보일 선택 결과. 고른 기술이 이 그룹에 있을 때만 넘긴다 */
+  detail?: ReactNode;
 }
 
 /** 기술 그룹 한 행: 왼쪽 그룹 이름, 오른쪽 기술 칸. 기술이 늘면 칸이 줄바꿈된다 */
-function TechGroup({ label, items, usage, icons, selectedId, onPick }: GroupProps) {
+function TechGroup({ label, items, usage, icons, selectedId, onPick, detail }: GroupProps) {
   return (
     <section className="tech-group" aria-label={label}>
       <div className="tech-group__head">
@@ -41,6 +43,7 @@ function TechGroup({ label, items, usage, icons, selectedId, onPick }: GroupProp
           );
         })}
       </div>
+      {detail}
     </section>
   );
 }
@@ -66,6 +69,30 @@ export function TechStack({ techStack, projects, icons }: Props) {
   const groupLabel = groups.find((g) => g.id === selected.group)?.label ?? "";
   const used = usage.get(selected.id) ?? [];
 
+  // 선택 결과는 넓은 화면에서는 오른쪽 패널, 좁은 화면에서는 고른 기술의 그룹 바로 아래에 보인다.
+  // 좁은 화면에서 목록 맨 아래에 두면 누른 곳에서 한참 떨어져 반응이 없는 것처럼 보인다. 보이지 않는 쪽은 CSS로 숨긴다
+  const detail = (place: "side" | "inline") => (
+    <aside
+      className={place === "side" ? "panel tech-detail tech-detail--side stack stack--md" : "tech-detail--inline stack stack--md"}
+      aria-label="선택한 기술"
+      aria-live="polite"
+    >
+      <p className="t-caption t-muted">
+        {groupLabel} · {flat.indexOf(selected) + 1} / {flat.length}
+      </p>
+      <h3 className="t-2">{selected.label}</h3>
+      <div className="stack tech-detail__projects">
+        <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>
+        {used.map((p) => (
+          <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
+            {p.title}
+            <Icon name="next" />
+          </Link>
+        ))}
+      </div>
+    </aside>
+  );
+
   return (
     <div className="tech-layout">
       <div className="panel tech-groups">
@@ -78,24 +105,11 @@ export function TechStack({ techStack, projects, icons }: Props) {
             icons={icons}
             selectedId={selectedId}
             onPick={setSelectedId}
+            detail={g.id === selected.group ? detail("inline") : undefined}
           />
         ))}
       </div>
-      <aside className="panel tech-detail stack stack--md" aria-label="선택한 기술" aria-live="polite">
-        <p className="t-caption t-muted">
-          {groupLabel} · {flat.indexOf(selected) + 1} / {flat.length}
-        </p>
-        <h3 className="t-2">{selected.label}</h3>
-        <div className="stack tech-detail__projects">
-          <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>
-          {used.map((p) => (
-            <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
-              {p.title}
-              <Icon name="next" />
-            </Link>
-          ))}
-        </div>
-      </aside>
+      {detail("side")}
     </div>
   );
 }
