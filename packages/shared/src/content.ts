@@ -7,6 +7,7 @@ import { sectionListSchema } from "./schemas/section.ts";
 import type { SectionList } from "./schemas/section.ts";
 import { projectSchema } from "./schemas/project.ts";
 import type { Project } from "./schemas/project.ts";
+import { type Track, trackSchema } from "./schemas/track.ts";
 
 /** 검증 전 원본. 프로젝트는 파일명(확장자 제외)과 함께 받는다 */
 export interface RawContent {
@@ -96,4 +97,16 @@ export function validateContent(raw: RawContent): Content {
     profile,
     sections,
   };
+}
+
+/**
+ * 직무별 화면 검증 (DD-025). 프로젝트·그림 참조는 여기서 막지 않는다: 관리자 화면에서 프로젝트를 숨기거나
+ * 그림 제목을 고쳤을 때 배포가 멈추지 않도록, 웹 앱이 없는 참조를 화면에서 빼고 빌드 로그에 남긴다.
+ */
+export function validateTrack(file: string, data: unknown): Track {
+  const issues: string[] = [];
+  const track = parse(trackSchema, data, `tracks/${file}.json`, issues);
+  if (track && track.id !== file) issues.push(`tracks/${file}.json: id "${track.id}"가 파일명과 다릅니다.`);
+  if (issues.length || !track) throw new ContentError(issues);
+  return track;
 }

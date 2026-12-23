@@ -43,7 +43,7 @@ const decisionSchema = z
  * 측정 결과. 측정 조건은 필수다: 조건 없는 숫자를 스키마가 막는다 (DD-018, "측정하지 않은 수치는 쓰지 않는다")
  * before가 없으면 전후 비교가 아닌 단일 측정값이다.
  */
-const resultSchema = z
+export const resultSchema = z
   .object({
     metric: textSchema.max(60),
     before: textSchema.max(40).nullable(),
@@ -75,7 +75,7 @@ const figureSchema = z
   .strict();
 
 /** 문제 해결: 증상 → 원인 → 해결 → (측정한) 결과 */
-const troubleshootingSchema = z
+export const troubleshootingSchema = z
   .object({
     title: textSchema.max(80),
     symptom: textSchema.max(300),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, validateContent } from "./content.ts";
+import { ContentError, validateContent, validateTrack } from "./content.ts";
 import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, sectionStates, techGroupOf, typeLabel, visibleSections } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
@@ -20,6 +20,31 @@ const issuesOf = (mutate: (raw: ReturnType<typeof fixtureContent>) => void) => {
 
 const projectData = (raw: ReturnType<typeof fixtureContent>, index: number) =>
   raw.projects[index]?.data as Record<string, unknown>;
+
+describe("validateTrack", () => {
+  const track = {
+    id: "system-engineer",
+    headline: "소개",
+    desiredRole: "직무",
+    environment: { project: "alpha", figure: "그림", specs: [{ label: "서버", value: "1대" }] },
+    results: [],
+    deployment: { figure: "그림", steps: [{ title: "빌드", detail: "설명" }] },
+    incidents: [],
+    safeguards: [],
+    techGroups: ["backend"],
+    projects: [{ id: "alpha", summary: "담당" }],
+  };
+
+  it("정상 데이터를 돌려준다", () => {
+    expect(validateTrack("system-engineer", track).id).toBe("system-engineer");
+  });
+
+  it("파일명과 다른 id, 다른 화면이 쓰는 주소, 조건 없는 수치를 거부한다", () => {
+    expect(() => validateTrack("other", track)).toThrow(/파일명과 다릅니다/);
+    expect(() => validateTrack("pdf", { ...track, id: "pdf" })).toThrow(/Reserved/);
+    expect(() => validateTrack("system-engineer", { ...track, results: [{ metric: "시간", before: null, after: "1초" }] })).toThrow(/condition/);
+  });
+});
 
 describe("validateContent", () => {
   it("정상 콘텐츠를 order 순으로 돌려준다", () => {
