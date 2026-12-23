@@ -133,7 +133,7 @@ export function App() {
           <a href="#/architecture" aria-current={route.path === "/architecture" ? "page" : undefined}>
             구조
           </a>
-          <span className="t-small">{me.user?.login}</span>
+          <span className="site-nav__user t-small">{me.user?.login}</span>
           <button
             type="button"
             className="btn"
