@@ -322,12 +322,17 @@
   @media (max-width: 640px) { .tech-group { grid-template-columns: minmax(0, 1fr); } }
   .tech-detail { position: sticky; top: 72px; }
   .tech-detail__projects { padding-top: var(--sp-4); border-top: var(--bw) solid var(--color-line); }
-  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: var(--sp-2); }
+  /* 칸 최소 폭 136px: 휴대폰(390px)에서도 두 열이 들어가 세로 길이가 절반 가까이 준다 */
+  .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--sp-2); }
   .tile {
     font: inherit;
     display: flex; align-items: center; gap: var(--sp-3);
     min-height: 60px; padding: var(--sp-2) var(--sp-3);
     background: var(--color-surface); color: var(--color-text);
+  /* 좁은 화면: 오른쪽 패널 대신 고른 그룹 아래에 결과를 둔다 (TechStack.tsx) */
+  .tech-detail--inline { grid-column: 1 / -1; padding-top: var(--sp-4); border-top: var(--bw) solid var(--color-line); }
+  @media (min-width: 961px) { .tech-detail--inline { display: none; } }
+  @media (max-width: 960px) { .tech-detail--side { display: none; } }
     border: var(--bw-strong) solid var(--color-text);
     text-align: left; cursor: pointer;
   }
