@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContentError, validateContent, validateTrack } from "./content.ts";
+import { ContentError, validateApplication, validateContent, validateTrack } from "./content.ts";
 import { buildFacets, chipCount, displayOrder, matchesPicked, projectImages, projectsByTech, sectionStates, techGroupOf, typeLabel, visibleSections } from "./derive.ts";
 import { fixtureContent } from "./fixtures.ts";
 import { urlSchema } from "./schemas/common.ts";
@@ -43,6 +43,31 @@ describe("validateTrack", () => {
     expect(() => validateTrack("other", track)).toThrow(/파일명과 다릅니다/);
     expect(() => validateTrack("pdf", { ...track, id: "pdf" })).toThrow(/Reserved/);
     expect(() => validateTrack("system-engineer", { ...track, results: [{ metric: "시간", before: null, after: "1초" }] })).toThrow(/condition/);
+  });
+});
+
+describe("validateApplication", () => {
+  const application = {
+    id: "se-7k2m",
+    base: "system-engineer",
+    headline: "소개",
+    desiredRole: "직무",
+    techGroups: [],
+    projects: [{ id: "alpha", summary: null }],
+  };
+  const check = (file: string, change: object) => validateApplication(file, { ...application, ...change }, ["system-engineer"]);
+
+  it("직무별 화면이나 메인 화면을 기준으로 쓴다", () => {
+    expect(check("se-7k2m", {}).base).toBe("system-engineer");
+    expect(check("se-7k2m", { base: null }).base).toBeNull();
+  });
+
+  it("다른 화면이 쓰는 주소, 없는 기준 화면, 정의하지 않은 필드를 거부한다", () => {
+    expect(() => check("projects", { id: "projects" })).toThrow(/Reserved/);
+    expect(() => check("system-engineer", { id: "system-engineer" })).toThrow(/직무별 화면이 쓰는 주소/);
+    expect(() => check("se-7k2m", { base: "designer" })).toThrow(/없는 기준 화면/);
+    // 업체 이름 같은 비공개 정보가 공개 저장소에 저장되지 않게 한다
+    expect(() => check("se-7k2m", { company: "업체" })).toThrow(/company/);
   });
 });
 

@@ -7,6 +7,7 @@ import { sectionListSchema } from "./schemas/section.ts";
 import type { SectionList } from "./schemas/section.ts";
 import { projectSchema } from "./schemas/project.ts";
 import type { Project } from "./schemas/project.ts";
+import { type Application, applicationSchema } from "./schemas/application.ts";
 import { type Track, trackSchema } from "./schemas/track.ts";
 
 /** 검증 전 원본. 프로젝트는 파일명(확장자 제외)과 함께 받는다 */
@@ -109,4 +110,18 @@ export function validateTrack(file: string, data: unknown): Track {
   if (track && track.id !== file) issues.push(`tracks/${file}.json: id "${track.id}"가 파일명과 다릅니다.`);
   if (issues.length || !track) throw new ContentError(issues);
   return track;
+}
+
+/** 지원 화면 검증 (DD-026). 직무별 화면과 주소가 겹치거나 기준 화면이 없으면 거부한다. 프로젝트 참조는 validateTrack과 같은 이유로 막지 않는다 */
+export function validateApplication(file: string, data: unknown, trackIds: readonly string[]): Application {
+  const where = `applications/${file}.json`;
+  const issues: string[] = [];
+  const application = parse(applicationSchema, data, where, issues);
+  if (application) {
+    if (application.id !== file) issues.push(`${where}: id "${application.id}"가 파일명과 다릅니다.`);
+    if (trackIds.includes(application.id)) issues.push(`${where}: 직무별 화면이 쓰는 주소입니다.`);
+    if (application.base !== null && !trackIds.includes(application.base)) issues.push(`${where}: 없는 기준 화면 "${application.base}"`);
+  }
+  if (issues.length || !application) throw new ContentError(issues);
+  return application;
 }

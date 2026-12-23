@@ -6,6 +6,7 @@ export * from "./schemas/profile.ts";
 export * from "./schemas/project.ts";
 export * from "./schemas/section.ts";
 export * from "./schemas/track.ts";
+export * from "./schemas/application.ts";
 
 export const SHARED_PACKAGE_NAME = "@portfolio/shared" as const;
 
