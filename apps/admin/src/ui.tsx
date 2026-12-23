@@ -221,6 +221,9 @@ export function useDragSort<T>(items: T[], onChange: (next: T[]) => void, enable
         e.preventDefault();
         e.stopPropagation();
         if (dragging === index) return;
+        // 가운데를 지나야 옮긴다. 높이가 다른 행은 옮긴 뒤에도 커서가 그 행 위에 남아 자리가 계속 뒤바뀐다
+        const { top, height } = e.currentTarget.getBoundingClientRect();
+        if ((e.clientY > top + height / 2) !== (index > dragging)) return;
         onChange(move(items, dragging, index - dragging));
         setDragging(index);
       },
