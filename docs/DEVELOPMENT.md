@@ -301,7 +301,7 @@ pnpm build
 
 빌드 전에 콘텐츠 검증 및 타입 검사를 수행한다.
 
-### 8.3 제출용 PDF
+### 8.3 제출용 PDF와 공유 이미지
 
 사이트 JSON으로 A4 PDF 포트폴리오를 만든다 (DD-024). 빌드한 뒤 출력한다. 사이트 QR 코드는 `SITE_ORIGIN`이 있을 때만 들어간다.
 
@@ -311,6 +311,8 @@ BASE_PATH=/portfolio pnpm pdf
 ```
 
 결과는 `apps/web/build/client/portfolio.pdf`다. 본문이 페이지를 넘치면 실패하고 해당 페이지를 알려 준다. 로컬에서는 CI의 줄바꿈 차이에 대비해 본문 아래 여유가 40px보다 작아도 실패한다(CI는 실제 넘침만 판정). 첫 화면의 "포트폴리오 PDF" 버튼이 이 파일을 `{이름}_Backend_Portfolio.pdf`라는 이름으로 내려받게 한다. CI와 배포 워크플로가 빌드 직후 출력하므로, 로컬에서 빌드 산출물 검사(`pnpm check:artifacts`)를 돌릴 때도 먼저 출력한다.
+
+같은 명령이 메인 페이지의 공유 이미지(`og:image`)도 `apps/web/build/client/og-image.png`로 만든다. `profile.json`의 이름과 소개를 캡처하므로 따로 관리할 이미지 파일은 없다. 글자가 이미지에 다 들어가지 않으면 실패한다.
 
 ### 8.4 코드 검사
 
