@@ -78,7 +78,7 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | 악성·과대 이미지 | 시그니처, MIME 불일치 415, 2MB 초과 413, SVG 거부 | Worker 이미지 테스트, `images.test.ts` | ✅ |
 | GitHub 오류 원인 노출 | 502이고 응답에 원인 없음 | Worker `projects.routes.test.ts` | ✅ |
 | 잘못된 홈 섹션 구성(같은 종류 중복, ID 중복·예약어, 모르는 종류, http 링크) | 섹션 스키마, 프로필·섹션 API 422·412·428·401, 저장 형식 | shared `content.test.ts`, Worker `site.routes.test.ts` | ✅ |
-| 잘못된 지원 화면(겹치는 주소, 없는 기준·프로젝트, 업체 이름 같은 정의하지 않은 필드) | 지원 화면 스키마, API 422·412·428·401·404, 주소 변경이 한 커밋, 커밋 메시지에 주소만 기록 | shared `content.test.ts`, Worker `applications.routes.test.ts`, 관리자 `applicationDraft.test.ts` | ✅ |
+| 잘못된 지원 화면(겹치는 주소, 없는 기준·프로젝트, 업체 이름 같은 정의하지 않은 필드) | 지원 화면 스키마, API 422·412·428·401·404, 주소 변경이 한 커밋, 커밋 메시지에 주소만 기록, 업체 메모가 저장소에 전송되지 않음 | shared `content.test.ts`, Worker `applications.routes.test.ts`, 관리자 `applicationDraft.test.ts` | ✅ |
 | 섹션 내용이 화면에서 실행 | 홈의 모든 섹션 종류와 메뉴 렌더링 이스케이프 | web `render-safety.test.tsx` | ✅ |
 | 꺼 둔·빈 상세 섹션이 보이거나 보일 섹션이 숨음 | 내용 있음 + 꺼지지 않음일 때만 표시, 없는 섹션 키 거부, 상세의 모든 섹션 렌더링 이스케이프 | shared `content.test.ts`, web `render-safety.test.tsx` | ✅ |
 | 함께 사용한 기술이 내 역량으로 집계 | `projectTech`의 없는 기술 거부, `techStack`과 겹치면 거부. 홈 집계·필터는 `techStack`만 사용 | shared `content.test.ts` | ✅ |
@@ -111,7 +111,7 @@ Unit Test를 가장 많이 작성하고, 테스트 실행 비용이 높은 E2E T
 | Build Test | Vite | 정적 빌드 검증 |
 | Worker Test | Cloudflare Vitest Integration | Worker 런타임 검증 |
 
-Worker 테스트는 Vitest만 쓴다(2026-12-02 기준). 요청 처리 함수가 `Request → Response` 순수 함수이고 Cloudflare 바인딩(KV 등)을 쓰지 않아 Node의 fetch API로 충분하다. 바인딩이나 Workers 전용 API를 쓰게 되면 Cloudflare Vitest Integration으로 옮긴다.
+Worker 테스트는 Vitest만 쓴다(2026-12-02 기준). 요청 처리 함수가 `Request → Response` 순수 함수이고 Cloudflare 바인딩은 KV의 읽기·쓰기·삭제만 써서 모의 객체로 대신한다(`test/fake-github.ts`). 다른 바인딩이나 Workers 전용 API를 쓰게 되면 Cloudflare Vitest Integration으로 옮긴다.
 
 실제 설치 시 각 도구의 최신 GA 버전과 React, Vite, Cloudflare Workers 간 호환성을 확인한다.
 
