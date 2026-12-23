@@ -6,7 +6,7 @@ import type { sheetData } from "../lib/sheet.server";
 import { Figure, overviewPage, type Page, Qr, Sheets, Stat } from "./Sheet";
 
 /**
- * 메인 화면의 제출용 PDF (DD-024). A4 세로 한 장이 .sheet 하나다.
+ * 메인 화면의 제출용 PDF (DD-024). 메인 화면을 기준으로 한 지원 화면(DD-026)도 함께 쓴다. A4 세로 한 장이 .sheet 하나다.
  * 내용은 사이트와 같은 JSON에서 읽는다 (DD-012).
  * 페이지마다 넣는 항목 수는 고정하고 배열 앞에서부터 쓴다. 순서가 곧 중요도다.
  */
@@ -40,7 +40,10 @@ export function mainUrls({ projects, profile }: SiteContent, site: string | null
 }
 
 type Data = ReturnType<typeof sheetData> &
-  Pick<ComponentProps<typeof Sheets>, "role" | "site" | "qr">;
+  Pick<ComponentProps<typeof Sheets>, "role" | "site" | "qr"> & {
+    /** 지원 화면에서만 넘기는 프로젝트별 담당 업무 */
+    duties?: Record<string, string>;
+  };
 
 /**
  * 시스템 구조 페이지 그림 2장: 전체 구조 그림과 그다음 구조 그림(배포·컴포넌트·ERD 등). 구조 그림이 없으면 첫 그림
@@ -55,7 +58,8 @@ function structureFigures(p: Project): Project["figures"] {
 }
 
 function projectPages(p: Project, d: Data): Page[] {
-  const { qr, site, techLabels, images } = d;
+  const { qr, site, techLabels, images, duties } = d;
+  const duty = duties?.[p.id];
   const figures = structureFigures(p);
   const retro = (
     [
@@ -70,7 +74,9 @@ function projectPages(p: Project, d: Data): Page[] {
       techLabels,
       images,
       detail: site && `${site}projects/${p.id}/`,
-      highlights: LIMIT.highlights,
+      // 관련 업무 행이 늘어난 만큼 담당 업무를 하나 줄인다
+      highlights: duty ? LIMIT.highlights - 1 : LIMIT.highlights,
+      duty: duty && ["관련 업무", duty],
     }),
     ...(figures.length > 0
       ? [

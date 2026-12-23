@@ -4,6 +4,7 @@ import { data, Link } from "react-router";
 import { Hero } from "../components/Hero";
 import { Icon } from "../components/Icon";
 import { useImageViewer } from "../components/ImageViewer";
+import { MainPage } from "../components/MainPage";
 import { ProjectImage } from "../components/ProjectImage";
 import { Frame, SectionBlock } from "../components/SectionBlock";
 import { SiteFooter } from "../components/SiteFooter";
@@ -26,14 +27,21 @@ export function meta({ loaderData }: Route.MetaArgs) {
   return [...homeMeta(content.profile, siteUrl, ogImage), { name: "robots", content: "noindex" }];
 }
 
+type Data = Route.ComponentProps["loaderData"];
+
+export default function TrackHome({ loaderData: d }: Route.ComponentProps) {
+  const pdf = { path: `${d.id}/portfolio.pdf`, role: d.pdfRole };
+  if (d.track) return <Operations {...d} pdf={pdf} />;
+  return <MainPage content={d.content} menu={d.menu} pdf={pdf} base={`/${d.id}`} duties={d.duties} />;
+}
+
 /**
  * 직무별 화면 (DD-025). 개발자 화면이 프로젝트와 기능을 앞에 둔다면 이 화면은 운영 환경과 장애를 앞에 둔다.
  * 프로필·기술·연락처와 프로젝트 상세는 메인 화면의 컴포넌트와 콘텐츠를 그대로 쓴다.
  */
-export default function TrackHome({ loaderData }: Route.ComponentProps) {
-  const { track, content, sections, menu, figures } = loaderData;
+function Operations({ id, pdf, duties, track, content, sections, menu, figures }: Extract<Data, { track: object }> & { pdf: { path: string; role: string } }) {
   const { profile, projects, images } = content;
-  const base = `/${track.id}`;
+  const base = `/${id}`;
   const titleOf = (id: string) => ({ id, title: menu.find((m) => m.id === id)?.label ?? "" });
   const projectTitle = (id: string) => projects.find((p) => p.id === id)?.title;
   const environmentTitle = projectTitle(track.environment.project);
@@ -55,14 +63,7 @@ export default function TrackHome({ loaderData }: Route.ComponentProps) {
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
         <main id="main">
-          <Hero
-            profile={profile}
-            pdf={{
-              path: `${track.id}/portfolio.pdf`,
-              // system-engineer → System_Engineer
-              role: track.id.replace(/(^|-)([a-z])/g, (_, dash: string, c: string) => (dash && "_") + c.toUpperCase()),
-            }}
-          />
+          <Hero profile={profile} pdf={pdf} />
           {sections.profile && <SectionBlock section={sections.profile} content={content} />}
 
           <Frame
@@ -156,7 +157,7 @@ export default function TrackHome({ loaderData }: Route.ComponentProps) {
                       {p.title}
                     </Link>
                     <span className="t-body">{p.description}</span>
-                    <span className="row__meta">담당: {track.projects.find((x) => x.id === p.id)?.summary}</span>
+                    {duties[p.id] && <span className="row__meta">담당: {duties[p.id]}</span>}
                   </span>
                 </li>
               ))}

@@ -101,17 +101,15 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
   it("직무별 화면", () => {
     const profile = { name: evil, headline: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
     const loaderData = {
+      id: "evil-track",
+      pdfRole: evil,
+      duties: { evil: "<s>p</s>" },
       track: {
-        id: "evil-track",
-        headline: evil,
-        desiredRole: evil,
         environment: { project: "evil", figure: evil, specs: [{ label: "<i>l</i>", value: evil }] },
         results: project.results,
         deployment: { figure: evil, steps: [{ title: "<b>s</b>", detail: evil }] },
         incidents: [{ ...project.troubleshooting[0], project: "evil" }],
         safeguards: [{ title: "<u>g</u>", detail: evil, evidence: "https://example.com/?q=<script>" }],
-        techGroups: [],
-        projects: [{ id: "evil", summary: "<s>p</s>" }],
       },
       content: { profile, projects: [project], images: {} },
       sections: { profile: null, tech: null, contact: null },

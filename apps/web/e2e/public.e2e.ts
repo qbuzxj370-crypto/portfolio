@@ -1,14 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
-import { readdirSync } from "node:fs";
 import { expect, type Page, test } from "@playwright/test";
+import { linkPages } from "../link-pages";
 
 /**
  * 공개 사이트 E2E (TESTING 2.4, DD-020). 인사 담당자가 보는 화면의 회귀만 본다.
  * 실제 콘텐츠로 돌기 때문에 특정 프로젝트 이름에 기대지 않는다(프로젝트가 늘어도 그대로 통한다).
  */
 
-/** 직무별 화면의 주소 (DD-025) */
-const trackPaths = readdirSync(new URL("../src/content/tracks/", import.meta.url)).map((file) => file.replace(/\.json$/, "/"));
+/** 직무별 화면과 지원 화면의 주소 (DD-025, DD-026) */
+const trackPaths = linkPages.map(({ id }) => `${id}/`);
 
 /** 같은 사이트의 실패한 요청과 콘솔 오류를 모은다 (기본 경로 404 같은 것) */
 function watch(page: Page) {

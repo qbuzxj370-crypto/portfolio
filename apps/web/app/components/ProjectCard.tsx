@@ -11,6 +11,9 @@ interface Props {
   images: Record<string, ImageInfo>;
   /** 대표 프로젝트: 한 줄 전체를 차지하고 넓은 화면에서는 이미지 왼쪽·설명 오른쪽으로 놓으며 "대표" 표시 (DD-018) */
   featured?: boolean;
+  /** 프로젝트 상세 주소의 앞부분과 이 직무와 관련된 담당 업무. 지원 화면에서만 넘긴다 (DD-026) */
+  base?: string;
+  duty?: string;
 }
 
 /**
@@ -26,7 +29,7 @@ const FEATURED_SIZES = "(max-width: 759px) 100vw, (max-width: 1200px) 55vw, 600p
  * 링크는 제목에만 두고 cover-link로 카드 전체를 덮는다. 카드 전체를 링크로 감싸면 스크린 리더가
  * 구조도·태그까지 링크 이름으로 읽는다
  */
-export function ProjectCard({ project: p, techLabels, categoryLabels, images, featured = false }: Props) {
+export function ProjectCard({ project: p, techLabels, categoryLabels, images, featured = false, base = "", duty }: Props) {
   const awarded = visibleSections(p).has("recognition");
   const categories = p.categories.map((id) => categoryLabels.get(id) ?? id).join(", ");
   return (
@@ -46,7 +49,7 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, images, fe
       </p>
       <div className="card__body">
         <h3 className="t-3 card__title">
-          <Link className="cover-link" to={`/projects/${p.id}/`}>
+          <Link className="cover-link" to={`${base}/projects/${p.id}/`}>
             {p.title}
           </Link>
         </h3>
@@ -54,6 +57,11 @@ export function ProjectCard({ project: p, techLabels, categoryLabels, images, fe
         {p.role.length > 0 && (
           <p className="t-small">
             <span className="t-muted">역할</span> {p.role.join(", ")}
+          </p>
+        )}
+        {duty && (
+          <p className="t-small">
+            <span className="t-muted">담당</span> {duty}
           </p>
         )}
       </div>

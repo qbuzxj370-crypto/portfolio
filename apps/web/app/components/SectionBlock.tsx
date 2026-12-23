@@ -15,7 +15,7 @@ const SYMPTOMS_PER_PROJECT = 1;
  * 기술 이름보다 실제로 부딪힌 문제가 이 사람을 더 잘 보여 준다. 새 입력 없이 기존 트러블슈팅 순서를 쓴다.
  * 프로젝트 섹션 바로 아래에 둔다. 어떤 프로젝트인지 먼저 본 뒤에 문제를 읽게 하기 위해서다
  */
-function SymptomIndex({ projects }: { projects: Project[] }) {
+function SymptomIndex({ projects, base = "" }: { projects: Project[]; base?: string }) {
   const all = projects
     .filter((p) => visibleSections(p).has("troubleshooting"))
     .flatMap((p) => p.troubleshooting.map((t, i) => ({ p, t, i })));
@@ -25,7 +25,7 @@ function SymptomIndex({ projects }: { projects: Project[] }) {
       <span className="row__main">
         {/* 여러 프로젝트의 문제가 섞여 있어 어느 프로젝트인지 제목보다 먼저 보인다 */}
         <span className="tag">{p.title}</span>
-        <Link className="cover-link row__title" to={`/projects/${p.id}/#troubleshooting-${i + 1}`}>
+        <Link className="cover-link row__title" to={`${base}/projects/${p.id}/#troubleshooting-${i + 1}`}>
           {t.title}
         </Link>
         <span className="row__meta">원인과 해결 <Icon name="next" /></span>
@@ -67,8 +67,16 @@ export function Frame({ section, aside, children }: { section: Pick<Section, "id
   );
 }
 
-/** base: 프로젝트 상세 주소의 앞부분. 직무별 화면은 "/{직무}" (DD-025) */
-export function SectionBlock({ section, content, base }: { section: Section; content: SiteContent; base?: string }) {
+interface Props {
+  section: Section;
+  content: SiteContent;
+  /** 프로젝트 상세 주소의 앞부분. 직무별 화면과 지원 화면은 "/{id}" (DD-025, DD-026) */
+  base?: string;
+  /** 프로젝트 id → 지원 직무와 관련된 담당 업무 (DD-026) */
+  duties?: Record<string, string>;
+}
+
+export function SectionBlock({ section, content, base, duties }: Props) {
   const { profile, techStack, projects, categories, icons, images } = content;
   switch (section.type) {
     case "profile":
@@ -94,9 +102,9 @@ export function SectionBlock({ section, content, base }: { section: Section; con
       return (
         <>
           <section className="section" id={section.id} aria-labelledby={`${section.id}-title`}>
-            <ProjectBrowser title={section.title} headingId={`${section.id}-title`} projects={projects} categories={categories} techStack={techStack} images={images} />
+            <ProjectBrowser title={section.title} headingId={`${section.id}-title`} projects={projects} categories={categories} techStack={techStack} images={images} base={base} duties={duties} />
           </section>
-          <SymptomIndex projects={projects} />
+          <SymptomIndex projects={projects} base={base} />
         </>
       );
     case "timeline":
