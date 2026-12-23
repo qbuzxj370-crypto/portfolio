@@ -356,7 +356,7 @@
 
   /* ---------- 키-값 표 ---------- */
 
-  .kv { margin: 0; display: grid; grid-template-columns: 96px minmax(0, 1fr); border-top: var(--bw-strong) solid var(--color-text); }
+  .kv { margin: 0; display: grid; grid-template-columns: 112px minmax(0, 1fr); border-top: var(--bw-strong) solid var(--color-text); }
   .kv > dt, .kv > dd { margin: 0; padding: var(--sp-3) 0; border-bottom: var(--bw) solid var(--color-line); }
   .kv > dt { font-size: var(--fs-caption); color: var(--color-muted); }
   .kv > dd { font-weight: 700; }
