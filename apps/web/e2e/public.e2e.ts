@@ -90,6 +90,8 @@ test("직무별 화면: 상세에서 그 직무의 첫 화면으로 돌아오고
     const home = page.url();
     const heading = await page.locator("h1").textContent();
     await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex");
+    // 이 직무의 PDF를 받는다 (메인 화면의 PDF가 아니다)
+    await expect(page.getByRole("link", { name: "포트폴리오 PDF" })).toHaveAttribute("href", new RegExp(`/${path}portfolio\\.pdf$`));
     await page.locator("section#projects a.cover-link").first().click();
     await expect(page).toHaveURL(new RegExp(`/${path}projects/[a-z0-9-]+/$`));
     await expect(page.locator("meta[name=robots]")).toHaveAttribute("content", "noindex");

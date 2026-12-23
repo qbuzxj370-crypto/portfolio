@@ -471,6 +471,10 @@
   .sheet-toc { display: flex; flex-direction: column; padding: 0; list-style: none; border-top: 2pt solid var(--color-text); }
   .sheet-toc > li { display: flex; justify-content: space-between; padding: 1.5mm 0; border-bottom: 1pt solid var(--color-line); font-size: 11pt; font-weight: 700; }
 
+  /* 항목이 많으면 두 단: 위에서 아래로 읽고 다음 단으로 간다 */
+  .sheet-toc--two { display: block; columns: 2; column-gap: 6mm; }
+  .sheet-toc--two > li { break-inside: avoid; }
+
   /* 링크 QR: 인쇄물에서도 따라갈 수 있게 */
   .sheet-qrs { display: flex; gap: 4mm; }
   .sheet-qr { display: flex; flex-direction: column; align-items: center; gap: 1mm; width: 20mm; font-size: 7pt; font-weight: 700; text-align: center; }

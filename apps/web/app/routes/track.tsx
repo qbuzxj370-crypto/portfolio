@@ -55,7 +55,14 @@ export default function TrackHome({ loaderData }: Route.ComponentProps) {
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
         <main id="main">
-          <Hero profile={profile} />
+          <Hero
+            profile={profile}
+            pdf={{
+              path: `${track.id}/portfolio.pdf`,
+              // system-engineer → System_Engineer
+              role: track.id.replace(/(^|-)([a-z])/g, (_, dash: string, c: string) => (dash && "_") + c.toUpperCase()),
+            }}
+          />
           {sections.profile && <SectionBlock section={sections.profile} content={content} />}
 
           <Frame

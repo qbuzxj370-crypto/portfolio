@@ -997,7 +997,7 @@ export const profileSchema = z.object({
 
 ### 10.3 직무별 화면 (Tracks)
 
-`tracks/{id}.json` (DD-025). 파일명 = `id` = 주소(`/{id}/`). 스키마는 `trackSchema`이고 파일을 추가하면 화면·상세 페이지·공유 이미지가 함께 만들어진다.
+`tracks/{id}.json` (DD-025). 파일명 = `id` = 주소(`/{id}/`). 스키마는 `trackSchema`이고 파일을 추가하면 화면·상세 페이지·공유 이미지·제출용 PDF가 함께 만들어진다.
 
 | 필드 | 내용 |
 |---|---|

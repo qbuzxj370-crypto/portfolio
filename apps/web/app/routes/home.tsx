@@ -28,7 +28,7 @@ export default function Home({ loaderData }: Route.ComponentProps) {
       <SiteHeader name={profile.name} menu={menu} onHome />
       <div className="wrap">
         <main id="main">
-          <Hero profile={profile} pdf />
+          <Hero profile={profile} pdf={{ path: "portfolio.pdf", role: "Backend" }} />
           {sections.sections
             .filter((s) => s.visible)
             .map((section) => (
