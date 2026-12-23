@@ -148,7 +148,7 @@ export function ProjectSections({ draft, set, errors, errorAt, states, uploadIma
         <TextArea id="highlights" label="항목" hint="한 줄에 하나" error={errorAt(errors, "highlights")} value={draft.highlights} onChange={(v) => set("highlights", v)} />
       </Section>
 
-      <Section sectionKey="figures" hint="시스템·배포 아키텍처, ERD, 유즈케이스 등. 최대 12개" {...common}>
+      <Section sectionKey="figures" hint="시스템·배포 아키텍처, ERD, 유즈케이스 등. 최대 12개. 앞의 4장이 먼저 보이고 나머지는 펼쳐서 봄" {...common}>
         <Repeat<FigureDraft>
           legend="그림"
           hint="ERD처럼 큰 그림은 글자가 읽히는 해상도로 올립니다"

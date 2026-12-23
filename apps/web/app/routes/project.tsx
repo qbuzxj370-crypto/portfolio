@@ -58,6 +58,9 @@ export function meta({ loaderData }: Route.MetaArgs) {
   ];
 }
 
+/** 처음에 보이는 설계 그림 수. 나머지는 펼친다. 관리자 화면의 순서대로 앞에서부터 쓴다 (DD-022) */
+const FIGURES_SHOWN = 4;
+
 /** 섹션 머리: 모든 상세 섹션이 같은 모양을 쓴다. id는 목차가 가리키는 주소 */
 function Section({ id, title, note, children }: { id?: string; title: string; note?: string; children: React.ReactNode }) {
   return (
@@ -106,6 +109,15 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
     ...(show("figures") ? p.figures.map((f) => ({ src: f.image, title: f.title })) : []),
   ];
   const { trigger, viewer } = useImageViewer(viewable, images);
+  const figure = (f: (typeof p.figures)[number]) => (
+    <figure key={f.title} className="panel stack stack--md figure">
+      {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" whole />)}
+      <figcaption className="stack">
+        <span className="t-3">{f.title}</span>
+        {f.description && <span className="t-body">{f.description}</span>}
+      </figcaption>
+    </figure>
+  );
   // 목차: 화면에 나오는 섹션만, 나오는 순서대로. 수상은 제목 아래에 있어 넣지 않는다
   const screenTitle = p.image ? "화면" : "구조";
   const toc = [
@@ -335,17 +347,13 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
 
               {show("figures") && (
                 <Section id="figures" title={TITLE.figures} note="그림을 선택하면 확대해 표시합니다">
-                  <div className="grid-cards">
-                    {p.figures.map((f) => (
-                      <figure key={f.title} className="panel stack stack--md figure">
-                        {trigger(f.image, <ProjectImage src={f.image} alt={f.title} info={images[f.image]} sizes="(max-width: 760px) 100vw, 540px" whole />)}
-                        <figcaption className="stack">
-                          <span className="t-3">{f.title}</span>
-                          {f.description && <span className="t-body">{f.description}</span>}
-                        </figcaption>
-                      </figure>
-                    ))}
-                  </div>
+                  <div className="grid-cards">{p.figures.slice(0, FIGURES_SHOWN).map(figure)}</div>
+                  {p.figures.length > FIGURES_SHOWN && (
+                    <details className="stack stack--md">
+                      <summary className="btn btn--start">나머지 {p.figures.length - FIGURES_SHOWN}장 보기</summary>
+                      <div className="grid-cards">{p.figures.slice(FIGURES_SHOWN).map(figure)}</div>
+                    </details>
+                  )}
                 </Section>
               )}
 
