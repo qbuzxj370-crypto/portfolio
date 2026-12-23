@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { handle } from "../index.ts";
-import { API, authed, DIR, env, githubWrites, project, repo, useFakeGitHub } from "../test/fake-github.ts";
+import { API, authed, DIR, env, githubWrites, notes, project, repo, useFakeGitHub } from "../test/fake-github.ts";
 
 /** 지원 화면 API (DD-026). GitHub는 test/fake-github.ts의 모의 저장소 */
 useFakeGitHub();
@@ -25,8 +25,9 @@ const application = {
   techGroups: ["backend"],
   projects: [{ id: "beta", summary: "배포" as string | null }],
 };
+const note = { company: "비밀업체", memo: "2차 면접" };
 const file = (id: string) => repo.files.get(`${DIR}/applications/${id}.json`);
-const post = (change: object = {}) => authed("POST", "/api/applications", { body: { ...application, ...change } });
+const post = (change: object = {}) => authed("POST", "/api/applications", { body: { ...application, note, ...change } });
 const issues = async (res: Response) => JSON.stringify(((await res.json()) as { error: { details: unknown } }).error.details);
 
 beforeEach(() => {
@@ -47,10 +48,10 @@ describe("지원 화면", () => {
     expect((await post()).status).toBe(201);
     expect(JSON.parse(file("se-7k2m") as string)).toEqual(application);
 
-    expect((await authed("PUT", "/api/applications/se-7k2m", { body: { ...application, base: null } })).status).toBe(200);
+    expect((await authed("PUT", "/api/applications/se-7k2m", { body: { ...application, note, base: null } })).status).toBe(200);
     expect(JSON.parse(file("se-7k2m") as string).base).toBeNull();
 
-    expect((await authed("PUT", "/api/applications/se-7k2m", { body: { ...application, id: "se-new" } })).status).toBe(200);
+    expect((await authed("PUT", "/api/applications/se-7k2m", { body: { ...application, note, id: "se-new" } })).status).toBe(200);
     expect(file("se-7k2m")).toBeUndefined();
     expect(file("se-new")).toBeDefined();
 
@@ -68,7 +69,7 @@ describe("지원 화면", () => {
     await post();
     expect(await issues(await post())).toContain("already exists");
     await post({ id: "se-other" });
-    expect((await authed("PUT", "/api/applications/se-other", { body: application })).status).toBe(422);
+    expect((await authed("PUT", "/api/applications/se-other", { body: { ...application, note } })).status).toBe(422);
     expect((await post({ id: "system-engineer" })).status).toBe(422);
     expect((await post({ id: "projects" })).status).toBe(422);
     expect(repo.commits).toHaveLength(2);
@@ -84,15 +85,43 @@ describe("지원 화면", () => {
     expect(githubWrites()).toEqual([]);
   });
 
-  it("바뀐 것이 없으면 422, 없는 화면은 404, If-Match 없음 428·다름 412, 로그인 없이 401", async () => {
+  it("바뀐 것이 없으면 커밋하지 않고, 없는 화면은 404, If-Match 없음 428·다름 412, 로그인 없이 401", async () => {
     await post();
-    const put = (id: string, ifMatch?: string | null) => authed("PUT", `/api/applications/${id}`, { body: application, ifMatch });
-    expect((await put("se-7k2m")).status).toBe(422);
+    const put = (id: string, ifMatch?: string | null) => authed("PUT", `/api/applications/${id}`, { body: { ...application, note }, ifMatch });
+    expect((await put("se-7k2m")).status).toBe(200);
     expect((await put("se-none")).status).toBe(404);
     expect((await authed("DELETE", "/api/applications/se-none")).status).toBe(404);
     expect((await put("se-7k2m", null)).status).toBe(428);
     expect((await put("se-7k2m", "old")).status).toBe(412);
     expect((await handle(new Request(`${API}/api/applications`), env)).status).toBe(401);
     expect(repo.commits).toHaveLength(1);
+  });
+
+  it("업체 메모: 저장소에 보내지 않고, 주소를 바꾸면 따라가며, 비우거나 삭제하면 없어진다", async () => {
+    const listed = async () => ((await (await authed("GET", "/api/applications")).json()) as { data: { notes: unknown } }).data.notes;
+    const put = (id: string, change: object) => authed("PUT", `/api/applications/${id}`, { body: { ...application, note, ...change } });
+    await post();
+    expect(await listed()).toEqual({ "se-7k2m": note });
+
+    const res = await put("se-7k2m", { note: { ...note, memo: "합격" } });
+    expect(((await res.json()) as { data: { commitSha: unknown } }).data.commitSha).toBeNull();
+    expect(repo.commits).toHaveLength(1);
+
+    await put("se-7k2m", { id: "se-new" });
+    expect(await listed()).toEqual({ "se-new": note });
+    expect([...notes.keys()]).toEqual(["se-new"]);
+    expect(JSON.stringify([...repo.files, ...repo.commits])).not.toContain(note.company);
+
+    await put("se-new", { id: "se-new", note: { company: " ", memo: "" } });
+    expect([...notes]).toEqual([]);
+    await put("se-new", { id: "se-new" });
+    await authed("DELETE", "/api/applications/se-new");
+    expect([...notes]).toEqual([]);
+  });
+
+  it("겹치는 주소로 저장하면 그 화면의 메모를 덮어쓰지 않는다", async () => {
+    await post();
+    expect((await post({ note: { company: "다른 업체", memo: "" } })).status).toBe(422);
+    expect(JSON.parse(notes.get("se-7k2m") as string)).toEqual(note);
   });
 });

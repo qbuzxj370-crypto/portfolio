@@ -1021,6 +1021,8 @@ export const profileSchema = z.object({
 
 `applications/{id}.json` (DD-026). 파일명 = `id` = 주소(`/{id}/`). 스키마는 `applicationSchema`이고 기준 화면에서 바꾸는 값만 둔다. 파일을 추가하면 직무별 화면과 같은 산출물이 만들어진다.
 
+업체 이름과 메모는 이 파일에 넣지 않는다. Workers KV(`APPLICATION_NOTES`)에 주소를 키로 `{ company(60자 이하), memo(1000자 이하) }`를 저장한다. 스키마는 `applicationNoteSchema`다.
+
 | 필드 | 내용 |
 |---|---|
 | `base` | 기준 화면. 직무별 화면의 ID이며 `null`이면 메인 화면(백엔드 개발자)이다 |

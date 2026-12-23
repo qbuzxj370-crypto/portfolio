@@ -460,6 +460,7 @@ Pull Request에서는 Pages 배포를 실행하지 않는다.
 - `wrangler.jsonc`의 최상위 설정은 로컬 개발용(`portfolio-api-local`), 운영은 `env.production`(`portfolio-api`)이다. 운영 vars는 `FRONTEND_ORIGIN`(= Worker 자신의 출처), 저장소, `GITHUB_BRANCH=main`.
 - Cloudflare 인증은 `wrangler login`을 쓰지 않는다. 권한을 좁힌 API 토큰(Workers Scripts 편집, Account Settings 읽기) 하나로 로컬과 Actions가 같게 인증한다. 토큰은 `.dev.vars`의 `CLOUDFLARE_API_TOKEN`, GitHub Secret `CLOUDFLARE_API_TOKEN`에 있고 만료일이 오면 새로 만들어 둘 다 바꾼다.
 - 평소 배포: main에 Worker·관리자 화면·shared·다이어그램이 바뀌면 `deploy-worker.yml`이 관리자 빌드 → 산출물 검사 → `wrangler deploy --env production --var COMMIT_SHA:<커밋>` → `scripts/smoke-worker.ts`(배포 커밋, 관리자 보안 헤더, 비인증 차단, CORS) 순서로 돈다.
+- 업체 메모용 KV 네임스페이스(`portfolio-notes`)는 대시보드에서 만들고 ID를 `wrangler.jsonc`의 `env.production.kv_namespaces`에 적는다. ID는 비밀값이 아니다. 로컬(`wrangler dev`)은 모의 저장소를 쓴다.
 - 첫 배포·비상 배포: `node scripts/put-worker-secrets.ts deploy` (로컬, `.dev.vars`의 토큰 사용).
 - 롤백: Cloudflare 대시보드 Workers → `portfolio-api` → Deployments에서 이전 버전으로 롤백하거나, 이전 커밋을 main에 되돌리는 PR을 머지해 다시 배포한다.
 

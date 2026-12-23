@@ -77,6 +77,7 @@
 | Cloudflare API Token | Worker 배포 권한 보호 |
 | Project JSON | 콘텐츠 무결성 보호 |
 | Option JSON | 분류 데이터 무결성 보호 |
+| 업체 메모 (Workers KV) | 지원 업체와 진행 상황의 비공개 유지. 관리자 인증을 거친 API만 읽고 저장소·커밋·로그에 남기지 않음 |
 | GitHub Repository | 무단 변경 및 삭제 방지 |
 | 관리자 계정 | 관리자 권한 탈취 방지 |
 

@@ -21,6 +21,9 @@ export interface Env {
   /** 관리자 화면 정적 에셋 (wrangler assets binding, DD-017) */
   ASSETS?: Fetcher;
 
+  /** 지원 화면의 업체 메모: 주소 → { company, memo } (KV 바인딩, DD-026) */
+  APPLICATION_NOTES?: KVNamespace;
+
   /** 콘텐츠 저장소 (vars) */
   GITHUB_OWNER?: string;
   GITHUB_REPOSITORY?: string;

@@ -18,6 +18,14 @@ export const DIR = "apps/web/src/content";
 
 export let env: Env;
 
+/** 모의 KV: 업체 메모 */
+export const notes = new Map<string, string>();
+const fakeKv = {
+  get: async (id: string) => JSON.parse(notes.get(id) ?? "null"),
+  put: async (id: string, value: string) => void notes.set(id, value),
+  delete: async (id: string) => void notes.delete(id),
+} as unknown as KVNamespace;
+
 async function initEnv(): Promise<void> {
   const pair = (await crypto.subtle.generateKey(
     { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
@@ -40,6 +48,7 @@ async function initEnv(): Promise<void> {
     GITHUB_OWNER: "owner",
     GITHUB_REPOSITORY: "portfolio",
     GITHUB_BRANCH: "main",
+    APPLICATION_NOTES: fakeKv,
   };
 }
 
@@ -183,6 +192,7 @@ function fakeGitHub(input: string, init?: RequestInit): Response {
 
 function resetRepo(): void {
   seed();
+  notes.clear();
   clearTokenCache();
   vi.stubGlobal("fetch", vi.fn(async (input: string, init?: RequestInit) => fakeGitHub(input, init)));
   vi.spyOn(console, "error").mockImplementation(() => {});

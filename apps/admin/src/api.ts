@@ -5,7 +5,7 @@
  * 조건부 요청의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
  * 다음 쓰기의 If-Match로 보낸다. 쓰기 응답의 ETag는 새 커밋이라, 이미지 업로드 직후 프로젝트 저장도 바로 된다.
  */
-import type { Application, OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
+import type { Application, ApplicationNote, OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
 import type { ApplicationBase } from "./applicationDraft";
 
 export interface Me {
@@ -155,10 +155,11 @@ export const putProfile = (profile: Profile) => request<unknown>("PUT", "/profil
 export const getSections = () => request<SectionList>("GET", "/sections");
 export const putSections = (sections: SectionList) => request<unknown>("PUT", "/sections", json(sections));
 
-/** 지원 화면 (DD-026). id는 지금 주소이고 application.id가 다르면 주소를 바꾼다 */
-export const listApplications = () => request<{ items: Application[]; bases: ApplicationBase[] }>("GET", "/applications");
-export const createApplication = (application: Application) => request<unknown>("POST", "/applications", json(application));
-export const updateApplication = (id: string, application: Application) => request<unknown>("PUT", `/applications/${encodeURIComponent(id)}`, json(application));
+/** 지원 화면 (DD-026). id는 지금 주소이고 application.id가 다르면 주소를 바꾼다. note는 저장소가 아니라 Worker의 KV에 저장된다 */
+type ApplicationSave = Application & { note: ApplicationNote };
+export const listApplications = () => request<{ items: Application[]; notes: Record<string, ApplicationNote>; bases: ApplicationBase[] }>("GET", "/applications");
+export const createApplication = (application: ApplicationSave) => request<unknown>("POST", "/applications", json(application));
+export const updateApplication = (id: string, application: ApplicationSave) => request<unknown>("PUT", `/applications/${encodeURIComponent(id)}`, json(application));
 export const deleteApplication = (id: string) => request<null>("DELETE", `/applications/${encodeURIComponent(id)}`);
 
 export function uploadImage(file: File, projectId: string): Promise<{ image: string }> {
