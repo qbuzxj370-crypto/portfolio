@@ -160,6 +160,8 @@ React Router Framework Mode를 사용하고 정적 사전 렌더링을 적용한
 
 | 직무별 화면 | SSG | `content/tracks/`의 직무마다 첫 화면과 프로젝트 상세 HTML 생성. 메인 화면에서 연결하지 않는다 (DD-025) |
 
+| 지원 화면 | SSG | `content/applications/`의 파일마다 직무별 화면과 같은 페이지 생성. 기준 화면의 구성을 그대로 쓴다 (DD-026) |
+
 | Admin | SPA | 단일 진입점에서 화면 전환 |
 
 서버 측 렌더링은 사용하지 않는다.

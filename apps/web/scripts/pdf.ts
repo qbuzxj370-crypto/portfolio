@@ -9,9 +9,9 @@
  *   BASE_PATH=/portfolio pnpm --filter ./apps/web pdf
  */
 import { spawn } from "node:child_process";
-import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { chromium } from "@playwright/test";
+import { linkPages } from "../link-pages.ts";
 
 const PORT = 4175;
 const raw = process.env.BASE_PATH?.trim() || "/";
@@ -19,8 +19,8 @@ const base = `/${raw.replace(/^\/+|\/+$/g, "")}/`.replace(/^\/\/$/, "/");
 const home = `http://localhost:${PORT}${base}`;
 /** 산출물 파일 위치. 주소에 한글이 들어가지 않게 파일 이름은 고정한다. PDF를 내려받을 때의 이름은 버튼의 download 속성이 정한다 */
 const outFile = (path: string) => fileURLToPath(new URL(`../build/client/${path}`, import.meta.url));
-/** 첫 화면: 메인("")과 직무별 화면("system-engineer/"). 화면마다 PDF와 공유 이미지를 만들어 그 화면의 폴더에 둔다 */
-const homePages = ["", ...readdirSync(new URL("../src/content/tracks/", import.meta.url)).map((file) => file.replace(/\.json$/, "/"))];
+/** 첫 화면: 메인("")과 직무별 화면·지원 화면("system-engineer/"). 화면마다 PDF와 공유 이미지를 만들어 그 화면의 폴더에 둔다 */
+const homePages = ["", ...linkPages.map(({ id }) => `${id}/`)];
 
 /** 공유 이미지: 메인 페이지에서 이름과 소개만 남기고 화면을 채운다. 글자와 색은 사이트 것을 그대로 쓴다 */
 const SHARE_CSS = `

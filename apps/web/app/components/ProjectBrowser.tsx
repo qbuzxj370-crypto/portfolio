@@ -28,6 +28,9 @@ interface Props {
   categories: OptionList;
   techStack: TechStackList;
   images: Record<string, ImageInfo>;
+  /** SectionBlock의 base·duties */
+  base?: string;
+  duties?: Record<string, string>;
 }
 
 /**
@@ -36,7 +39,7 @@ interface Props {
  * 처음에는 기술 분야만 보이고 분야를 고르면 그 분야의 세부 기술 행이 이어진다.
  * 나머지는 "조건 더 보기"로 펼친다. 카드가 필터에 밀려 화면 아래로 내려가지 않게 하기 위해서다.
  */
-export function ProjectBrowser({ title, headingId, projects, categories, techStack, images }: Props) {
+export function ProjectBrowser({ title, headingId, projects, categories, techStack, images, base = "", duties = {} }: Props) {
   const [picked, setPicked] = useState<Picked>({});
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -180,13 +183,13 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
           {visible
             .filter((x) => x.featured)
             .map(({ project: p }) => (
-              <ProjectCard key={p.id} project={p} featured techLabels={techLabels} categoryLabels={categoryLabels} images={images} />
+              <ProjectCard key={p.id} project={p} featured techLabels={techLabels} categoryLabels={categoryLabels} images={images} base={base} duty={duties[p.id]} />
             ))}
           <div className={visible.some((x) => x.featured) ? "grid-cards grid-cards--fit" : "grid-cards"}>
             {visible
               .filter((x) => !x.featured)
               .map(({ project: p }) => (
-                <ProjectCard key={p.id} project={p} techLabels={techLabels} categoryLabels={categoryLabels} images={images} />
+                <ProjectCard key={p.id} project={p} techLabels={techLabels} categoryLabels={categoryLabels} images={images} base={base} duty={duties[p.id]} />
               ))}
           </div>
         </div>
@@ -198,13 +201,14 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
                 <span className="row__num">{String(index + 1).padStart(2, "0")}</span>
                 <span className="row__main">
                   <span className="row__title">
-                    <Link className="cover-link" to={`/projects/${p.id}/`}>
+                    <Link className="cover-link" to={`${base}/projects/${p.id}/`}>
                       {p.title}
                     </Link>{" "}
                     {featured && <span className="tag">대표</span>}
                     {visibleSections(p).has("recognition") && <span className="tag">수상</span>}
                   </span>
                   <span className="t-body">{p.description}</span>
+                  {duties[p.id] && <span className="row__meta">담당 {duties[p.id]}</span>}
                   <span className="row__meta">
                     {p.role.length > 0 && `역할 ${p.role.join(", ")} · `}
                     {p.techStack.map((id) => techLabels.get(id) ?? id).join(" · ")}

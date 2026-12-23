@@ -1,5 +1,6 @@
 import type { Figure as FigureData } from "@portfolio/shared";
 import { data } from "react-router";
+import { MainSheets, mainUrls } from "../components/MainSheets";
 import { Figure, overviewPage, type Page, Qr, Sheets, Stat } from "../components/Sheet";
 import { absoluteUrl, loadTrack } from "../lib/content.server";
 import { evidenceLabel } from "../lib/evidence";
@@ -13,27 +14,36 @@ import type { Route } from "./+types/track-pdf";
 export async function loader({ params }: Route.LoaderArgs) {
   const loaded = loadTrack(params.track);
   if (!loaded) throw data("페이지를 찾을 수 없습니다.", { status: 404 });
-  const { track, content, menu, figures } = loaded;
-  const site = absoluteUrl(`/${track.id}/`);
+  const { id, desiredRole, duties, content } = loaded;
+  const site = absoluteUrl(`/${id}/`);
+  const common = { ...sheetData(content), desiredRole, duties, site };
+  // 메인 화면을 기준으로 한 지원 화면 (DD-026)
+  if (!loaded.track) return { ...common, track: null, qr: await qrCodes(mainUrls(content, site)) };
+  const { track, menu, figures } = loaded;
   const urls = [
     ...(site ? [site, ...content.projects.map((p) => `${site}projects/${p.id}/`)] : []),
     ...[content.profile.github, ...content.projects.map((p) => p.links.github), ...[...track.incidents, ...track.safeguards].map((x) => x.evidence)].filter(
       (url) => url != null,
     ),
   ];
-  return { ...sheetData(content), track, menu, figures, site, qr: await qrCodes(urls) };
+  return { ...common, track, menu, figures, qr: await qrCodes(urls) };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [
-    { title: `${loaderData?.profile.name ?? ""} ${loaderData?.track.desiredRole ?? ""} 포트폴리오` },
+    { title: `${loaderData?.profile.name ?? ""} ${loaderData?.desiredRole ?? ""} 포트폴리오` },
     { name: "robots", content: "noindex" },
   ];
 }
 
-export default function TrackPdf({ loaderData }: Route.ComponentProps) {
-  const d = loaderData;
-  const { track, menu, figures, projects, site, qr } = d;
+type Data = Route.ComponentProps["loaderData"];
+
+export default function TrackPdf({ loaderData: d }: Route.ComponentProps) {
+  return d.track ? <OperationsSheets {...d} /> : <MainSheets {...d} role={d.desiredRole} />;
+}
+
+function OperationsSheets(d: Extract<Data, { track: object }>) {
+  const { duties, track, menu, figures, projects, site, qr } = d;
   const titleOf = (id: string) => menu.find((m) => m.id === id)?.label ?? "";
   const projectTitle = (id: string) => projects.find((p) => p.id === id)?.title;
   const figure = (f: FigureData | null) => f && <Figure src={f.image} title={f.title} />;
@@ -45,7 +55,7 @@ export default function TrackPdf({ loaderData }: Route.ComponentProps) {
       body: (
         <>
           <h2 className="sheet__title">{titleOf("environment")}</h2>
-          <p className="sheet__lead">{projectTitle(track.environment.project)}</p>
+          {projectTitle(track.environment.project) && <p className="sheet__lead">{projectTitle(track.environment.project)}</p>}
           <dl className="sheet-kv sheet-kv--ruled">
             {track.environment.specs.map((s) => (
               <div key={s.label} className="sheet-kv__row">
@@ -141,8 +151,8 @@ export default function TrackPdf({ loaderData }: Route.ComponentProps) {
         ]
       : []),
     ...projects.map((p) =>
-      overviewPage(p, { ...d, detail: site && `${site}projects/${p.id}/`, highlights: 3, duty: track.projects.find((x) => x.id === p.id)?.summary }),
+      overviewPage(p, { ...d, detail: site && `${site}projects/${p.id}/`, highlights: 3, duty: duties[p.id] && ["운영 업무", duties[p.id] as string] }),
     ),
   ];
-  return <Sheets {...d} role={track.desiredRole} pages={pages} />;
+  return <Sheets {...d} role={d.desiredRole} pages={pages} />;
 }

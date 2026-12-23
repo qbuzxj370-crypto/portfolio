@@ -18,7 +18,7 @@ const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived
 const TITLE = Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])) as Record<ProjectSectionKey, string>;
 
 export function loader({ params }: Route.LoaderArgs) {
-  // 직무별 화면에서 들어온 상세: 본문은 같고 메뉴·이전·다음만 그 직무를 따른다 (DD-025)
+  // 직무별 화면·지원 화면에서 들어온 상세: 본문은 같고 메뉴·이전·다음만 그 화면을 따른다 (DD-025, DD-026)
   const track = "track" in params && params.track ? loadTrack(params.track) : null;
   const content = track?.content ?? loadContent();
   const { projects, profile, techStack, categories, images } = content;
@@ -40,10 +40,10 @@ export function loader({ params }: Route.LoaderArgs) {
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
     updated: lastUpdated(project.id),
     ogImage: shareImage ? absoluteUrl(shareImage) : null,
-    home: track ? `/${track.track.id}/` : "/",
+    home: track ? `/${track.id}/` : "/",
     menu: track?.menu ?? menuOf(content),
     // 메뉴에서 현재 위치로 표시할 섹션: 프로젝트 섹션 (숨겼으면 없음)
-    projectsSectionId: track ? "projects" : content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
+    projectsSectionId: track?.track ? "projects" : content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
   };
 }
 

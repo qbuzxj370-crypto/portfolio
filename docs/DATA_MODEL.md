@@ -40,6 +40,9 @@ apps/web/
         ├── tracks/
         │   └── system-engineer.json
         │
+        ├── applications/
+        │   └── se-7k2m.json
+        │
         ├── profile.json
         └── sections.json
 ```
@@ -54,6 +57,7 @@ apps/web/
 | Profile | 단일 JSON | Git 직접 편집 |
 | Experiences | 단일 JSON | Git 직접 편집 |
 | Tracks (직무별 화면) | 직무별 JSON | Git 직접 편집 |
+| Applications (지원 화면) | 화면별 JSON | Git 직접 편집 |
 | Project Images | 이미지 파일 | 관리자 |
 
 기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 섹션, 프로젝트 섹션의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
@@ -1012,6 +1016,31 @@ export const profileSchema = z.object({
 | `projects` | 보일 프로젝트 ID와 순서, 관련 담당 업무 |
 
 그림은 프로젝트의 설계 문서 제목으로 찾는다. 숨긴 프로젝트와 없는 그림은 화면에서 빼고 빌드 로그에 남긴다.
+
+### 10.4 지원 화면 (Applications)
+
+`applications/{id}.json` (DD-026). 파일명 = `id` = 주소(`/{id}/`). 스키마는 `applicationSchema`이고 기준 화면에서 바꾸는 값만 둔다. 파일을 추가하면 직무별 화면과 같은 산출물이 만들어진다.
+
+| 필드 | 내용 |
+|---|---|
+| `base` | 기준 화면. 직무별 화면의 ID이며 `null`이면 메인 화면(백엔드 개발자)이다 |
+| `headline` | 첫 화면 소개. 40자 이하 |
+| `desiredRole` | 희망 직무이자 PDF 표지의 직무. 40자 이하 |
+| `techGroups` | 앞에 보일 기술 그룹 ID |
+| `projects` | 보일 프로젝트 ID와 순서, 관련 담당 업무(`null`이면 표시하지 않음). 첫 번째가 대표 프로젝트다 |
+
+```json
+{
+  "id": "se-7k2m",
+  "base": "system-engineer",
+  "headline": "클라우드 엔지니어 포트폴리오",
+  "desiredRole": "클라우드 엔지니어",
+  "techGroups": ["infra"],
+  "projects": [{ "id": "blackbox", "summary": null }]
+}
+```
+
+저장소가 공개이므로 업체 이름은 어느 필드에도 적지 않는다. 직무별 화면과 주소가 겹치거나 기준 화면이 없으면 빌드가 실패한다. 프로젝트를 빼면 그 프로젝트의 트러블슈팅도 함께 빠진다.
 
 ## 11. 데이터 변경 및 무결성
 

@@ -58,8 +58,8 @@ interface Overview {
   detail: string | null;
   /** 담당 업무 개수 */
   highlights: number;
-  /** 직무별 PDF에서만 쓰는 관련 업무 */
-  duty?: string;
+  /** 직무별 화면과 지원 화면의 PDF에서만 쓰는 관련 업무 [이름, 내용] */
+  duty?: [string, string] | "";
 }
 
 /** 프로젝트 첫 페이지: 개요·배경·담당 업무·주요 화면 */
@@ -83,8 +83,8 @@ export function overviewPage(p: Project, { qr, techLabels, images, detail, highl
               <dd>{p.role.join(", ")}</dd>
               {duty && (
                 <>
-                  <dt>운영 업무</dt>
-                  <dd>{duty}</dd>
+                  <dt>{duty[0]}</dt>
+                  <dd>{duty[1]}</dd>
                 </>
               )}
               <dt>기술 스택</dt>

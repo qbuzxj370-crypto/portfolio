@@ -1,7 +1,7 @@
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
-import { type Content, ContentError, projectImages, type Section, type Track, validateContent, validateTrack } from "@portfolio/shared";
+import { type Content, ContentError, projectImages, type Section, type Track, validateApplication, validateContent, validateTrack } from "@portfolio/shared";
 import * as simpleIcons from "simple-icons";
 import categories from "../../src/content/options/categories.json";
 import techStack from "../../src/content/options/tech-stack.json";
@@ -105,33 +105,45 @@ const TRACK_SECTIONS = [
   { id: "safeguards", title: "백업·보안" },
 ];
 
+const applicationModules = import.meta.glob<unknown>("../../src/content/applications/*.json", { eager: true, import: "default" });
+
+/** 메인 화면의 직무. 메인 화면과 이를 기준으로 한 지원 화면의 PDF 파일 이름에 쓴다 (DD-024) */
+export const MAIN_PDF_ROLE = "Backend";
+
+const trackIds = Object.keys(trackModules).map((path) => path.split("/").pop()?.replace(/\.json$/, "") ?? path);
+
 /**
- * 직무별 화면 (DD-025): 공통 콘텐츠에서 소개·희망 직무·기술 그룹 순서·프로젝트 목록만 바꾼다.
+ * 메인 화면 대신 링크로 전달하는 화면. 공통 콘텐츠에서 소개·희망 직무·기술 그룹 순서·프로젝트 목록만 바꾼다.
+ * - 직무별 화면 (DD-025): tracks/{id}.json
+ * - 지원 화면 (DD-026): applications/{id}.json. 기준 화면(직무별 화면 또는 메인 화면)의 구성을 그대로 쓴다. 메인 화면이 기준이면 track이 null이다
  * 숨기거나 지운 프로젝트와 없는 그림은 빼고 빌드 로그에 남긴다. 관리자 화면의 저장이 배포를 막지 않게 하기 위해서다.
  */
 export function loadTrack(id: string) {
-  const data = trackModules[`../../src/content/tracks/${id}.json`];
-  if (!data) return null;
-  const track: Track = validateTrack(id, data);
+  const applicationData = applicationModules[`../../src/content/applications/${id}.json`];
+  const application = applicationData ? validateApplication(id, applicationData, trackIds) : null;
+  const trackId = application ? application.base : id;
+  const trackData = trackId && trackModules[`../../src/content/tracks/${trackId}.json`];
+  const track: Track | null = trackId && trackData ? validateTrack(trackId, trackData) : null;
+  const own = application ?? track;
+  if (!own) return null;
+
   const base = loadContent();
-  const project = (projectId: string) => {
-    const found = base.projects.find((p) => p.id === projectId);
-    if (!found) console.warn(`tracks/${id}.json: 표시하는 프로젝트가 아니어서 뺍니다 "${projectId}"`);
-    return found;
-  };
-  const figure = (title: string) => {
-    const found = project(track.environment.project)?.figures.find((f) => f.title === title);
-    if (!found) console.warn(`tracks/${id}.json: 설계 그림이 없어 뺍니다 "${title}"`);
-    return found ?? null;
-  };
+  const warn = (message: string) => console.warn(`${application ? "applications" : "tracks"}/${id}.json: ${message}`);
   const rank = (groupId: string) => {
-    const at = track.techGroups.indexOf(groupId);
-    return at < 0 ? track.techGroups.length : at;
+    const at = own.techGroups.indexOf(groupId);
+    return at < 0 ? own.techGroups.length : at;
   };
   const content: SiteContent = {
     ...base,
-    profile: { ...base.profile, headline: track.headline },
-    projects: track.projects.flatMap((x) => project(x.id) ?? []),
+    profile: { ...base.profile, headline: own.headline },
+    // 목록의 순서가 표시 순서이고 첫 번째가 대표 프로젝트다
+    projects: own.projects
+      .flatMap((x) => {
+        const found = base.projects.find((p) => p.id === x.id);
+        if (!found) warn(`표시하는 프로젝트가 아니어서 뺍니다 "${x.id}"`);
+        return found ?? [];
+      })
+      .map((p, i) => ({ ...p, order: i + 1, featured: i === 0 })),
     techStack: {
       ...base.techStack,
       groups: [...base.techStack.groups]
@@ -140,18 +152,40 @@ export function loadTrack(id: string) {
     },
     sections: {
       sections: base.sections.sections.map((s) =>
-        s.type === "profile" ? { ...s, items: s.items.map((x) => (x.label === ROLE_LABEL ? { ...x, value: track.desiredRole } : x)) } : s,
+        s.type === "profile" ? { ...s, items: s.items.map((x) => (x.label === ROLE_LABEL ? { ...x, value: own.desiredRole } : x)) } : s,
       ),
     },
+  };
+  const common = {
+    id,
+    desiredRole: own.desiredRole,
+    // system-engineer → System_Engineer
+    pdfRole: trackId ? trackId.replace(/(^|-)([a-z])/g, (_, dash: string, c: string) => (dash && "_") + c.toUpperCase()) : MAIN_PDF_ROLE,
+    /** 프로젝트 id → 이 직무와 관련된 담당 업무 */
+    duties: Object.fromEntries(own.projects.flatMap((x) => (x.summary ? [[x.id, x.summary]] : []))),
+    content,
+  };
+  if (!track) return { ...common, track, menu: menuOf(content) };
+
+  const figure = (title: string) => {
+    const found = base.projects.find((p) => p.id === track.environment.project)?.figures.find((f) => f.title === title);
+    if (!found) warn(`설계 그림이 없어 뺍니다 "${title}"`);
+    return found ?? null;
   };
   const shared = (type: Section["type"]) => content.sections.sections.find((s) => s.type === type && s.visible) ?? null;
   const sections = { profile: shared("profile"), tech: shared("tech"), contact: shared("contact") };
   const menu = [sections.profile, ...TRACK_SECTIONS, sections.tech, { id: "projects", title: "프로젝트" }, sections.contact].flatMap((s) =>
     s ? [{ id: s.id, label: s.title }] : [],
   );
-  // 숨긴 프로젝트의 문제 해결 사례도 함께 뺀다
+  // 이 화면에 없는 프로젝트의 문제 해결 사례도 함께 뺀다
   const incidents = track.incidents.filter((x) => content.projects.some((p) => p.id === x.project));
-  return { track: { ...track, incidents }, content, sections, menu, figures: { environment: figure(track.environment.figure), deployment: figure(track.deployment.figure) } };
+  return {
+    ...common,
+    track: { ...track, incidents },
+    menu,
+    sections,
+    figures: { environment: figure(track.environment.figure), deployment: figure(track.deployment.figure) },
+  };
 }
 
 const projectsDir = fileURLToPath(new URL("../../src/content/projects", import.meta.url));
