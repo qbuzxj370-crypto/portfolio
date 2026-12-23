@@ -20,19 +20,21 @@ interface Props {
   /** 화면에서 이미지가 차지하는 폭 (srcset 선택 기준, DATA_MODEL 9.4) */
   sizes: string;
   eager?: boolean;
+  /** 설계 그림: 가장자리 상자까지 읽혀야 해서 비율과 상관없이 잘라내지 않고 흰 바탕에 전체를 보인다 */
+  whole?: boolean;
 }
 
 /** 이보다 세로로 긴 이미지(모바일 화면 등)는 틀을 채우면 위아래가 크게 잘린다 */
 const TALL_RATIO = 1.2;
 
 /** 프로젝트 대표 이미지. 파생 이미지가 있으면 srcset으로 고르게 하고, 원본 크기로 자리를 잡아 레이아웃이 밀리지 않게 한다 */
-export function ProjectImage({ src, alt, info, sizes, eager = false }: Props) {
+export function ProjectImage({ src, alt, info, sizes, eager = false, whole = false }: Props) {
   const srcSet = srcSetOf(src, info);
   // 틀 비율은 모든 이미지가 같게 두고(목록 정렬), 세로형만 잘라내지 않고 가운데 맞춘다
   const tall = info !== undefined && info.width / info.height < TALL_RATIO;
   return (
     <img
-      className={tall ? "media-placeholder media--contain cut" : "media-placeholder cut"}
+      className={whole ? "media-placeholder media--contain media--whole" : tall ? "media-placeholder media--contain cut" : "media-placeholder cut"}
       src={withBase(src)}
       srcSet={srcSet}
       sizes={srcSet ? sizes : undefined}
