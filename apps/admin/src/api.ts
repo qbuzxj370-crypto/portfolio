@@ -5,7 +5,8 @@
  * 조건부 요청의 기준은 저장소 HEAD 하나다 (API_SPEC 11.1). 응답마다 ETag로 받은 HEAD를 기억해 두고
  * 다음 쓰기의 If-Match로 보낸다. 쓰기 응답의 ETag는 새 커밋이라, 이미지 업로드 직후 프로젝트 저장도 바로 된다.
  */
-import type { OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
+import type { Application, OptionList, Profile, Project, ProjectCreate, SectionList, TechStackList } from "@portfolio/shared";
+import type { ApplicationBase } from "./applicationDraft";
 
 export interface Me {
   authenticated: boolean;
@@ -63,6 +64,8 @@ const MESSAGES: Record<string, string> = {
   "Option IDs must be unique.": "같은 ID가 두 번 있습니다",
   "Option orders must be unique.": "순서가 겹칩니다",
   "Group IDs must be unique.": "같은 그룹 ID가 두 번 있습니다",
+  "Application ID already exists.": "이미 쓰는 주소입니다",
+  "Reserved track ID.": "쓸 수 없는 주소입니다",
   "Duplicate section ID.": "같은 섹션 ID가 두 번 있습니다",
   "Reserved section ID.": "쓸 수 없는 ID입니다(top)",
   "Only one tech section is allowed.": "기술 섹션은 하나만 둘 수 있습니다",
@@ -151,6 +154,12 @@ export const getProfile = () => request<Profile>("GET", "/profile");
 export const putProfile = (profile: Profile) => request<unknown>("PUT", "/profile", json(profile));
 export const getSections = () => request<SectionList>("GET", "/sections");
 export const putSections = (sections: SectionList) => request<unknown>("PUT", "/sections", json(sections));
+
+/** 지원 화면 (DD-026). id는 지금 주소이고 application.id가 다르면 주소를 바꾼다 */
+export const listApplications = () => request<{ items: Application[]; bases: ApplicationBase[] }>("GET", "/applications");
+export const createApplication = (application: Application) => request<unknown>("POST", "/applications", json(application));
+export const updateApplication = (id: string, application: Application) => request<unknown>("PUT", `/applications/${encodeURIComponent(id)}`, json(application));
+export const deleteApplication = (id: string) => request<null>("DELETE", `/applications/${encodeURIComponent(id)}`);
 
 export function uploadImage(file: File, projectId: string): Promise<{ image: string }> {
   const form = new FormData();
