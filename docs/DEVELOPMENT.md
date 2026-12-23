@@ -178,7 +178,7 @@ portfolio/
 │   │   └── playwright.config.ts
 │   │
 │   ├── admin/                    관리자 화면 (React SPA, Worker가 /admin/으로 내보냄)
-│   │   └── src/                  App.tsx(해시 라우팅), ProjectList, ProjectEditor, OptionManager, Site, Architecture, api.ts
+│   │   └── src/                  App.tsx(해시 라우팅), ProjectList, ProjectEditor, Applications, OptionManager, Site, Architecture, api.ts
 │   │
 │   └── worker/                   관리자 API (Cloudflare Workers)
 │       ├── src/

@@ -910,6 +910,23 @@ If-Match: "repository-head-sha"
 
 상태 코드: 200, 401, 403, 409, 412, 422, 428, 502 (옵션과 같다)
 
+### 8.4 지원 화면 (DD-026)
+
+<badge color="success">인증 필요</badge>
+
+| 요청 | 동작 |
+|---|---|
+| `GET /api/applications` | `items`: 지원 화면 전체, `bases`: 기준으로 고를 수 있는 화면(`id`가 `null`이면 메인 화면)과 새 화면의 시작값 |
+| `POST /api/applications` | 추가. 201 |
+| `PUT /api/applications/:id` | 전체 교체. 본문의 `id`가 다르면 주소 변경이며 이전 파일 삭제와 새 파일 추가가 한 커밋이다 |
+| `DELETE /api/applications/:id` | 삭제. 204 |
+
+- 본문은 `applicationSchema`(DATA_MODEL 10.4)다. 처리 순서와 `ETag`·`If-Match` 규칙은 8.3과 같다.
+- 겹치는 주소, 없는 기준 화면·프로젝트·기술 그룹은 422다. 공개 중인 프로젝트가 하나 이상 있어야 한다. 겹치는 주소를 409로 보내지 않는 이유는 화면이 409를 저장소 충돌로 보고 다시 저장을 권하기 때문이다.
+- 커밋 기록도 공개이므로 커밋 메시지에는 주소만 적는다.
+
+상태 코드: 200, 201, 204, 401, 403, 404, 409, 412, 422, 428, 502
+
 ## 9. Image API
 
 ### 9.1 POST `/images`
@@ -992,6 +1009,8 @@ Worker는 크기와 파일 시그니처를 검증하고, 전체 이미지 디코
 | PUT `/projects/reorder` | Git Data API | 다중 파일 단일 Commit |
 | GET `/options/:type` | Contents API | 옵션 조회 |
 | PUT `/options/:type` | Git Data API | 옵션 변경 Commit |
+| GET `/applications` | GraphQL API | 지원 화면 조회 |
+| POST `/applications`, PUT/DELETE `/applications/:id` | Git Data API | 지원 화면 변경 Commit |
 | POST `/images` | Git Data API | 이미지 Blob 및 Commit |
 
 모든 저장소 쓰기 작업은 공통 Repository Write Service를 사용한다. Contents API는 조회에 사용할 수 있으나 쓰기에는 사용하지 않는다.

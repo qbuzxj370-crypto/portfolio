@@ -2,6 +2,9 @@ import { z } from "zod";
 import { idSchema, textSchema, uniqueIds, urlSchema } from "./common.ts";
 import { resultSchema, troubleshootingSchema } from "./project.ts";
 
+/** 프로필 섹션에서 직무별 화면과 지원 화면이 바꿔 쓰는 항목 */
+export const DESIRED_ROLE_LABEL = "희망 직무";
+
 /** 설계 그림 참조: 프로젝트의 설계 문서 제목. 이미지 파일은 프로젝트가 관리한다 */
 const figureTitleSchema = textSchema.max(60);
 
@@ -11,7 +14,7 @@ const figureTitleSchema = textSchema.max(60);
  */
 export const trackSchema = z
   .object({
-    id: idSchema.refine((id) => !["projects", "pdf", "404", "assets", "images"].includes(id), "Reserved track ID."),
+    id: idSchema.refine((id) => !["projects", "pdf", "404", "assets", "images", "new"].includes(id), "Reserved track ID."),
     /** 첫 화면 소개. profile.headline 대신 쓴다 */
     headline: textSchema.max(40),
     /** 프로필 섹션의 "희망 직무" 값 대신 쓴다 */

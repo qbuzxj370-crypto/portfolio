@@ -5,6 +5,7 @@ import { corsHeaders, preflightResponse, withCors } from "./middleware/cors.ts";
 import { verifyOrigin } from "./middleware/origin.ts";
 import { withSecurityHeaders } from "./middleware/security-headers.ts";
 import { Router } from "./router.ts";
+import { applicationRoutes } from "./routes/applications.routes.ts";
 import { authRoutes } from "./routes/auth.routes.ts";
 import { imageRoutes } from "./routes/images.routes.ts";
 import { siteRoutes } from "./routes/site.routes.ts";
@@ -19,7 +20,7 @@ const health = new Router().on("GET", "/api/health", (ctx) => {
   return Response.json(body);
 });
 
-export const router = siteRoutes(imageRoutes(optionRoutes(projectRoutes(authRoutes(health)))));
+export const router = applicationRoutes(siteRoutes(imageRoutes(optionRoutes(projectRoutes(authRoutes(health))))));
 
 /**
  * 관리자 화면 정적 에셋 (DD-017). /api가 아닌 요청은 apps/admin 빌드 결과를 내보낸다.

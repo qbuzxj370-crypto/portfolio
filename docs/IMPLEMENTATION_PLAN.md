@@ -544,6 +544,7 @@ Authenticated Admin
 | `/admin/#/login` | Login | GitHub 로그인 |
 | `/admin/#/projects` | Project List | 프로젝트 목록, 정렬, 삭제 (로그인 뒤 첫 화면) |
 | `/admin/#/projects/new`, `/admin/#/projects/:id` | Project Editor | 프로젝트 생성·편집, 이미지 업로드 |
+| `/admin/#/applications` | Applications | 지원 화면 목록·추가·수정·삭제 (DD-026) |
 | `/admin/#/options` | Option Manager | 카테고리·기술(그룹 포함) 관리 |
 | `/admin/#/site` | Site | 내 정보(프로필)와 홈 섹션 목록 편집 (DD-021) |
 | `/admin/#/architecture` | Architecture | UML 다이어그램과 구조 설명 (DD-019) |

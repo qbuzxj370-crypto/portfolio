@@ -57,7 +57,7 @@ apps/web/
 | Profile | 단일 JSON | Git 직접 편집 |
 | Experiences | 단일 JSON | Git 직접 편집 |
 | Tracks (직무별 화면) | 직무별 JSON | Git 직접 편집 |
-| Applications (지원 화면) | 화면별 JSON | Git 직접 편집 |
+| Applications (지원 화면) | 화면별 JSON | 관리자 |
 | Project Images | 이미지 파일 | 관리자 |
 
 기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 섹션, 프로젝트 섹션의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
