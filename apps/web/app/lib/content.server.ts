@@ -33,6 +33,12 @@ export interface SiteContent extends Content {
   images: Record<string, ImageInfo>;
 }
 
+/** 공유 미리보기(og:image)는 절대 주소가 필요하다. 배포 워크플로가 SITE_ORIGIN을 넣고, 없으면 이미지만 뺀다 */
+export const absoluteUrl = (path: string) => {
+  const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
+  return origin ? `${origin}${import.meta.env.BASE_URL}${path.replace(/^\//, "")}` : null;
+};
+
 /** 매니페스트가 없으면(개발 서버에서 images를 돌리지 않은 경우) 원본만 쓴다 */
 function readImageManifest(): Record<string, ImageInfo> {
   const path = `${publicDir}/images/projects/generated/manifest.json`;

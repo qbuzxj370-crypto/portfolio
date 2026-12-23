@@ -748,6 +748,7 @@ projects.sort(
 | 상단 요약 | 보이는 `problems`의 첫 항목 + `role` + 보이는 `results`의 첫 항목. 문제와 결과가 모두 없으면 생략 | Project Detail |
 | 최종 수정일 | 프로젝트 JSON 파일의 최종 커밋 일자(빌드 때 `git log`). 알 수 없으면 생략 | Project Detail |
 | 공유 미리보기 | `og:title`·`og:description`은 제목·설명, `og:image`는 대표 이미지 또는 첫 설계 문서(절대 주소, `SITE_ORIGIN`) | Project Detail |
+| 메인 페이지 공유 미리보기 | `og:title`·`og:description`은 `profile`의 이름·소개, `og:image`는 메인 페이지의 이름·소개를 1200×630으로 캡처한 `og-image.png`(`pnpm pdf`가 생성) | Home |
 
 같은 종류의 UI는 하나의 컴포넌트를 공유하고 위 데이터를 props로 받는다(DEVELOPMENT.md 6.3).
 

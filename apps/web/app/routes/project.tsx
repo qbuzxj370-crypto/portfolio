@@ -7,17 +7,11 @@ import { useImageViewer, type ViewerImage } from "../components/ImageViewer";
 import { ProjectCover, ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader, useCurrentSection } from "../components/SiteHeader";
-import { lastUpdated, loadContent, menuOf } from "../lib/content.server";
+import { absoluteUrl, lastUpdated, loadContent, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
 import { Icon } from "../components/Icon";
 
 const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived: "보관" } as const;
-
-/** 공유 미리보기(og:image)는 절대 주소가 필요하다. 배포 워크플로가 SITE_ORIGIN을 넣고, 없으면 이미지만 뺀다 */
-const absoluteUrl = (path: string) => {
-  const origin = process.env.SITE_ORIGIN?.replace(/\/$/, "");
-  return origin ? `${origin}${import.meta.env.BASE_URL}${path.replace(/^\//, "")}` : null;
-};
 
 /** 섹션 제목은 관리자 화면의 섹션 표시 설정과 같은 이름을 쓴다 (DD-022) */
 const TITLE = Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])) as Record<ProjectSectionKey, string>;

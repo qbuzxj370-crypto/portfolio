@@ -6,20 +6,35 @@ import { ProjectBrowser } from "../components/ProjectBrowser";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader } from "../components/SiteHeader";
 import { TechStack } from "../components/TechStack";
-import { loadContent, menuOf, type SiteContent } from "../lib/content.server";
+import { absoluteUrl, loadContent, menuOf, type SiteContent } from "../lib/content.server";
 import type { Route } from "./+types/home";
 import { Icon } from "../components/Icon";
 
 export function loader() {
   const content = loadContent();
-  return { ...content, menu: menuOf(content) };
+  return { ...content, menu: menuOf(content), siteUrl: absoluteUrl("/"), ogImage: absoluteUrl("/og-image.png") };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  const { profile } = loaderData;
+  const { profile, siteUrl, ogImage } = loaderData;
+  const title = `${profile.name} | ${profile.headline}`;
   return [
-    { title: `${profile.name} | ${profile.headline}` },
+    { title },
     { name: "description", content: profile.headline },
+    // 링크로 전달될 때의 미리보기. og:image가 없으면 메신저가 본문의 첫 프로젝트 이미지를 고른다 (DD-022)
+    { property: "og:type", content: "website" },
+    { property: "og:title", content: title },
+    { property: "og:description", content: profile.headline },
+    ...(siteUrl ? [{ property: "og:url", content: siteUrl }] : []),
+    // 배포 때 이 화면의 이름·소개를 캡처해 만든다 (scripts/pdf.ts)
+    ...(ogImage
+      ? [
+          { property: "og:image", content: ogImage },
+          { property: "og:image:width", content: "1200" },
+          { property: "og:image:height", content: "630" },
+          { name: "twitter:card", content: "summary_large_image" },
+        ]
+      : []),
   ];
 }
 
