@@ -37,6 +37,9 @@ apps/web/
         │   ├── categories.json
         │   └── tech-stack.json
         │
+        ├── tracks/
+        │   └── system-engineer.json
+        │
         ├── profile.json
         └── sections.json
 ```
@@ -50,6 +53,7 @@ apps/web/
 | Tech Stack | 옵션 JSON | 관리자 |
 | Profile | 단일 JSON | Git 직접 편집 |
 | Experiences | 단일 JSON | Git 직접 편집 |
+| Tracks (직무별 화면) | 직무별 JSON | Git 직접 편집 |
 | Project Images | 이미지 파일 | 관리자 |
 
 기술 역량은 `tech-stack.json` 한 곳에서 관리한다. 프로젝트의 기술 참조, Home 기술 섹션, 프로젝트 섹션의 기술 필터가 모두 이 파일을 쓴다. 별도의 `skills.json`은 두지 않는다 (DD-012).
@@ -990,6 +994,24 @@ export const profileSchema = z.object({
   ]
 }
 ```
+
+### 10.3 직무별 화면 (Tracks)
+
+`tracks/{id}.json` (DD-025). 파일명 = `id` = 주소(`/{id}/`). 스키마는 `trackSchema`이고 파일을 추가하면 화면·상세 페이지·공유 이미지가 함께 만들어진다.
+
+| 필드 | 내용 |
+|---|---|
+| `headline` | 첫 화면 소개. `profile.headline` 대신 쓴다 |
+| `desiredRole` | 프로필 섹션의 "희망 직무" 값 대신 쓴다 |
+| `environment` | 운영 환경: 프로젝트 ID, 설계 그림 제목, 사양 목록 |
+| `results` | 운영 지표. 프로젝트의 `results`와 같은 형식이며 측정 조건이 필수다 |
+| `deployment` | 배포 자동화: 설계 그림 제목, 단계 목록 |
+| `incidents` | 장애 대응. 프로젝트의 `troubleshooting`과 같은 형식에 프로젝트 ID를 더한다 |
+| `safeguards` | 백업·보안 조치와 근거 링크 |
+| `techGroups` | 앞에 보일 기술 그룹 ID. 적지 않은 그룹은 원래 순서로 뒤에 온다 |
+| `projects` | 보일 프로젝트 ID와 순서, 관련 담당 업무 |
+
+그림은 프로젝트의 설계 문서 제목으로 찾는다. 숨긴 프로젝트와 없는 그림은 화면에서 빼고 빌드 로그에 남긴다.
 
 ## 11. 데이터 변경 및 무결성
 

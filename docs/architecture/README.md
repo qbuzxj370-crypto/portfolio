@@ -8,7 +8,7 @@ UML 2.5 표기로 그린 다이어그램이다. 관리자 화면 `#/architecture
 | `deployment.drawio.svg` | 배치 | 브라우저, Cloudflare Workers, GitHub(저장소·Actions·Pages) |
 | `seq-login.drawio.svg` | 시퀀스 | GitHub OAuth(PKCE) 관리자 로그인 |
 | `seq-save.drawio.svg` | 시퀀스 | If-Match 조건부 저장, 412·409 충돌, 배포 |
-| `class.drawio.svg` | 클래스 | 프로젝트·옵션·프로필 데이터 모델 |
+| `class.drawio.svg` | 클래스 | 프로젝트·옵션·프로필·직무별 화면 데이터 모델 |
 
 ## 파일 형식
 

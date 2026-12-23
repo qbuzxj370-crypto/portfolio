@@ -158,6 +158,8 @@ React Router Framework Mode를 사용하고 정적 사전 렌더링을 적용한
 
 | Project Detail | SSG | 프로젝트 ID별 HTML 생성. 공개 페이지 중 유일한 별도 페이지 |
 
+| 직무별 화면 | SSG | `content/tracks/`의 직무마다 첫 화면과 프로젝트 상세 HTML 생성. 메인 화면에서 연결하지 않는다 (DD-025) |
+
 | Admin | SPA | 단일 진입점에서 화면 전환 |
 
 서버 측 렌더링은 사용하지 않는다.
