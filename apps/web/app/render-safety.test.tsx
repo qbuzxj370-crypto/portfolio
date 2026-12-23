@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { ProjectCard } from "./components/ProjectCard";
 import Home from "./routes/home";
 import ProjectDetail from "./routes/project";
+import TrackHome from "./routes/track";
 
 /**
  * 관리자 입력이 Worker 검증(스키마)을 통과해도 공개 화면에서 HTML로 해석되지 않는지 (TESTING 2.4, DD-020).
@@ -97,6 +98,32 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
     for (const text of ["&lt;script&gt;t&lt;/script&gt;", "&lt;img src=x&gt;", "&lt;b&gt;x&lt;/b&gt;", "&lt;i&gt;l&lt;/i&gt;"]) expect(html).toContain(text);
   });
 
+  it("직무별 화면", () => {
+    const profile = { name: evil, headline: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
+    const loaderData = {
+      track: {
+        id: "evil-track",
+        headline: evil,
+        desiredRole: evil,
+        environment: { project: "evil", figure: evil, specs: [{ label: "<i>l</i>", value: evil }] },
+        results: project.results,
+        deployment: { figure: evil, steps: [{ title: "<b>s</b>", detail: evil }] },
+        incidents: [{ ...project.troubleshooting[0], project: "evil" }],
+        safeguards: [{ title: "<u>g</u>", detail: evil, evidence: "https://example.com/?q=<script>" }],
+        techGroups: [],
+        projects: [{ id: "evil", summary: "<s>p</s>" }],
+      },
+      content: { profile, projects: [project], images: {} },
+      sections: { profile: null, tech: null, contact: null },
+      menu: [{ id: "environment", label: evil }],
+      figures: { environment: null, deployment: null },
+    };
+    const Stub = createRoutesStub([{ id: "track", path: "/", Component: TrackHome as never, loader: () => loaderData }]);
+    const html = renderToString(<Stub initialEntries={["/"]} hydrationData={{ loaderData: { track: loaderData } }} />);
+    expect(html).not.toMatch(dangerous);
+    for (const tag of ["i&gt;l", "b&gt;s", "u&gt;g", "s&gt;p"]) expect(html).toContain(`&lt;${tag}`);
+  });
+
   it("프로젝트 상세 (모든 섹션)", () => {
     const profile = { name: evil, headline: evil, status: null, email: null, github: null, notion: null, resume: null, blog: null };
     const loaderData = {
@@ -112,6 +139,7 @@ describe("저장된 문자열은 공개 화면에서 글자로만 나온다", ()
       ogImage: null,
       menu: [{ id: "projects", label: evil }],
       projectsSectionId: "projects",
+      home: "/",
     };
     // 프레임워크 모드의 라우트 컴포넌트는 데이터 라우터 안에서만 그려진다. 로더 결과를 미리 채운 스텁으로 그린다
     const Stub = createRoutesStub([{ id: "detail", path: "/", Component: ProjectDetail as never, loader: () => loaderData }]);

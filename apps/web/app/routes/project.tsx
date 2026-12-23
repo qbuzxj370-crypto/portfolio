@@ -8,7 +8,7 @@ import { ProjectCover, ProjectImage } from "../components/ProjectImage";
 import { SiteFooter } from "../components/SiteFooter";
 import { SiteHeader, useCurrentSection } from "../components/SiteHeader";
 import { Evidence, TroubleshootingItem } from "../components/Troubleshooting";
-import { absoluteUrl, lastUpdated, loadContent, menuOf } from "../lib/content.server";
+import { absoluteUrl, lastUpdated, loadContent, loadTrack, menuOf } from "../lib/content.server";
 import type { Route } from "./+types/project";
 import { Icon } from "../components/Icon";
 
@@ -18,7 +18,9 @@ const AVAILABILITY = { live: "운영 중", offline: "서비스 종료", archived
 const TITLE = Object.fromEntries(PROJECT_SECTIONS.map((s) => [s.key, s.label])) as Record<ProjectSectionKey, string>;
 
 export function loader({ params }: Route.LoaderArgs) {
-  const content = loadContent();
+  // 직무별 화면에서 들어온 상세: 본문은 같고 메뉴·이전·다음만 그 직무를 따른다 (DD-025)
+  const track = "track" in params && params.track ? loadTrack(params.track) : null;
+  const content = track?.content ?? loadContent();
   const { projects, profile, techStack, categories, images } = content;
   const index = projects.findIndex((p) => p.id === params.id);
   const project = projects[index];
@@ -38,19 +40,22 @@ export function loader({ params }: Route.LoaderArgs) {
     categoryLine: project.categories.map((id) => categoryLabels[id] ?? id).join(", "),
     updated: lastUpdated(project.id),
     ogImage: shareImage ? absoluteUrl(shareImage) : null,
-    menu: menuOf(content),
+    home: track ? `/${track.track.id}/` : "/",
+    menu: track?.menu ?? menuOf(content),
     // 메뉴에서 현재 위치로 표시할 섹션: 프로젝트 섹션 (숨겼으면 없음)
-    projectsSectionId: content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
+    projectsSectionId: track ? "projects" : content.sections.sections.find((s) => s.type === "projects" && s.visible)?.id,
   };
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "프로젝트를 찾을 수 없습니다" }];
-  const { project, profile, ogImage } = loaderData;
+  const { project, profile, ogImage, home } = loaderData;
   const title = `${project.title} | ${profile.name}`;
   return [
     { title },
     { name: "description", content: project.description },
+    // 같은 본문이 두 주소에 있으므로 검색에는 원래 주소만 남긴다
+    ...(home === "/" ? [] : [{ name: "robots", content: "noindex" }]),
     // 링크로 전달될 때의 미리보기 (DD-022)
     { property: "og:type", content: "article" },
     { property: "og:title", content: title },
@@ -80,7 +85,7 @@ const resultText = (r: { metric: string; before: string | null; after: string })
 
 /** 프로젝트 상세: 공개 페이지 중 유일한 별도 페이지 (DD-015). 섹션 순서는 고정, 표시는 데이터가 정한다 (DD-022) */
 export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
-  const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, updated, menu, projectsSectionId } =
+  const { project: p, next, images, profile, techLine, projectTechLine, categoryLine, updated, menu, projectsSectionId, home } =
     loaderData;
   const show = (key: ProjectSectionKey) => loaderData.visible.includes(key);
   // 첫 화면 트러블슈팅 색인에서 #troubleshooting-N으로 오면 그 항목의 경위를 펼친다
@@ -137,12 +142,12 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
 
   return (
     <div className="page">
-      <SiteHeader name={profile.name} menu={menu} onHome={false} current={projectsSectionId} />
+      <SiteHeader name={profile.name} menu={menu} onHome={false} current={projectsSectionId} home={home} />
       <div className="wrap">
         <main id="main">
           <div className="page-head">
             <div className="cluster">
-              <Link className="link" to={projectsSectionId ? `/#${projectsSectionId}` : "/"}>
+              <Link className="link" to={projectsSectionId ? `${home}#${projectsSectionId}` : home}>
                 <Icon name="back" />
                 프로젝트 목록
               </Link>
@@ -455,7 +460,7 @@ export default function ProjectDetail({ loaderData }: Route.ComponentProps) {
             <Section title="다음 프로젝트">
               <ul className="rows">
                 <li>
-                  <Link className="row" to={`/projects/${next.id}/`}>
+                  <Link className="row" to={`${home}projects/${next.id}/`}>
                     <span className="row__main">
                       <span className="row__title">{next.title} <Icon name="next" /></span>
                       <span className="t-body">{next.description}</span>

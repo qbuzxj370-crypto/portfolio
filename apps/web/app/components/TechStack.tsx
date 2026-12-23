@@ -52,10 +52,11 @@ interface Props {
   techStack: TechStackList;
   projects: Project[];
   icons: Record<string, string>;
+  base?: string;
 }
 
 /** 기술 섹션: 그룹 행 목록 + 화면을 따라 내려오는 상세 패널 (DD-015). 공개 중인 프로젝트에서 쓴 기술만 보인다 */
-export function TechStack({ techStack, projects, icons }: Props) {
+export function TechStack({ techStack, projects, icons, base = "" }: Props) {
   const byOrder = <T extends { order: number }>(a: T, b: T) => a.order - b.order;
   const usage = projectsByTech(projects);
   const groups = [...techStack.groups]
@@ -84,7 +85,7 @@ export function TechStack({ techStack, projects, icons }: Props) {
       <div className="stack tech-detail__projects">
         <p className="t-caption t-muted">사용한 프로젝트 {used.length}건</p>
         {used.map((p) => (
-          <Link key={p.id} className="link" to={`/projects/${p.id}/`}>
+          <Link key={p.id} className="link" to={`${base}/projects/${p.id}/`}>
             {p.title}
             <Icon name="next" />
           </Link>

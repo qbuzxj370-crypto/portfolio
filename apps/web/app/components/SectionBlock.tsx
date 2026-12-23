@@ -67,7 +67,8 @@ export function Frame({ section, aside, children }: { section: Pick<Section, "id
   );
 }
 
-export function SectionBlock({ section, content }: { section: Section; content: SiteContent }) {
+/** base: 프로젝트 상세 주소의 앞부분. 직무별 화면은 "/{직무}" (DD-025) */
+export function SectionBlock({ section, content, base }: { section: Section; content: SiteContent; base?: string }) {
   const { profile, techStack, projects, categories, icons, images } = content;
   switch (section.type) {
     case "profile":
@@ -86,7 +87,7 @@ export function SectionBlock({ section, content }: { section: Section; content: 
     case "tech":
       return (
         <Frame section={section} aside={<p className="t-small t-muted">기술을 선택하면 사용 프로젝트를 표시합니다</p>}>
-          <TechStack techStack={techStack} projects={projects} icons={icons} />
+          <TechStack techStack={techStack} projects={projects} icons={icons} base={base} />
         </Frame>
       );
     case "projects":
