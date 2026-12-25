@@ -73,7 +73,7 @@
       }
     ]
   },
-  "visible": false,
+  "visible": true,
   "featured": false,
   "order": 4
 }
