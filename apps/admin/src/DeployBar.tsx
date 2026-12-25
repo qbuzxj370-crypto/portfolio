@@ -1,9 +1,9 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { deployedCommit, lastSave, type Save, SITE_URL, subscribeSave } from "./api";
-import { formatSeconds, progressOf, readDeploy, type Run, STAGES, USUAL_SECONDS } from "./deploy";
+import { formatSeconds, progressOf, readDelay, readDeploy, type Run, STAGES, USUAL_SECONDS } from "./deploy";
 
-const FIRST_POLL_MS = 5_000;
-const POLL_MS = 10_000;
+/** 반영 확인(version.json) 간격. GitHub API가 아니라 조회 한도에 들지 않는다. 단계 조회는 readDelay를 따른다 */
+const POLL_MS = 5_000;
 // ponytail: 10분이면 대기열까지 넉넉하다. 넘기면 Actions 기록을 보라고 안내한다
 const LIMIT_SECONDS = 600;
 const ACTIONS_URL = "https://github.com/qbuzxj370-crypto/portfolio/actions/workflows/deploy-web.yml";
@@ -38,9 +38,11 @@ function Deploy({ save }: { save: Save }) {
     let active = true;
     let run: Run | null = null;
     let limited = false;
+    let stage = 0;
+    let readAt = save.at + readDelay(0, true, 0) * 1000;
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
-      const [deployed, reading] = await Promise.all([deployedCommit(), limited ? null : readDeploy(save.commit, run)]);
+      const [deployed, reading] = await Promise.all([deployedCommit(), limited || Date.now() < readAt ? null : readDeploy(save.commit, run)]);
       if (!active) return;
       if (deployed === save.commit) return setState({ kind: "live", seconds: secondsFrom(save.at) });
       if (reading === "limited") {
@@ -50,12 +52,17 @@ function Deploy({ save }: { save: Save }) {
         run = reading.run;
         const { at } = reading;
         if ("stopped" in at) return setState({ kind: at.stopped, url: run?.url ?? ACTIONS_URL });
-        setState((prev) => (prev.kind === "running" && at.stage > prev.stage ? { ...prev, stage: at.stage, since: Date.now() } : prev));
+        const entered = at.stage > stage;
+        readAt = Date.now() + readDelay(at.stage, entered, secondsFrom(save.at)) * 1000;
+        if (entered) {
+          stage = at.stage;
+          setState((prev) => (prev.kind === "running" ? { ...prev, stage: at.stage, since: Date.now() } : prev));
+        }
       }
       if (secondsFrom(save.at) >= LIMIT_SECONDS) return setState({ kind: "unknown", url: run?.url ?? ACTIONS_URL });
       timer = setTimeout(poll, POLL_MS);
     };
-    timer = setTimeout(poll, FIRST_POLL_MS);
+    timer = setTimeout(poll, POLL_MS);
     return () => {
       active = false;
       clearTimeout(timer);
