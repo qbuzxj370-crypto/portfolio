@@ -1,5 +1,5 @@
 import { type DragEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { ApiFailure, deployedCommit, describeFailure, type FieldError, lastSavedCommit, SITE_URL, translate } from "./api";
+import { ApiFailure, describeFailure, type FieldError, translate } from "./api";
 
 /** 라벨·도움말·오류를 붙인 입력 칸. 도움말을 입력 아래에 둬 한 줄의 입력 칸 높이가 맞는다. 입력 요소는 children으로 받고 id로 연결한다 */
 export function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
@@ -106,8 +106,8 @@ export function goAfterSave(hash: string) {
   window.location.hash = hash;
 }
 
-/** 저장 결과. 충돌이면 conflict 자리의 버튼을 함께 보인다 */
-export function Status({ action, conflict, deployNote = true }: { action: Action; conflict?: ReactNode; deployNote?: boolean }) {
+/** 저장 결과. 충돌이면 conflict 자리의 버튼을 함께 보인다. 공개 사이트 반영은 머리글의 DeployBar가 알린다 */
+export function Status({ action, conflict }: { action: Action; conflict?: ReactNode }) {
   if (action.busy) return <p className="t-small" role="status">저장 중…</p>;
   if (action.error) {
     return (
@@ -121,54 +121,10 @@ export function Status({ action, conflict, deployNote = true }: { action: Action
     return (
       <p className="t-small" role="status">
         {action.done}
-        {deployNote && <DeployState />}
       </p>
     );
   }
   return null;
-}
-
-const POLL_MS = 10_000;
-// ponytail: 10분이면 대기열까지 넉넉하다(실측 배포 1~2분). 넘기면 Actions 기록을 보라고 안내한다
-const POLL_LIMIT = 60;
-
-/**
- * 저장한 커밋이 공개 사이트의 version.json에 보일 때까지 기다린다. 그 사이 다시 저장하면 마지막 커밋을 기다린다.
- * 연속 저장은 배포 대기열에서 앞 배포가 취소되고 마지막 커밋만 배포되기 때문이다
- */
-function DeployState() {
-  const [state, setState] = useState<"waiting" | "live" | "unknown">("waiting");
-  useEffect(() => {
-    let tries = 0;
-    let timer: ReturnType<typeof setTimeout>;
-    let active = true;
-    const tick = async () => {
-      const target = lastSavedCommit();
-      if (target && (await deployedCommit()) === target) {
-        if (active) setState("live");
-      } else if (++tries >= POLL_LIMIT) {
-        if (active) setState("unknown");
-      } else if (active) {
-        timer = setTimeout(tick, POLL_MS);
-      }
-    };
-    timer = setTimeout(tick, POLL_MS);
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, []);
-  if (state === "waiting") return " 공개 사이트에 배포하는 중입니다(보통 1~2분).";
-  if (state === "unknown") return " 10분 안에 공개 사이트 반영을 확인하지 못했습니다. GitHub Actions의 배포 기록을 확인하세요.";
-  return (
-    <>
-      {" "}
-      <a href={SITE_URL} target="_blank" rel="noreferrer">
-        공개 사이트
-      </a>
-      에 반영되었습니다. 이미 열어 둔 페이지는 강력 새로고침(Ctrl+F5)하세요.
-    </>
-  );
 }
 
 /**

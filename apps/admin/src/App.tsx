@@ -2,6 +2,7 @@ import { type ReactNode, useCallback, useEffect, useState } from "react";
 import { fetchMe, loginUrl, logout, type Me } from "./api";
 import { Applications } from "./Applications";
 import { Architecture } from "./Architecture";
+import { DeployBar } from "./DeployBar";
 import { OptionManager } from "./OptionManager";
 import { Site } from "./Site";
 import { ProjectEditor } from "./ProjectEditor";
@@ -144,6 +145,7 @@ export function App() {
             로그아웃
           </button>
         </nav>
+        <DeployBar />
       </header>
       <main className="wrap page-head stack stack--lg">
         {page && (

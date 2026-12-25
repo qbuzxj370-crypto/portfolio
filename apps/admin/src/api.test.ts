@@ -154,15 +154,23 @@ describe("충돌 뒤 복구", () => {
 });
 
 describe("공개 사이트 반영 확인", () => {
-  it("성공한 쓰기의 커밋만 기억한다: 읽기와 실패한 쓰기는 바꾸지 않는다", async () => {
+  it("성공한 콘텐츠 커밋만 기억하고 알린다: 읽기, 실패한 쓰기, 커밋이 없는 저장, 이미지 업로드는 바꾸지 않는다", async () => {
     const api = await freshApi();
     replies.push(ok({ items: [] }, "head-1"));
     await api.listProjects();
-    expect(api.lastSavedCommit()).toBeNull();
+    expect(api.lastSave()).toBeNull();
+    const listener = vi.fn();
+    api.subscribeSave(listener);
+    replies.push(ok({ id: "alpha" }, "head-1")); // 업체 메모만 저장: HEAD가 그대로다
+    await api.updateProject(PROJECT);
+    expect(api.lastSave()).toBeNull();
     replies.push(ok({ id: "alpha" }, "head-2"), fail(412, "PRECONDITION_FAILED"));
     await api.updateProject(PROJECT);
     await api.updateProject(PROJECT).catch(() => null);
-    expect(api.lastSavedCommit()).toBe("head-2");
+    replies.push(ok({ path: "/images/projects/a.png" }, "head-3", 201));
+    await api.uploadImage(new File(["x"], "a.png"), "alpha");
+    expect(api.lastSave()?.commit).toBe("head-2");
+    expect(listener).toHaveBeenCalledTimes(1);
   });
 
   it("version.json을 캐시를 피하는 쿼리로 읽고, 실패는 null", async () => {

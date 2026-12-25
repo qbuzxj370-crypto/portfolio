@@ -18,15 +18,13 @@ const baseLabel = (base: ApplicationBase | undefined) => (!base ? "" : base.id =
 
 /**
  * 지원 화면 (#/applications, DD-026): 지원하는 곳마다 전달할 주소·소개·프로젝트 구성을 정한다.
- * 목록과 편집이 한 컴포넌트다. 저장하고 목록으로 돌아와도 배포 상태가 이어져, 언제 링크를 보내도 되는지 알 수 있다.
+ * 목록과 편집이 한 컴포넌트다. 저장하고 목록으로 돌아와도 저장 결과가 이어진다.
  * path: null 목록, "new" 추가, 그 밖에는 수정할 화면의 id
  */
 export function Applications({ path }: { path: string | null }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [loadError, setLoadError] = useState(false);
   const action = useAction();
-  /** 마지막 저장이 공개 사이트를 바꿨는지. 메모만 고치면 배포가 없다 */
-  const [published, setPublished] = useState(true);
 
   const load = useCallback(() => {
     setLoadError(false);
@@ -53,13 +51,12 @@ export function Applications({ path }: { path: string | null }) {
   if (path === null) {
     const remove = (id: string) => {
       if (!window.confirm(`/${id}/ 화면과 업체 메모를 삭제할까요? 이미 전달한 링크와 PDF 주소가 열리지 않게 됩니다.`)) return;
-      setPublished(true);
       action.run(async () => {
         await deleteApplication(id);
         setLoaded({ ...loaded, items: loaded.items.filter((a) => a.id !== id) });
       }, `/${id}/ 화면을 삭제했습니다.`);
     };
-    return <List loaded={loaded} action={action} published={published} onRemove={remove} onReload={() => { action.reset(); load(); }} />;
+    return <List loaded={loaded} action={action} onRemove={remove} onReload={() => { action.reset(); load(); }} />;
   }
 
   const saved = loaded.items.find((a) => a.id === path);
@@ -74,10 +71,10 @@ export function Applications({ path }: { path: string | null }) {
     setLoaded({ ...loaded, notes: { ...loaded.notes, [next.id]: note }, items: saved ? loaded.items.map((a) => (a === saved ? next : a)) : [...loaded.items, next] });
     goAfterSave("#/applications");
   };
-  return <Editor key={path} saved={saved ?? null} loaded={loaded} action={action} onPublish={setPublished} onSaved={onSaved} />;
+  return <Editor key={path} saved={saved ?? null} loaded={loaded} action={action} onSaved={onSaved} />;
 }
 
-function List({ loaded: { items, notes, bases }, action, published, onRemove, onReload }: { loaded: Loaded; action: Action; published: boolean; onRemove: (id: string) => void; onReload: () => void }) {
+function List({ loaded: { items, notes, bases }, action, onRemove, onReload }: { loaded: Loaded; action: Action; onRemove: (id: string) => void; onReload: () => void }) {
   const [copied, setCopied] = useState<string | null>(null);
   const copy = (id: string) =>
     navigator.clipboard.writeText(urlOf(id)).then(
@@ -94,7 +91,6 @@ function List({ loaded: { items, notes, bases }, action, published, onRemove, on
       </div>
       <Status
         action={action}
-        deployNote={published}
         conflict={
           <div className="cluster">
             <button type="button" className="btn" onClick={onReload}>
@@ -142,7 +138,7 @@ function List({ loaded: { items, notes, bases }, action, published, onRemove, on
 
 const LABELS: Record<string, string> = { id: "주소", base: "기준 화면", headline: "페이지 소개", desiredRole: "희망 직무", techGroups: "기술 분야 순서", projects: "프로젝트", "note.company": "업체", "note.memo": "메모" };
 
-function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Application | null; loaded: Loaded; action: Action; onPublish: (published: boolean) => void; onSaved: (next: Application, note: ApplicationNote) => void }) {
+function Editor({ saved, loaded, action, onSaved }: { saved: Application | null; loaded: Loaded; action: Action; onSaved: (next: Application, note: ApplicationNote) => void }) {
   const { bases, projects, groups } = loaded;
   const prefill = (id: string, base: string | null) =>
     toApplicationDraft(id, base, bases.find((b) => b.id === base) as ApplicationBase, projects, groups);
@@ -196,7 +192,6 @@ function Editor({ saved, loaded, action, onPublish, onSaved }: { saved: Applicat
     const { note: nextNote, ...next } = parsed.data;
     if (saved && next.id !== saved.id && !window.confirm(`주소를 /${saved.id}/에서 /${next.id}/로 바꿀까요? 이미 전달한 링크와 PDF 주소가 열리지 않게 됩니다.`)) return;
     setFields([]);
-    onPublish(publishes);
     const ok = await action.run(async () => {
       try {
         await (saved ? updateApplication(saved.id, parsed.data) : createApplication(parsed.data));
