@@ -23,6 +23,10 @@
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); }
   .fieldset { display: flex; flex-direction: column; gap: var(--sp-4); padding-top: var(--sp-5); border-top: var(--bw-strong) solid var(--color-text); }
   .fieldset__legend { padding: 0; font-size: var(--fs-3); font-weight: 800; }
+  .form-fold { border-top: var(--bw-strong) solid var(--color-text); scroll-margin-top: var(--header); }
+  .form-fold > summary { min-height: var(--tap); padding-top: var(--sp-4); cursor: pointer; }
+  .form-fold > summary > * { display: inline-block; margin-right: var(--sp-3); vertical-align: middle; }
+  .form-fold[open] > summary { margin-bottom: var(--sp-4); }
   .subform { display: flex; flex-direction: column; gap: var(--sp-3); padding: var(--sp-4); background: var(--color-surface); border: var(--bw) solid var(--color-text); }
   .check { display: inline-flex; align-items: center; gap: var(--sp-2); min-height: var(--tap); font-size: var(--fs-small); }
 

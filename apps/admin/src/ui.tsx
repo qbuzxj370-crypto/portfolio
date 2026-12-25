@@ -171,6 +171,28 @@ function DeployState() {
   );
 }
 
+/**
+ * 접는 폼 묶음. 긴 폼에서 제목만 보고 고칠 곳을 찾는다. 닫혀 있어도 입력은 남는다.
+ * paths(오류 경로의 앞부분)에 걸리는 오류가 생기면 펼친다
+ */
+export function Fold({ title, summary, fields, paths, defaultOpen = false, children }: { title: string; summary?: ReactNode; fields: FieldError[]; paths: string[]; defaultOpen?: boolean; children: ReactNode }) {
+  const [open, setOpen] = useState(defaultOpen);
+  const [checked, setChecked] = useState(fields);
+  if (checked !== fields) {
+    setChecked(fields);
+    if (fields.some((f) => paths.includes(f.path.split(".")[0] ?? ""))) setOpen(true);
+  }
+  return (
+    <details className="form-fold" open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary>
+        <h2 className="fieldset__legend">{title}</h2>
+        {summary}
+      </summary>
+      <div className="stack stack--md">{children}</div>
+    </details>
+  );
+}
+
 /** 오류 목록 (화면 위쪽). 칸 옆에도 같은 문장을 보인다 */
 export function ErrorSummary({ fields, labels }: { fields: FieldError[]; labels: (path: string) => string }) {
   if (fields.length === 0) return null;
