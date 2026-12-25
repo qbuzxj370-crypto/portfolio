@@ -3,7 +3,7 @@
  * 같은 이름의 cascade layer라 app.css의 components 층에 합쳐진다.
  */
 @layer components {
-  /* 휴대폰에서는 메뉴와 로그아웃을 한 줄에 모두 보인다. 첫 화면으로 가는 "관리자"는 프로젝트 메뉴와 같은 링크다 */
+  /* 모바일에서는 메뉴와 로그아웃을 한 줄에 모두 보인다. 첫 화면으로 가는 "관리자"는 프로젝트 메뉴와 같은 링크다 */
   .site-nav__user { white-space: nowrap; }
   @media (max-width: 640px) {
     .site-nav__user, .site-nav .site-nav__brand { display: none; }
@@ -17,7 +17,18 @@
   .field__hint { font-size: var(--fs-caption); color: var(--color-muted); }
   .field__error { font-size: var(--fs-caption); font-weight: 700; color: var(--color-text); }
   .field__error::before { content: "! "; }
-  .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; }
+  /* 여러 줄 입력 칸은 내용만큼 커진다. field-sizing을 모르는 브라우저에서는 96px로 두고 직접 끌어 늘린다 */
+  .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; field-sizing: content; }
+  /* 파일 선택: 버튼은 .chip과 같은 모양. 고르면 바로 업로드하고 비우므로 항상 "선택한 파일 없음"인 브라우저 문구는 숨긴다. 상태는 아래 경로로 보인다 */
+  input[type="file"] { min-height: var(--tap); color: transparent; }
+  input[type="file"]::file-selector-button {
+    min-height: var(--tap); padding: 0 var(--sp-4);
+    font: inherit; font-size: var(--fs-small); font-weight: 700;
+    background: var(--color-surface); color: var(--color-text);
+    border: var(--bw-strong) solid var(--color-text); border-radius: 0; cursor: pointer;
+  }
+  input[type="file"]:hover::file-selector-button { background: var(--color-accent); }
+  input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: default; }
   .input[aria-invalid="true"] { border-style: dashed; box-shadow: var(--shadow-hard-sm); }
 
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); }
@@ -38,7 +49,7 @@
   /* 정렬 목록: 끄는 요소는 잡는 손 모양, 끌고 있는 항목은 점선. 입력 칸이 있는 행은 손잡이로만 끈다 */
   .row[draggable="true"], .drag-handle[draggable="true"] { cursor: grab; }
   .drag-handle { display: inline-flex; align-items: center; justify-content: center; min-width: var(--tap); min-height: var(--tap); color: var(--color-muted); user-select: none; }
-  /* 휴대폰에서는 손잡이가 한 줄을 차지해 숨긴다. 순서는 ↑↓ 버튼으로 바꾼다 */
+  /* 모바일에서는 손잡이가 한 줄을 차지해 숨긴다. 순서는 ↑↓ 버튼으로 바꾼다 */
   @media (max-width: 640px) { .drag-handle { display: none; } }
   .is-dragging { opacity: 0.5; outline: var(--bw-strong) dashed var(--color-text); }
   .fieldset { scroll-margin-top: var(--header); }
