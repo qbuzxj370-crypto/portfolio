@@ -38,6 +38,7 @@ interface Props {
  * 한 조건 안에서는 하나만 고르고 다시 누르면 해제. 조건끼리는 AND.
  * 처음에는 기술 분야만 보이고 분야를 고르면 그 분야의 세부 기술 행이 이어진다.
  * 나머지는 "조건 더 보기"로 펼친다. 카드가 필터에 밀려 화면 아래로 내려가지 않게 하기 위해서다.
+ * 모바일에서는 검색과 조건 전체를 "검색·필터" 버튼으로 접어 둔다 (접는 폭은 app.css의 .panel--folded).
  */
 export function ProjectBrowser({ title, headingId, projects, categories, techStack, images, base = "", duties = {} }: Props) {
   const [picked, setPicked] = useState<Picked>({});
@@ -45,6 +46,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
   const [view, setView] = useState<"grid" | "list">("grid");
   const [limit, setLimit] = useState(PAGE_SIZE);
   const [expanded, setExpanded] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const techLabels = new Map(techStack.items.map((t) => [t.id, t.label]));
   const categoryLabels = new Map(categories.items.map((c) => [c.id, c.label]));
@@ -97,8 +99,11 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
         </p>
       </div>
 
-      <section className="panel panel--tool stack stack--md" aria-label="프로젝트 찾기">
+      <section className={`panel panel--tool stack stack--md${open ? "" : " panel--folded"}`} aria-label="프로젝트 찾기">
         <div className="tool-bar">
+          <button type="button" className="chip tool-bar__toggle" aria-expanded={open} onClick={() => setOpen(!open)}>
+            {open ? "검색·필터 접기" : "검색·필터"}
+          </button>
           <label htmlFor="project-search" className="sr-only">
             프로젝트 검색
           </label>
@@ -158,7 +163,7 @@ export function ProjectBrowser({ title, headingId, projects, categories, techSta
           </fieldset>
         ))}
         {collapsible && (
-          <div className="cluster">
+          <div className="cluster filter-more">
             <button type="button" className="chip" aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
               {expanded ? "조건 접기" : `조건 더 보기 (${rest.length}개)`}
               {!expanded && restPicked > 0 && <span className="chip__count">{restPicked}개 선택됨</span>}

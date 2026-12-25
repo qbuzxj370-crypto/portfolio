@@ -67,6 +67,21 @@ test("필터·검색: 칩의 숫자만큼 결과가 나오고, 없으면 빈 상
   await expect(status).toContainText(`전체 ${total}건`);
 });
 
+test("필터·검색: 모바일에서는 접혀 있고, 고른 조건은 접어도 남는다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("./");
+  const search = page.getByLabel("프로젝트 검색");
+  const toggle = page.getByRole("button", { name: /^검색·필터/ });
+  await expect(search).toBeHidden();
+  await toggle.click();
+  await expect(toggle).toHaveAttribute("aria-expanded", "true");
+  await search.fill("결과가-없을-검색어-zzz");
+  await toggle.click();
+  await expect(search).toBeHidden();
+  await expect(page.getByText("조건에 맞는 프로젝트가 없습니다.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "조건 초기화" }).first()).toBeVisible();
+});
+
 test("상세: 카드에서 들어가면 같은 프로젝트가 나오고, 홈으로 돌아간다", async ({ page }) => {
   const problems = watch(page);
   await page.goto("./");
