@@ -335,7 +335,7 @@
   @media (min-width: 961px) { .tech-detail--inline { display: none; } }
   @media (max-width: 960px) { .tech-detail--side { display: none; } }
   .tech-detail__projects { padding-top: var(--sp-4); border-top: var(--bw) solid var(--color-line); }
-  /* 칸 최소 폭 136px: 휴대폰(390px)에서도 두 열이 들어가 세로 길이가 절반 가까이 준다 */
+  /* 칸 최소 폭 136px: 모바일(390px)에서도 두 열이 들어가 세로 길이가 절반 가까이 준다 */
   .tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: var(--sp-2); }
   .tile {
     font: inherit;
