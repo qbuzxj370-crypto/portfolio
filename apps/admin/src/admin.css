@@ -12,6 +12,23 @@
     .site-nav .btn { flex: 0 0 auto; padding: 0 var(--sp-2); }
   }
 
+  /* 배포 진행: 머리글 아래 한 줄. 좁으면 접힌다 */
+  .deploy { border-top: var(--bw) solid var(--color-on-line); }
+  .deploy__inner {
+    max-width: var(--content); min-height: var(--tap); margin: 0 auto; padding: var(--sp-2) clamp(16px, 4vw, 40px);
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-4);
+  }
+  .deploy__bar { appearance: none; flex: 1 1 160px; height: 10px; border: var(--bw) solid var(--color-on-text); background: none; }
+  .deploy__bar::-webkit-progress-bar { background: none; }
+  .deploy__bar::-webkit-progress-value { background: var(--color-on-text); transition: inline-size 1s linear; }
+  .deploy__bar::-moz-progress-bar { background: var(--color-on-text); }
+  .deploy__stages { margin: 0; padding: 0; list-style: none; display: flex; gap: var(--sp-3); color: var(--color-on-muted); }
+  .deploy__stages > [data-done] { color: var(--color-on-text); }
+  .deploy__stages > [data-done]::before { content: "✓ "; }
+  .deploy__stages > [aria-current="step"] { color: var(--color-accent); font-weight: 800; }
+  .deploy__time { color: var(--color-on-muted); font-variant-numeric: tabular-nums; }
+  .deploy__close { cursor: pointer; }
+
   .field { display: flex; flex-direction: column; gap: var(--sp-1); }
   .field__label { font-size: var(--fs-small); font-weight: 700; }
   .field__hint { font-size: var(--fs-caption); color: var(--color-muted); }
