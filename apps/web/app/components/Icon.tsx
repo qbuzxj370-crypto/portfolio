@@ -12,6 +12,8 @@ const PATHS = {
   /** 겹친 두 사각형: 복사의 관례 아이콘 */
   copy: "M10 8h9a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-9a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2zM5 16H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1",
   check: "M5 12.5l4.5 4.5L19 7.5",
+  /** 눈 효과 켜기·끄기 */
+  snow: "M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M9.5 4.5L12 7l2.5-2.5M9.5 19.5L12 17l2.5 2.5",
 } as const;
 
 export type IconName = keyof typeof PATHS;
