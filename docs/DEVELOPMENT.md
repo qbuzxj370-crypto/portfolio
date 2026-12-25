@@ -281,7 +281,7 @@ Vite의 `import.meta.glob()`을 사용하여 프로젝트 파일을 자동 탐�
 - Sharp는 GitHub Actions의 Node.js 환경에서 파생 이미지를 생성한다.
 - `srcset`과 `sizes`를 사용해 브라우저가 적절한 이미지를 선택하도록 한다.
 - 업로드 Commit과 Project JSON 수정 Commit은 분리한다.
-- 미참조 이미지 정리는 다른 프로젝트의 참조 여부를 확인한 후 수행한다.
+- 미참조 이미지는 수동으로 정리한다. 빌드(`scripts/images.ts`)가 모든 프로젝트의 참조를 확인해 남은 파일을 경고로 알리고, 확인 후 PR에서 삭제한다. 업로드 직후 저장하기 전의 이미지도 잠시 미참조로 표시되므로 자동으로 삭제하거나 빌드를 막지 않는다.
 - 원본 이미지와 생성 이미지는 별도로 관리한다.
 
 ## 8. 개발 및 실행 규칙
@@ -427,7 +427,6 @@ GitHub Pages는 서버 측 라우팅을 제공하지 않는다.
 - 실제 운영 도메인 값 및 DNS 설정 (사용자 지정 도메인 사용은 DD-008에서 확정)
 - GitHub App의 실제 Installation ID와 대상 Repository 설정
 - 이미지 업로드 최대 크기 (허용 포맷은 JPEG, PNG, WebP로 확정)
-- 미참조 이미지 정리의 수동·자동 실행 방식
 - GitHub API Rate Limit 및 타임아웃 후 Commit 확인·재시도 정책
 - Preview 환경의 테스트 Repository 구성
 

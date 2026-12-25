@@ -6,6 +6,7 @@
  * - 파생: 480px, 960px WebP. 원본보다 큰 것은 만들지 않는다. 시작할 때 이전 산출물을 지운다.
  * - 화면이 쓸 크기 정보는 generated/manifest.json에 쓴다 (JSON에는 원본 경로만 저장, 9.1)
  * - 하나라도 실패하면 종료 코드 1로 빌드를 막는다
+ * - 어느 프로젝트도 참조하지 않는 원본은 경고만 한다. 업로드와 저장이 별도 커밋이라 저장 전의 이미지일 수 있다 (DEVELOPMENT 7.5)
  *
  * 실행: node scripts/images.ts (apps/web에서)
  */
@@ -96,7 +97,7 @@ export function referencedImages(projectsDir: string): Map<string, string> {
   return refs;
 }
 
-export async function run(webRoot: string): Promise<{ manifest: Manifest; errors: string[] }> {
+export async function run(webRoot: string): Promise<{ manifest: Manifest; errors: string[]; unused: string[] }> {
   const publicDir = join(webRoot, "public");
   const imagesDir = join(publicDir, "images", "projects");
   const outDir = join(imagesDir, "generated");
@@ -115,12 +116,15 @@ export async function run(webRoot: string): Promise<{ manifest: Manifest; errors
     }
   }
   writeFileSync(join(outDir, "manifest.json"), `${JSON.stringify(manifest, null, 2)}\n`);
-  return { manifest, errors };
+  const unused = readdirSync(imagesDir).filter((file) => extname(file).toLowerCase() in EXTENSIONS && !refs.has(`/images/projects/${file}`));
+  return { manifest, errors, unused };
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const webRoot = fileURLToPath(new URL("..", import.meta.url));
-  const { manifest, errors } = await run(webRoot);
+  const { manifest, errors, unused } = await run(webRoot);
+  // ::warning::은 GitHub Actions 실행 화면에 경고로 표시된다
+  if (unused.length) console.warn(`${process.env.GITHUB_ACTIONS ? "::warning::" : ""}참조되지 않는 이미지 ${unused.length}개: ${unused.join(", ")}`);
   if (errors.length) {
     console.error(`이미지 검증 실패 (${errors.length}건)\n- ${errors.join("\n- ")}`);
     process.exit(1);

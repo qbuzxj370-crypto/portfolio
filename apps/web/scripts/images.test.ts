@@ -76,6 +76,16 @@ describe("run", () => {
     expect(errors.join("\n")).toMatch(/디코딩 실패/);
   });
 
+  it("어느 프로젝트도 참조하지 않는 원본만 알리고 막지는 않는다", async () => {
+    const png = await sharp({ create: { width: 600, height: 10, channels: 3, background: "#000" } }).png().toBuffer();
+    for (const file of ["a.png", "b.png", "left.png"]) writeFileSync(join(imageDir(), file), png);
+    project("a", "/images/projects/a.png");
+    writeFileSync(join(root, "src", "content", "projects", "b.json"), JSON.stringify({ figures: [{ image: "/images/projects/b.png" }] }));
+    const { errors, unused } = await run(root);
+    expect(errors).toEqual([]);
+    expect(unused).toEqual(["left.png"]);
+  });
+
   it("같은 입력이면 같은 결과", async () => {
     await sharp({ create: { width: 1000, height: 500, channels: 3, background: "#123456" } })
       .png()
