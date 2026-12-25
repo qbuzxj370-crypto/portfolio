@@ -832,7 +832,7 @@ React Router 사전 렌더링은 인라인 스크립트를 삽입하므로 `scri
 
 ### 12.4 보안 헤더
 
-관리자 화면은 Worker가 내보내므로(DD-017) 관리자 화면 응답에도 Worker가 헤더를 직접 붙인다. CSP는 `<meta>`가 아니라 헤더로 걸고 `frame-ancestors 'none'`을 포함한다. `connect-src`는 `'self'`에 공개 사이트 출처(`https://qbuzxj370-crypto.github.io`)만 더한다. 저장 뒤 `version.json`으로 배포 반영을 확인하기 위해서이며, 이 요청에는 쿠키와 사용자 정의 헤더를 싣지 않는다.
+관리자 화면은 Worker가 내보내므로(DD-017) 관리자 화면 응답에도 Worker가 헤더를 직접 붙인다. CSP는 `<meta>`가 아니라 헤더로 걸고 `frame-ancestors 'none'`을 포함한다. `connect-src`는 `'self'`에 공개 사이트 출처(`https://qbuzxj370-crypto.github.io`)와 GitHub API 출처(`https://api.github.com`)만 더한다. 저장 뒤 `version.json`으로 배포 반영을, 공개된 GitHub Actions 기록으로 배포 단계를 확인하기 위해서이며, 이 요청에는 쿠키와 사용자 정의 헤더를 싣지 않는다.
 
 Worker API 응답에 다음 헤더를 적용한다. GitHub Pages가 제공하는 Web 응답에는 적용할 수 없으며, 이 한계를 수용한다.
 
