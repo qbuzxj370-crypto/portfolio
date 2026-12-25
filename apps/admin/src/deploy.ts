@@ -4,12 +4,15 @@
  */
 const WORKFLOW = "https://api.github.com/repos/qbuzxj370-crypto/portfolio/actions";
 
-/** 화면에 보이는 단계. end는 저장부터 그 단계가 끝날 때까지 보통 걸리는 초 (2026-12-25 최근 배포 8건 실측) */
+/**
+ * 화면에 보이는 단계 (2026-12-25 최근 배포 8건 실측). end는 저장부터 그 단계가 끝날 때까지 보통 걸리는 초.
+ * quiet는 그 단계가 이보다 빨리 끝난 적이 없는 초(최솟값: 대기 6, 빌드 26, PDF 27, 배포 15). 그동안은 조회하지 않는다
+ */
 export const STAGES = [
-  { label: "대기", end: 8 },
-  { label: "빌드", end: 38 },
-  { label: "PDF 생성", end: 74 },
-  { label: "배포", end: 90 },
+  { label: "대기", end: 8, quiet: 6 },
+  { label: "빌드", end: 38, quiet: 25 },
+  { label: "PDF 생성", end: 74, quiet: 25 },
+  { label: "배포", end: 90, quiet: 15 },
 ] as const;
 export const USUAL_SECONDS = STAGES[STAGES.length - 1]?.end ?? 0;
 
@@ -65,6 +68,15 @@ export async function readDeploy(commit: string, run: Run | null): Promise<Deplo
   } catch {
     return null;
   }
+}
+
+/**
+ * 다음 단계 조회까지 기다릴 초. 로그인 없는 조회는 시간당 60번이라 단계가 바뀔 수 있을 때만 묻는다.
+ * 새 단계에 들어가면 quiet만큼 쉬고, 그 뒤로는 10초마다, 평소보다 오래 걸리면 30초마다 묻는다
+ */
+export function readDelay(stage: number, entered: boolean, elapsed: number): number {
+  if (entered) return STAGES[stage]?.quiet ?? 10;
+  return elapsed > USUAL_SECONDS * 1.5 ? 30 : 10;
 }
 
 /**

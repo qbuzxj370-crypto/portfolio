@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { BUILD_JOB, DEPLOY_JOB, formatSeconds, type Job, PDF_STEP, progressOf, readDeploy, stageOf, USUAL_SECONDS } from "./deploy";
+import { BUILD_JOB, DEPLOY_JOB, formatSeconds, type Job, PDF_STEP, progressOf, readDelay, readDeploy, stageOf, USUAL_SECONDS } from "./deploy";
 
 const job = (name: string, status: string, conclusion: string | null = null, pdf = "queued"): Job => ({
   name, status, conclusion, steps: [{ name: PDF_STEP, status: pdf, conclusion: null }],
@@ -28,6 +28,12 @@ describe("배포 단계", () => {
     expect(progressOf(2, false, 0, 10)).toBeCloseTo(38 / USUAL_SECONDS);
     expect(progressOf(0, false, 0, USUAL_SECONDS / 2)).toBeCloseTo(0.5);
     expect(progressOf(0, false, 0, 999)).toBeLessThan(1);
+  });
+
+  it("조회: 새 단계에 들어가면 최소 시간만큼 쉬고, 그 뒤 10초마다, 오래 걸리면 30초마다", () => {
+    expect([0, 1, 2, 3].map((stage) => readDelay(stage, true, 0))).toEqual([6, 25, 25, 15]);
+    expect(readDelay(1, false, 60)).toBe(10);
+    expect(readDelay(1, false, USUAL_SECONDS * 2)).toBe(30);
   });
 
   it("시간 표기", () => {
