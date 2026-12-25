@@ -122,6 +122,23 @@ test("없는 주소: 상태 404, 사이트 모양의 안내, 홈으로 돌아갈
   expect(unexpected).toEqual([]);
 });
 
+test("눈 효과: 겨울에만 내리고, 끄면 새로고침해도 꺼져 있다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date(2026, 6, 1));
+  await page.goto("");
+  await page.waitForLoadState("networkidle"); // 첫 렌더링 뒤에도 버튼이 생기지 않는지 본다
+  await expect(page.getByRole("button", { name: "눈 효과" })).toHaveCount(0);
+
+  await page.clock.setFixedTime(new Date(2026, 11, 25));
+  await page.reload();
+  const toggle = page.getByRole("button", { name: "눈 효과" });
+  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await expect(page.locator(".snow")).toBeVisible();
+  await toggle.click();
+  await expect(page.locator(".snow")).toHaveCount(0);
+  await page.reload();
+  await expect(toggle).toHaveAttribute("aria-pressed", "false");
+});
+
 test("모바일 폭(375px): 페이지가 가로로 넘치지 않는다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   // 안에서 스크롤하는 요소는 문서 폭을 늘리지 않으므로, 문서 폭이 곧 "의도하지 않은 넘침"이다

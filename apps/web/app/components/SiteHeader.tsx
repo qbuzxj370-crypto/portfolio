@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
+import { SnowCanvas, SnowToggle, useSnow } from "./Snow";
 
 /** 메뉴 항목. 보이는 섹션마다 하나, 이름 = 섹션 제목 (DD-015, DD-021) */
 export interface MenuItem {
@@ -53,30 +54,36 @@ export function SiteHeader({ name, menu, onHome, current, home = "/" }: Props) {
   // 배열은 렌더마다 새로 만들어지므로 effect 의존성은 id 문자열로 둔다
   const spied = useCurrentSection(onHome, menu.map((m) => m.id).join(" "));
   const active = onHome ? spied : current;
+  const snow = useSnow();
   return (
-    <header className="site-header">
-      <nav className="site-nav" aria-label="주요 메뉴">
-        {onHome ? (
-          <a className="site-nav__brand" href="#top">
-            {name}
-          </a>
-        ) : (
-          <Link className="site-nav__brand" to={home}>
-            {name}
-          </Link>
-        )}
-        {menu.map(({ id, label }) =>
-          onHome ? (
-            <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
-              {label}
+    <>
+      {/* 머리글 안에 두면 눈이 머리글과 함께 내용 위로 올라온다 */}
+      {snow?.on && <SnowCanvas />}
+      <header className="site-header">
+        <nav className="site-nav" aria-label="주요 메뉴">
+          {onHome ? (
+            <a className="site-nav__brand" href="#top">
+              {name}
             </a>
           ) : (
-            <Link key={id} to={`${home}#${id}`} aria-current={active === id ? "true" : undefined}>
-              {label}
+            <Link className="site-nav__brand" to={home}>
+              {name}
             </Link>
-          ),
-        )}
-      </nav>
-    </header>
+          )}
+          {menu.map(({ id, label }) =>
+            onHome ? (
+              <a key={id} href={`#${id}`} aria-current={active === id ? "true" : undefined}>
+                {label}
+              </a>
+            ) : (
+              <Link key={id} to={`${home}#${id}`} aria-current={active === id ? "true" : undefined}>
+                {label}
+              </Link>
+            ),
+          )}
+          {snow && <SnowToggle {...snow} />}
+        </nav>
+      </header>
+    </>
   );
 }
