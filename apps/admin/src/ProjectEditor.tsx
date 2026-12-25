@@ -392,7 +392,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
           </a>
           {dirty && <span className="t-small t-muted">저장하지 않은 변경이 있습니다</span>}
         </div>
-        <Status action={upload} deployNote={false} />
+        <Status action={upload} />
         <Status
           action={save}
           conflict={
