@@ -129,8 +129,10 @@ function Section({ type, title }: { type: OptionType; title: string }) {
             {state.groups.map((g, i) => (
               <li key={g.saved ? g.id : `new-${i}`} className={groupDrag.dragging === i ? "row is-dragging" : "row"} {...groupDrag.target(i)}>
                 <DragHandle label={g.label || "새 그룹"} {...groupDrag.source(i)} />
-                <input className="input" aria-label="그룹 ID" value={g.id} readOnly={g.saved} onChange={(e) => setGroup(i, { id: e.target.value })} />
-                <input className="input" aria-label="그룹 이름" value={g.label} onChange={(e) => setGroup(i, { label: e.target.value })} />
+                <span className="option-fields row__main">
+                  <input className="input" aria-label="그룹 ID" value={g.id} readOnly={g.saved} onChange={(e) => setGroup(i, { id: e.target.value })} />
+                  <input className="input" aria-label="그룹 이름" value={g.label} onChange={(e) => setGroup(i, { label: e.target.value })} />
+                </span>
                 <span className="cluster">
                   <MoveButtons label={g.label || "새 그룹"} index={i} length={state.groups.length} onMove={(by) => setState({ ...state, groups: move(state.groups, i, by) })} />
                   <button
@@ -160,30 +162,26 @@ function Section({ type, title }: { type: OptionType; title: string }) {
           {state.rows.map((r, i) => (
             <li key={r.saved ? r.id : `new-${i}`} className={rowDrag.dragging === i ? "row is-dragging" : "row"} {...rowDrag.target(i)}>
               <DragHandle label={r.label || "새 항목"} {...rowDrag.source(i)} />
-              <span className="stack row__main">
-                <span className="cluster">
-                  <input className="input" aria-label="ID" value={r.id} readOnly={r.saved} onChange={(e) => setRow(i, { id: e.target.value })} />
-                  <input className="input" aria-label="이름" value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} />
-                  <label className="check">
-                    <input type="checkbox" checked={r.active} onChange={(e) => setRow(i, { active: e.target.checked })} />
-                    활성
-                  </label>
-                </span>
+              <span className="option-fields row__main">
+                <input className="input" aria-label="ID" value={r.id} readOnly={r.saved} onChange={(e) => setRow(i, { id: e.target.value })} />
+                <input className="input" aria-label="이름" value={r.label} onChange={(e) => setRow(i, { label: e.target.value })} />
                 {tech && (
                   <>
-                    <span className="cluster">
-                      <select className="input" aria-label="그룹" value={r.group} onChange={(e) => setRow(i, { group: e.target.value })}>
-                        <option value="">그룹 선택</option>
-                        {state.groups.map((g) => (
-                          <option key={g.id} value={g.id}>
-                            {g.label || g.id}
-                          </option>
-                        ))}
-                      </select>
-                      <input className="input" aria-label="아이콘 (Simple Icons slug, 없으면 비움)" placeholder="아이콘 slug" value={r.icon} onChange={(e) => setRow(i, { icon: e.target.value })} />
-                    </span>
+                    <select className="input" aria-label="그룹" value={r.group} onChange={(e) => setRow(i, { group: e.target.value })}>
+                      <option value="">그룹 선택</option>
+                      {state.groups.map((g) => (
+                        <option key={g.id} value={g.id}>
+                          {g.label || g.id}
+                        </option>
+                      ))}
+                    </select>
+                    <input className="input" aria-label="아이콘 (Simple Icons slug, 없으면 비움)" placeholder="아이콘 slug" value={r.icon} onChange={(e) => setRow(i, { icon: e.target.value })} />
                   </>
                 )}
+                <label className="check">
+                  <input type="checkbox" checked={r.active} onChange={(e) => setRow(i, { active: e.target.checked })} />
+                  활성
+                </label>
               </span>
               <span className="cluster">
                 <MoveButtons label={r.label || "새 항목"} index={i} length={state.rows.length} onMove={(by) => setState({ ...state, rows: move(state.rows, i, by) })} />
@@ -205,33 +203,35 @@ function Section({ type, title }: { type: OptionType; title: string }) {
         </div>
       </div>
 
-      <div className="cluster">
-        <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
-          {title} 저장
-        </button>
-        {dirty && (
-          <button type="button" className="btn" disabled={action.busy} onClick={load}>
-            되돌리기
+      <div className="savebar stack">
+        <div className="cluster">
+          <button type="button" className="btn btn--primary" disabled={!dirty || action.busy} onClick={submit}>
+            {title} 저장
           </button>
-        )}
-      </div>
-      <Status
-        action={action}
-        conflict={
-          <div className="cluster">
-            <button
-              type="button"
-              className="btn"
-              onClick={() => {
-                action.reset();
-                load();
-              }}
-            >
-              최신 목록 불러오기 (바꾼 내용 버림)
+          {dirty && (
+            <button type="button" className="btn" disabled={action.busy} onClick={load}>
+              되돌리기
             </button>
-          </div>
-        }
-      />
+          )}
+        </div>
+        <Status
+          action={action}
+          conflict={
+            <div className="cluster">
+              <button
+                type="button"
+                className="btn"
+                onClick={() => {
+                  action.reset();
+                  load();
+                }}
+              >
+                최신 목록 불러오기 (바꾼 내용 버림)
+              </button>
+            </div>
+          }
+        />
+      </div>
     </section>
   );
 }

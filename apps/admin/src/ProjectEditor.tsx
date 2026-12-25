@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 import { ApiFailure, createProject, type FieldError, getOptions, getProject, listProjects, updateProject, uploadImage } from "./api";
 import { type AvailabilityState, type Draft, emptyDraft, fromDraft, type LinkDraft, type NodeDraft, sameDraft, type TermDraft, toDraft } from "./draft";
 import { ProjectSections } from "./ProjectSections";
-import { describedBy, ErrorSummary, Field, fieldMap, goAfterSave, issuesToFields, Repeat, Status, useAction, useUnsaved } from "./ui";
+import { describedBy, ErrorSummary, Field, Fold, fieldMap, goAfterSave, issuesToFields, Repeat, Status, useAction, useUnsaved } from "./ui";
 
 const LABELS: Record<string, string> = {
   id: "ID",
@@ -172,7 +172,9 @@ export function ProjectEditor({ id }: { id: string | null }) {
       set("image", image);
       setPreview(URL.createObjectURL(file));
     });
-  const states = Object.fromEntries(sectionStates(fromDraft(draft)).map((x) => [x.key, x.state])) as Parameters<typeof ProjectSections>[0]["states"];
+  const body = fromDraft(draft);
+  const counts = Object.fromEntries(PROJECT_SECTIONS.map(({ key }) => [key, Object.values(body[key]).flat().length])) as Parameters<typeof ProjectSections>[0]["counts"];
+  const states = Object.fromEntries(sectionStates(body).map((x) => [x.key, x.state])) as Parameters<typeof ProjectSections>[0]["states"];
 
   return (
     <form
@@ -185,8 +187,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
     >
       <ErrorSummary fields={fields} labels={labelOf} />
 
-      <fieldset className="fieldset">
-        <legend className="fieldset__legend">기본</legend>
+      <Fold title="기본" defaultOpen fields={fields} paths={["id", "title", "description", "flow", "glossary", "period", "type", "teamSize"]}>
         <div className="form-grid">
           <Field id="id" label="ID" hint={id ? "만든 뒤에는 바꿀 수 없습니다" : "영문 소문자·숫자·하이픈. 주소와 파일 이름에 쓰입니다"} error={errors.id}>
             <input {...text("id")} {...describedBy("id", errors.id, true)} readOnly={id !== null} autoComplete="off" />
@@ -246,10 +247,9 @@ export function ProjectEditor({ id }: { id: string | null }) {
           <input type="checkbox" checked={draft.featured} onChange={(e) => set("featured", e.target.checked)} />
           대표 프로젝트 (조건 없는 목록의 앞자리 최대 3개)
         </label>
-      </fieldset>
+      </Fold>
 
-      <fieldset className="fieldset">
-        <legend className="fieldset__legend">분류</legend>
+      <Fold title="분류" fields={fields} paths={["categories", "techStack", "projectTech", "role", "availability"]}>
         <Checks legend="카테고리" options={loaded.categories} picked={draft.categories} error={errorAt(errors, "categories")} onChange={(v) => set("categories", v)} />
         {[...loaded.tech.groups]
           .sort((a, b) => a.order - b.order)
@@ -295,12 +295,11 @@ export function ProjectEditor({ id }: { id: string | null }) {
             </Field>
           )}
         </div>
-      </fieldset>
+      </Fold>
 
-      <ProjectSections draft={draft} set={set} errors={errors} errorAt={errorAt} states={states} uploadImage={uploadTo} uploading={upload.busy} />
+      <ProjectSections draft={draft} set={set} errors={errors} fields={fields} counts={counts} errorAt={errorAt} states={states} uploadImage={uploadTo} uploading={upload.busy} />
 
-      <fieldset className="fieldset">
-        <legend className="fieldset__legend">구조도</legend>
+      <Fold title="구조도" fields={fields} paths={["diagram"]} summary={draft.nodes.length > 0 && <span className="t-small t-muted">{draft.nodes.length}개</span>}>
         <Repeat<NodeDraft>
           legend="단계"
           hint="왼쪽에서 오른쪽으로 2~6개. 강조는 하나까지. 비우면 구조도를 숨김"
@@ -324,10 +323,9 @@ export function ProjectEditor({ id }: { id: string | null }) {
           )}
         />
         {errors["diagram.nodes"] && <span className="field__error">{errors["diagram.nodes"]}</span>}
-      </fieldset>
+      </Fold>
 
-      <fieldset className="fieldset">
-        <legend className="fieldset__legend">링크와 이미지</legend>
+      <Fold title="링크와 이미지" fields={fields} paths={["links", "image"]}>
         <div className="form-grid">
           <Field id="github" label="GitHub" hint="https://로 시작. 비우면 숨김" error={errors["links.github"]}>
             <input type="url" {...text("github")} {...describedBy("github", errors["links.github"], true)} />
@@ -382,8 +380,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
             </button>
           )}
         </div>
-        <Status action={upload} deployNote={false} />
-      </fieldset>
+      </Fold>
 
       <div className="savebar stack">
         <div className="cluster">
@@ -395,6 +392,7 @@ export function ProjectEditor({ id }: { id: string | null }) {
           </a>
           {dirty && <span className="t-small t-muted">저장하지 않은 변경이 있습니다</span>}
         </div>
+        <Status action={upload} deployNote={false} />
         <Status
           action={save}
           conflict={

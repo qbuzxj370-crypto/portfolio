@@ -1,7 +1,8 @@
 import { PROJECT_SECTIONS, type ProjectSectionKey, type SectionState } from "@portfolio/shared";
 import type { ReactNode } from "react";
 import type { AiUsageDraft, Draft, FeatureDraft, FigureDraft, ProblemDraft, ResultDraft, TroubleshootingDraft } from "./draft";
-import { describedBy, Field, Repeat } from "./ui";
+import type { FieldError } from "./api";
+import { describedBy, Field, Fold, Repeat } from "./ui";
 
 /**
  * 프로젝트 상세 섹션 편집 (DD-022). 화면 순서와 같은 순서로 섹션마다 묶고,
@@ -18,6 +19,9 @@ interface Props {
   draft: Draft;
   set: Set;
   errors: Errors;
+  fields: FieldError[];
+  /** 섹션마다 적은 항목 수 */
+  counts: Record<ProjectSectionKey, number>;
   errorAt: (errors: Errors, prefix: string) => string | undefined;
   states: Record<ProjectSectionKey, SectionState>;
   /** 이미지 파일을 저장소에 업로드하고 공개 경로를 돌려준다 */
@@ -68,15 +72,23 @@ function ImagePick({ id, label, hint, error, value, uploading, onPick, onClear }
   );
 }
 
-/** 섹션 묶음: 제목, 상태, 표시 여부 */
-function Section({ sectionKey, hint, draft, set, states, children }: { sectionKey: ProjectSectionKey; hint: string; draft: Draft; set: Set; states: Props["states"]; children: ReactNode }) {
+/** 섹션 묶음: 접힌 제목 옆에 상태와 항목 수, 펼치면 표시 여부와 내용 */
+function Section({ sectionKey, hint, draft, set, fields, counts, states, children }: { sectionKey: ProjectSectionKey; hint: string; children: ReactNode } & Pick<Props, "draft" | "set" | "fields" | "counts" | "states">) {
   const label = PROJECT_SECTIONS.find((s) => s.key === sectionKey)?.label ?? sectionKey;
   const hidden = draft.hiddenSections.includes(sectionKey);
   return (
-    <fieldset className="fieldset">
-      <legend className="fieldset__legend">{label}</legend>
+    <Fold
+      title={label}
+      fields={fields}
+      paths={[sectionKey]}
+      summary={
+        <>
+          <span className={states[sectionKey] === "shown" ? "tag tag--strong" : "tag"}>{STATE_LABEL[states[sectionKey]]}</span>
+          {counts[sectionKey] > 0 && <span className="t-small t-muted">{counts[sectionKey]}개</span>}
+        </>
+      }
+    >
       <div className="cluster">
-        <span className={states[sectionKey] === "shown" ? "tag tag--strong" : "tag"}>{STATE_LABEL[states[sectionKey]]}</span>
         <label className="check">
           <input
             type="checkbox"
@@ -90,12 +102,12 @@ function Section({ sectionKey, hint, draft, set, states, children }: { sectionKe
         <span className="field__hint">{hint}</span>
       </div>
       {children}
-    </fieldset>
+    </Fold>
   );
 }
 
-export function ProjectSections({ draft, set, errors, errorAt, states, uploadImage, uploading }: Props) {
-  const common = { draft, set, states };
+export function ProjectSections({ draft, set, errors, fields, counts, errorAt, states, uploadImage, uploading }: Props) {
+  const common = { draft, set, fields, counts, states };
   const e = (path: string) => errors[path];
   return (
     <>
