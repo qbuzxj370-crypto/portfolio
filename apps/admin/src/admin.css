@@ -17,7 +17,8 @@
   .field__hint { font-size: var(--fs-caption); color: var(--color-muted); }
   .field__error { font-size: var(--fs-caption); font-weight: 700; color: var(--color-text); }
   .field__error::before { content: "! "; }
-  .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; }
+  /* 여러 줄 입력 칸은 내용만큼 커진다. field-sizing을 모르는 브라우저에서는 96px로 두고 직접 끌어 늘린다 */
+  .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; field-sizing: content; }
   .input[aria-invalid="true"] { border-style: dashed; box-shadow: var(--shadow-hard-sm); }
 
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); }
