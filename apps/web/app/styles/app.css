@@ -311,7 +311,14 @@
   .tool-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
   .tool-bar__search { flex: 1 1 16rem; max-width: 24rem; }
   .tool-bar__end { margin-left: auto; }
-  @media (max-width: 640px) { .filter-row { grid-template-columns: minmax(0, 1fr); } }
+  .tool-bar__toggle { display: none; }
+  /* 모바일: 검색과 조건을 "검색·필터" 버튼 하나로 접어 카드가 먼저 보이게 한다 */
+  @media (max-width: 640px) {
+    .filter-row { grid-template-columns: minmax(0, 1fr); }
+    .tool-bar__toggle { display: inline-flex; }
+    .tool-bar__search { flex-basis: 100%; max-width: none; }
+    .panel--folded :is(.tool-bar__search, .filter-row, .filter-more) { display: none; }
+  }
   .more { display: flex; justify-content: center; padding-top: var(--sp-2); }
   .empty { padding: var(--sp-7) var(--sp-5); border: var(--bw-strong) dashed var(--color-text); background: var(--color-surface); text-align: center; }
 
