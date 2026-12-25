@@ -19,6 +19,16 @@
   .field__error::before { content: "! "; }
   /* 여러 줄 입력 칸은 내용만큼 커진다. field-sizing을 모르는 브라우저에서는 96px로 두고 직접 끌어 늘린다 */
   .input--area { min-height: 96px; padding: var(--sp-2) var(--sp-4); resize: vertical; line-height: 1.55; field-sizing: content; }
+  /* 파일 선택: 버튼은 .chip과 같은 모양. 고르면 바로 업로드하고 비우므로 항상 "선택한 파일 없음"인 브라우저 문구는 숨긴다. 상태는 아래 경로로 보인다 */
+  input[type="file"] { min-height: var(--tap); color: transparent; }
+  input[type="file"]::file-selector-button {
+    min-height: var(--tap); padding: 0 var(--sp-4);
+    font: inherit; font-size: var(--fs-small); font-weight: 700;
+    background: var(--color-surface); color: var(--color-text);
+    border: var(--bw-strong) solid var(--color-text); border-radius: 0; cursor: pointer;
+  }
+  input[type="file"]:hover::file-selector-button { background: var(--color-accent); }
+  input[type="file"]:disabled::file-selector-button { opacity: 0.5; cursor: default; }
   .input[aria-invalid="true"] { border-style: dashed; box-shadow: var(--shadow-hard-sm); }
 
   .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: var(--sp-4); }
