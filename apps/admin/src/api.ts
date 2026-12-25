@@ -93,7 +93,8 @@ async function request<T>(method: string, path: string, body?: BodyInit): Promis
   if (typeof body === "string") headers["Content-Type"] = "application/json";
   const res = await fetch(`/api${path}`, { method, headers, body, credentials: "same-origin" });
   const before = head;
-  head = res.headers.get("ETag") ?? head;
+  // Cloudflare는 압축한 응답의 ETag를 약한 ETag(W/"…")로 바꾼다. 같은 커밋이므로 접두사를 뗀다
+  head = res.headers.get("ETag")?.replace(/^W\//, "") ?? head;
   if (!res.ok) {
     const error = (await res.json().catch(() => null)) as { error?: { code: string; message: string; details: unknown } } | null;
     throw new ApiFailure(res.status, error?.error?.code ?? "UNKNOWN", error?.error?.message ?? res.statusText, error?.error?.details ?? null);

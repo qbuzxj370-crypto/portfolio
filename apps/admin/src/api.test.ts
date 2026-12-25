@@ -173,6 +173,19 @@ describe("공개 사이트 반영 확인", () => {
     expect(listener).toHaveBeenCalledTimes(1);
   });
 
+  it("압축된 응답의 약한 ETag(W/)에서도 커밋만 꺼낸다", async () => {
+    const api = await freshApi();
+    const weak = (etag: string) => new Response(JSON.stringify({ data: {} }), { headers: { ETag: `W/"${etag}"` } });
+    replies.push(ok({ items: [] }, "head-1"));
+    await api.listProjects();
+    replies.push(weak("head-1")); // 커밋이 없는 저장. 접두사만 다르다
+    await api.updateProject(PROJECT);
+    expect(api.lastSave()).toBeNull();
+    replies.push(weak("head-2"));
+    await api.updateProject(PROJECT);
+    expect(api.lastSave()?.commit).toBe("head-2");
+  });
+
   it("version.json을 캐시를 피하는 쿼리로 읽고, 실패는 null", async () => {
     const api = await freshApi();
     replies.push(new Response(JSON.stringify({ commit: "head-2" })));
