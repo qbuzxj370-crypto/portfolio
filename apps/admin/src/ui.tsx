@@ -1,5 +1,5 @@
 import { type DragEvent, type ReactNode, useCallback, useEffect, useRef, useState } from "react";
-import { ApiFailure, deployedCommit, describeFailure, type FieldError, lastSavedCommit, SITE_URL, translate } from "./api";
+import { ApiFailure, deployedCommit, describeFailure, type FieldError, lastSave, SITE_URL, translate } from "./api";
 
 /** 라벨·도움말·오류를 붙인 입력 칸. 도움말을 입력 아래에 둬 한 줄의 입력 칸 높이가 맞는다. 입력 요소는 children으로 받고 id로 연결한다 */
 export function Field({ id, label, hint, error, children }: { id: string; label: string; hint?: string; error?: string; children: ReactNode }) {
@@ -143,7 +143,7 @@ function DeployState() {
     let timer: ReturnType<typeof setTimeout>;
     let active = true;
     const tick = async () => {
-      const target = lastSavedCommit();
+      const target = lastSave()?.commit;
       if (target && (await deployedCommit()) === target) {
         if (active) setState("live");
       } else if (++tries >= POLL_LIMIT) {

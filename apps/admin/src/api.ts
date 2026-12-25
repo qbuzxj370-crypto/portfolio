@@ -76,8 +76,13 @@ export const translate = (message: string) => MESSAGES[message] ?? message;
 
 let csrf: string | null = null;
 let head: string | null = null;
-/** 마지막으로 성공한 쓰기의 커밋. 공개 사이트 반영 확인의 기준이다 */
-let saved: string | null = null;
+/** 마지막으로 콘텐츠를 저장한 커밋과 시각. 공개 사이트 반영 확인의 기준이다 */
+export interface Save {
+  commit: string;
+  at: number;
+}
+let saved: Save | null = null;
+const saveListeners = new Set<() => void>();
 
 async function request<T>(method: string, path: string, body?: BodyInit): Promise<T> {
   const headers: Record<string, string> = { Accept: "application/json" };
@@ -87,18 +92,27 @@ async function request<T>(method: string, path: string, body?: BodyInit): Promis
   }
   if (typeof body === "string") headers["Content-Type"] = "application/json";
   const res = await fetch(`/api${path}`, { method, headers, body, credentials: "same-origin" });
+  const before = head;
   head = res.headers.get("ETag") ?? head;
   if (!res.ok) {
     const error = (await res.json().catch(() => null)) as { error?: { code: string; message: string; details: unknown } } | null;
     throw new ApiFailure(res.status, error?.error?.code ?? "UNKNOWN", error?.error?.message ?? res.statusText, error?.error?.details ?? null);
   }
-  if (method !== "GET") saved = head?.replaceAll('"', "") ?? saved;
+  // HEAD가 그대로면 커밋이 없다(업체 메모만 저장). 이미지는 이어지는 프로젝트 저장이 공개 화면을 바꾸므로 세지 않는다
+  if (method !== "GET" && head && head !== before && path !== "/images") {
+    saved = { commit: head.replaceAll('"', ""), at: Date.now() };
+    for (const notify of saveListeners) notify();
+  }
   return (res.status === 204 ? null : ((await res.json()) as { data: T }).data) as T;
 }
 
 const json = (value: unknown) => JSON.stringify(value);
 
-export const lastSavedCommit = () => saved;
+export const lastSave = () => saved;
+export function subscribeSave(listener: () => void): () => void {
+  saveListeners.add(listener);
+  return () => saveListeners.delete(listener);
+}
 
 /** 공개 사이트. 관리자 CSP의 connect-src에도 같은 출처가 있다 (security-headers.ts) */
 export const SITE_URL = "https://qbuzxj370-crypto.github.io/portfolio/";
