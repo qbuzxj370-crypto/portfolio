@@ -1,6 +1,6 @@
 import type { Figure as FigureData } from "@portfolio/shared";
 import { data } from "react-router";
-import { MainSheets, mainUrls } from "../components/MainSheets";
+import { MainSheets, mainContent, mainUrls } from "../components/MainSheets";
 import { Figure, overviewPage, type Page, Qr, Sheets, Stat } from "../components/Sheet";
 import { absoluteUrl, loadTrack } from "../lib/content.server";
 import { evidenceLabel } from "../lib/evidence";
@@ -14,7 +14,8 @@ import type { Route } from "./+types/track-pdf";
 export async function loader({ params }: Route.LoaderArgs) {
   const loaded = loadTrack(params.track);
   if (!loaded) throw data("페이지를 찾을 수 없습니다.", { status: 404 });
-  const { id, desiredRole, duties, content } = loaded;
+  const { id, desiredRole, duties } = loaded;
+  const content = loaded.track ? loaded.content : mainContent(loaded.content);
   const site = absoluteUrl(`/${id}/`);
   const common = { ...sheetData(content), desiredRole, duties, site };
   // 메인 화면을 기준으로 한 지원 화면 (DD-026)
