@@ -1,0 +1,33 @@
+{
+  "id": "be-9tdy",
+  "base": null,
+  "headline": "소프트웨어 엔지니어 포트폴리오",
+  "desiredRole": "소프트웨어 엔지니어",
+  "techGroups": [
+    "backend",
+    "data",
+    "ai",
+    "frontend",
+    "infra",
+    "test",
+    "external"
+  ],
+  "projects": [
+    {
+      "id": "blackbox",
+      "summary": null
+    },
+    {
+      "id": "ridely",
+      "summary": null
+    },
+    {
+      "id": "gyeot",
+      "summary": null
+    },
+    {
+      "id": "portfolio",
+      "summary": null
+    }
+  ]
+}
