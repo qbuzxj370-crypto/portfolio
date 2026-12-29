@@ -198,7 +198,7 @@ export function MainSheets(d: Data) {
                 <h3 className="sheet-item__title">{p.title}</h3>
                 <p>{p.description}</p>
                 <p className="sheet__meta">
-                  {formatPeriod(p.period)} · {typeLabel(p)} · {p.role.join(", ")}
+                  {[formatPeriod(p.period), typeLabel(p), p.role.join(", ")].filter(Boolean).join(" · ")}
                 </p>
                 {p.problems[0] && (
                   <dl className="sheet-kv">

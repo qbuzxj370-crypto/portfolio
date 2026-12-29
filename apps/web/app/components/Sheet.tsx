@@ -79,8 +79,12 @@ export function overviewPage(p: Project, { qr, techLabels, images, detail, highl
               <dd>{formatPeriod(p.period)}</dd>
               <dt>인원</dt>
               <dd>{typeLabel(p)}</dd>
-              <dt>담당</dt>
-              <dd>{p.role.join(", ")}</dd>
+              {p.role.length > 0 && (
+                <>
+                  <dt>담당</dt>
+                  <dd>{p.role.join(", ")}</dd>
+                </>
+              )}
               {duty && (
                 <>
                   <dt>{duty[0]}</dt>
@@ -105,12 +109,16 @@ export function overviewPage(p: Project, { qr, techLabels, images, detail, highl
             </div>
           ))}
         </dl>
-        <h3 className="sheet__label">담당 업무</h3>
-        <ul className="sheet-bullets">
-          {p.highlights.slice(0, highlights).map((h) => (
-            <li key={h}>{h}</li>
-          ))}
-        </ul>
+        {p.highlights.length > 0 && (
+          <>
+            <h3 className="sheet__label">담당 업무</h3>
+            <ul className="sheet-bullets">
+              {p.highlights.slice(0, highlights).map((h) => (
+                <li key={h}>{h}</li>
+              ))}
+            </ul>
+          </>
+        )}
         {/* 무엇을 만들었는지 보이도록 화면을 둔다. 세로 화면은 사이트 카드처럼 최대 3장을 나란히 */}
         {screens.length > 0 && (
           <figure className="sheet-figure">
