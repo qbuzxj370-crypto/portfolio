@@ -1,0 +1,33 @@
+{
+  "id": "be-pw3b",
+  "base": null,
+  "headline": "AI 네이티브 개발자",
+  "desiredRole": "AI 네이티브 개발자",
+  "techGroups": [
+    "backend",
+    "data",
+    "ai",
+    "frontend",
+    "infra",
+    "test",
+    "external"
+  ],
+  "projects": [
+    {
+      "id": "blackbox",
+      "summary": null
+    },
+    {
+      "id": "ridely",
+      "summary": null
+    },
+    {
+      "id": "gyeot",
+      "summary": null
+    },
+    {
+      "id": "portfolio",
+      "summary": null
+    }
+  ]
+}
