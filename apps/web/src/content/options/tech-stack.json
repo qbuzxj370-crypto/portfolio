@@ -128,7 +128,7 @@
     {
       "id": "react",
       "label": "React",
-      "active": false,
+      "active": true,
       "order": 12,
       "icon": "react",
       "group": "frontend"
@@ -184,7 +184,7 @@
     {
       "id": "typescript",
       "label": "TypeScript",
-      "active": false,
+      "active": true,
       "order": 19,
       "icon": "typescript",
       "group": "frontend"
@@ -316,6 +316,14 @@
       "order": 35,
       "icon": "reactrouter",
       "group": "frontend"
+    },
+    {
+      "id": "cloudflare-workers",
+      "label": "Cloudflare Workers",
+      "active": true,
+      "order": 36,
+      "icon": "cloudflareworkers",
+      "group": "infra"
     }
   ]
 }

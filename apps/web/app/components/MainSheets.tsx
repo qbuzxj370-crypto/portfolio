@@ -26,6 +26,9 @@ function pickTroubleshooting(p: Project): Project["troubleshooting"] {
   return fits ? three : p.troubleshooting.slice(0, LIMIT.troubleshooting);
 }
 
+/** 메인 PDF에 넣는 내용. 프로젝트는 앞에서부터 3건만 넣는다. 4건이면 표지와 프로젝트 요약이 한 페이지를 넘는다 */
+export const mainContent = (content: SiteContent): SiteContent => ({ ...content, projects: content.projects.slice(0, 3) });
+
 /** 본문에 QR로 넣을 주소 */
 export function mainUrls({ projects, profile }: SiteContent, site: string | null): string[] {
   return [
@@ -198,7 +201,7 @@ export function MainSheets(d: Data) {
                 <h3 className="sheet-item__title">{p.title}</h3>
                 <p>{p.description}</p>
                 <p className="sheet__meta">
-                  {formatPeriod(p.period)} · {typeLabel(p)} · {p.role.join(", ")}
+                  {[formatPeriod(p.period), typeLabel(p), p.role.join(", ")].filter(Boolean).join(" · ")}
                 </p>
                 {p.problems[0] && (
                   <dl className="sheet-kv">

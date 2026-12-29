@@ -518,7 +518,7 @@
   .sheet-kv--wide { grid-template-columns: 46mm minmax(0, 1fr); }
   .sheet-kv--wide dt { font-size: 9pt; color: var(--color-text); padding-top: 0.3mm; }
   .sheet-kv--ruled { grid-template-columns: 30mm minmax(0, 1fr); gap: 0; border-top: 2pt solid var(--color-text); }
-  .sheet-kv--ruled > .sheet-kv__row > * { padding: 1.5mm 0; border-bottom: 1pt solid var(--color-line); }
+  .sheet-kv--ruled > .sheet-kv__row > * { padding: 1.2mm 0; border-bottom: 1pt solid var(--color-line); }
   .sheet-bullets { display: flex; flex-direction: column; gap: 1mm; padding-left: 4mm; list-style: disc; }
   .sheet-figure { display: flex; flex-direction: column; gap: 1.5mm; min-height: 50mm; flex: 1; text-align: center; }
   /* 폭에 맞춰 넣고, 남은 높이가 모자랄 때만 줄인다. 테두리가 없어야 줄어든 옆 여백이 보이지 않는다 */
